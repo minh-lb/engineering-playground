@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { authRoutes } from "@/modules/auth";
 import { readSession } from "@/modules/auth/server";
 
+// A private page must wait for its per-request session check.
+export const instant = false;
+
 export const metadata = { title: "Bảng điều khiển | Engineering Playground" };
 
 export default async function DashboardPage() {

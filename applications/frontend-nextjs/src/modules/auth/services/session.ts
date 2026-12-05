@@ -1,5 +1,6 @@
 import "server-only";
 
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
@@ -17,6 +18,9 @@ type Session =
 export const readSession = cache(async (): Promise<Session> => {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token) return { kind: "unauthenticated" };
+
+  // Cookie data can be read during runtime prefetch; keep SDK I/O request-time only.
+  await io();
 
   try {
     const client = createClient({
