@@ -1,39 +1,60 @@
-import { Injectable, Logger } from '@nestjs/common';
-import type { OnApplicationShutdown } from '@nestjs/common';
-import { Pool } from 'pg';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import type { OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { oidcAttempts, sessions, users } from './auth-entities.js';
+import { Authentication1796480000000 } from './migrations/1796480000000-authentication.js';
 
 @Injectable()
-export class DatabaseService implements OnApplicationShutdown {
+export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger(DatabaseService.name);
-  private readonly pool = this.createPool();
+  private database?: DataSource;
+
+  get data(): DataSource {
+    if (!this.database?.isInitialized) {
+      throw new ServiceUnavailableException('Database unavailable');
+    }
+    return this.database;
+  }
+
+  async onModuleInit(): Promise<void> {
+    const { PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD } = process.env;
+    if (!PGHOST) return;
+
+    const database = new DataSource({
+      type: 'postgres',
+      host: PGHOST,
+      port: Number(PGPORT ?? 5432),
+      database: PGDATABASE,
+      username: PGUSER,
+      password: PGPASSWORD,
+      connectTimeoutMS: 2000,
+      poolSize: 5,
+      poolErrorHandler: () =>
+        this.logger.warn('An idle PostgreSQL connection closed unexpectedly'),
+      extra: { statement_timeout: 5000, query_timeout: 6000 },
+      entities: [users, sessions, oidcAttempts],
+      migrations: [Authentication1796480000000],
+      synchronize: false,
+    });
+    try {
+      await database.initialize();
+      await database.runMigrations();
+      this.database = database;
+    } catch (error) {
+      if (database.isInitialized) await database.destroy();
+      throw error;
+    }
+  }
 
   async checkConnection(): Promise<void> {
-    if (!this.pool) {
-      throw new Error('PostgreSQL is not configured');
-    }
-
-    await this.pool.query('SELECT 1');
+    await this.data.query('SELECT 1');
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await this.pool?.end();
-  }
-
-  private createPool(): Pool | undefined {
-    if (!process.env.PGHOST) {
-      return undefined;
-    }
-
-    // Pool reads the standard PG* environment variables from Compose.
-    const pool = new Pool({
-      max: 5,
-      connectionTimeoutMillis: 2000,
-      statement_timeout: 2000,
-      query_timeout: 2000,
-    });
-    pool.on('error', () =>
-      this.logger.warn('An idle PostgreSQL connection closed unexpectedly'),
-    );
-    return pool;
+    if (this.database?.isInitialized) await this.database.destroy();
   }
 }

@@ -10,6 +10,8 @@ info:
     - Pagination, filter, sort, search
     - Bao phủ đầy đủ kiểu dữ liệu làm template
     - Error model thống nhất
+
+    Nhóm Authentication là API đăng nhập thực tế của Playground.
 servers:
   - url: http://localhost:8080
     description: Local
@@ -18,6 +20,8 @@ servers:
 tags:
   - name: Examples
     description: CRUD template cho đối tượng Example
+  - name: Authentication
+    description: Đăng nhập, phiên ứng dụng và SSO Keycloak
 security:
   - bearerJWT: []
 paths:
@@ -25,8 +29,23 @@ paths:
     $ref: "./components/examples/collection.yaml"
   /api/v1/examples/{exampleId}:
     $ref: "./components/examples/item.yaml"
+  /api/auth/login:
+    $ref: "./components/auth/login.yaml"
+  /api/auth/session:
+    $ref: "./components/auth/session.yaml"
+  /api/auth/logout:
+    $ref: "./components/auth/logout.yaml"
+  /api/auth/sso/start:
+    $ref: "./components/auth/sso-start.yaml"
+  /api/auth/sso/callback:
+    $ref: "./components/auth/sso-callback.yaml"
 components:
   securitySchemes:
+    authSession:
+      type: apiKey
+      in: cookie
+      name: ep_session
+      description: Cookie phiên do trình duyệt tự gửi. JavaScript không được đọc giá trị cookie.
     bearerJWT:
       type: http
       scheme: bearer
@@ -151,6 +170,53 @@ components:
         default: false
       description: true = hard delete, false = soft delete.
   schemas:
+    AuthCredentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+          description: Mật khẩu dài từ 1 đến 128 byte UTF-8.
+    AuthUser:
+      type: object
+      required: [id, email, displayName]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+    AuthSession:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+    AuthError:
+      type: object
+      required: [statusCode, message]
+      properties:
+        statusCode:
+          type: integer
+        message:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        error:
+          type: string
     ExampleStatus:
       type: string
       enum: [ACTIVE, INACTIVE, BLOCKED, DELETED]

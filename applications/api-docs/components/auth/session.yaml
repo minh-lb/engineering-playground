@@ -1,0 +1,28 @@
+servers:
+  - url: http://localhost:3000
+    description: Frontend local, chuyển tiếp tới NestJS
+get:
+  tags: [Authentication]
+  operationId: getSession
+  summary: Lấy thông tin người dùng của phiên hiện tại
+  security:
+    - authSession: []
+  responses:
+    "200":
+      description: Phiên hợp lệ.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthSession"
+    "401":
+      description: Không có phiên, phiên không hợp lệ hoặc đã hết hạn.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "503":
+      description: Dịch vụ phiên tạm thời không khả dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"

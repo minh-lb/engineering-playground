@@ -1,0 +1,36 @@
+servers:
+  - url: http://localhost:3000
+    description: Frontend local, chuyển tiếp tới NestJS
+get:
+  tags: [Authentication]
+  operationId: handleSsoCallback
+  summary: Xử lý phản hồi xác thực từ Keycloak
+  description: Trình duyệt được Keycloak chuyển tới đây cùng code/state hoặc lỗi. Callback chỉ chấp nhận yêu cầu SSO còn hạn và khớp cookie tạm của trình duyệt đã bắt đầu đăng nhập.
+  security: []
+  parameters:
+    - name: code
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: state
+      in: query
+      required: false
+      schema:
+        type: string
+    - name: error
+      in: query
+      required: false
+      schema:
+        type: string
+  responses:
+    "302":
+      description: Chuyển đến /dashboard nếu xác thực thành công hoặc /login?error=sso nếu thất bại.
+      headers:
+        Location:
+          schema:
+            type: string
+            format: uri-reference
+        Set-Cookie:
+          schema:
+            type: string

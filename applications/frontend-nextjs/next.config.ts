@@ -1,10 +1,8 @@
 import type { NextConfig } from "next";
+import { backendOrigin } from "./app/_features/auth/backend-origin";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
+  experimental: { agentFeedback: true },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -14,6 +12,14 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/auth/:path*",
+        destination: `${backendOrigin()}/api/auth/:path*`,
+      },
+    ];
   },
 };
 

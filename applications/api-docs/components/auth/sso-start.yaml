@@ -1,0 +1,19 @@
+servers:
+  - url: http://localhost:3000
+    description: Frontend local, chuyển tiếp tới NestJS
+get:
+  tags: [Authentication]
+  operationId: startSso
+  summary: Bắt đầu đăng nhập bằng Keycloak
+  security: []
+  responses:
+    "302":
+      description: Chuyển tới màn hình đăng nhập Keycloak, hoặc /login?error=sso nếu không thể bắt đầu SSO.
+      headers:
+        Location:
+          schema:
+            type: string
+            format: uri-reference
+        Set-Cookie:
+          schema:
+            type: string

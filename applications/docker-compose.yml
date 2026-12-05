@@ -32,11 +32,12 @@ services:
       - "127.0.0.1:3000:3000"
     environment:
       NEXT_TELEMETRY_DISABLED: "1"
+      BACKEND_ORIGIN: http://backend-nestjs:3000
     volumes:
       - ./frontend-nextjs/app:/app/app:ro
       - ./frontend-nextjs/public:/app/public:ro
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -59,6 +60,12 @@ services:
       PGDATABASE: playground
       PGUSER: playground
       PGPASSWORD: ${POSTGRES_PASSWORD:-playground_local}
+      APP_ORIGIN: http://localhost:3000
+      KEYCLOAK_ISSUER: http://keycloak.localhost:8083/realms/engineering-playground
+      KEYCLOAK_INTERNAL_ORIGIN: http://keycloak:8080
+      KEYCLOAK_CLIENT_ID: engineering-playground-web
+      AUTH_SEED_EMAIL: local@playground.local
+      AUTH_SEED_PASSWORD: ${AUTH_SEED_PASSWORD:-Playground-local-2026!}
     volumes:
       - ./backend-nestjs/src:/app/src:ro
     healthcheck:
@@ -85,5 +92,32 @@ services:
       retries: 10
       start_period: 15s
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    cpus: "1.0"
+    mem_limit: 1280m
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "127.0.0.1:8083:8080"
+    environment:
+      KC_HOSTNAME: http://keycloak.localhost:8083
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./keycloak/engineering-playground-realm.json:/opt/keycloak/data/import/engineering-playground-realm.json:ro
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          { printf 'HEAD /health/ready HTTP/1.0\r\n\r\n' >&0;
+          grep -q '^HTTP/1\.[01] 200 '; } 0<>/dev/tcp/127.0.0.1/9000
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 60s
+
 volumes:
   postgres-data:
+  keycloak-data:

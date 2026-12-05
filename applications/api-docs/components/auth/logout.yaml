@@ -1,0 +1,30 @@
+servers:
+  - url: http://localhost:3000
+    description: Frontend local, chuyển tiếp tới NestJS
+post:
+  tags: [Authentication]
+  operationId: logout
+  summary: Kết thúc phiên ứng dụng
+  description: Hủy phiên ứng dụng và xóa cookie. Không đăng xuất phiên Keycloak.
+  security:
+    - authSession: []
+    - {}
+  responses:
+    "204":
+      description: Không còn phiên ứng dụng hiện tại.
+      headers:
+        Set-Cookie:
+          schema:
+            type: string
+    "403":
+      description: Yêu cầu không đến từ origin của ứng dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "503":
+      description: Dịch vụ phiên tạm thời không khả dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
