@@ -39,15 +39,41 @@ services:
   backend-nestjs:
     build: ./backend-nestjs
     init: true
+    depends_on:
+      db-postgresql:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8080:3000"
     environment:
       PORT: "3000"
+      PGHOST: db-postgresql
+      PGPORT: "5432"
+      PGDATABASE: playground
+      PGUSER: playground
+      PGPASSWORD: ${POSTGRES_PASSWORD:-playground_local}
     volumes:
       - ./backend-nestjs/src:/app/src:ro
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/db').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  db-postgresql:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: playground
+      POSTGRES_USER: playground
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-playground_local}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  postgres-data:

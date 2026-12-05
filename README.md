@@ -13,9 +13,23 @@ docker compose up -d --build --wait
 | Backend NestJS | http://localhost:8080 (trả về `Hello World!` ở `GET /`) |
 | ReDoc | http://localhost:8081 |
 | Swagger UI | http://localhost:8082 |
+| PostgreSQL | `db-postgresql:5432` trên mạng Compose, không mở cổng ra host |
 
 Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/app/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
 
 Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
 
 Backend hiện là ứng dụng khởi tạo; các API CRUD trong bộ tài liệu mẫu chưa có handler tương ứng.
+
+### PostgreSQL
+
+NestJS kết nối tới database `playground` qua mạng Compose. Kiểm tra kết nối bằng:
+
+```sh
+curl --fail http://localhost:8080/health/db
+docker compose exec db-postgresql psql -U playground -d playground
+```
+
+`/health/db` chạy một truy vấn SQL: trả `{"status":"ok"}` khi truy vấn thành công, hoặc HTTP 503 khi database chưa sẵn sàng. Dữ liệu lưu trong volume `postgres-data`; `docker compose down` không xóa dữ liệu. **`docker compose down -v` sẽ xóa volume và dữ liệu.**
+
+Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `POSTGRES_PASSWORD` trước lần khởi tạo đầu tiên; đổi biến sau khi volume đã có dữ liệu không đổi mật khẩu role trong PostgreSQL.
