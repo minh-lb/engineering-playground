@@ -45,3 +45,7 @@ docker compose exec db-postgresql psql -U playground -d playground
 `/health/db` chạy một truy vấn SQL: trả `{"status":"ok"}` khi truy vấn thành công, hoặc HTTP 503 khi database chưa sẵn sàng. Dữ liệu lưu trong volume `postgres-data`; `docker compose down` không xóa dữ liệu. **`docker compose down -v` sẽ xóa volume và dữ liệu.**
 
 Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `POSTGRES_PASSWORD` trước lần khởi tạo đầu tiên; đổi biến sau khi volume đã có dữ liệu không đổi mật khẩu role trong PostgreSQL.
+
+### Kiểm tra pull request
+
+GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 5 service, kiểm tra HTTP, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
