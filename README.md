@@ -21,6 +21,18 @@ Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các se
 
 Backend hiện là ứng dụng khởi tạo; các API CRUD trong bộ tài liệu mẫu chưa có handler tương ứng.
 
+### Giới hạn tài nguyên local
+
+| Service | CPU tối đa | RAM tối đa |
+| --- | ---: | ---: |
+| `frontend-nextjs` | 2 | 2 GiB |
+| `backend-nestjs` | 1 | 768 MiB |
+| `db-postgresql` | 1 | 512 MiB |
+| `api-docs` | 0,25 | 64 MiB |
+| `swagger-ui` | 0,25 | 128 MiB |
+
+Đây là mức trần cho container dev, không phải mức dành riêng. Kiểm tra mức dùng thực tế với `docker stats`; nếu frontend bị dừng vì hết RAM khi biên dịch, tăng `mem_limit` của riêng service đó.
+
 ### PostgreSQL
 
 NestJS kết nối tới database `playground` qua mạng Compose. Kiểm tra kết nối bằng:
