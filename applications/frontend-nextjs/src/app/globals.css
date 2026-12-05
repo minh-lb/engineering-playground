@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  background: #f2f5fb;
+  color: #111c31;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body { margin: 0; min-height: 100vh; }
+
+.login-shell {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: 1.25rem;
+  background: radial-gradient(ellipse at top, #e3edff, transparent 65%);
+}
+
+.login-panel { width: min(100%, 28rem); }
+.auth-heading h1, .auth-heading p { margin: 0 0 .5rem; }
+.auth-heading p { color: #475569; }
+.page-shell { box-sizing: border-box; width: min(100%, 68rem); margin: auto; padding: 2rem 1.25rem; }
+.private-header { margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid #dbe3ee; }
+.private-identity { min-width: 0; overflow-wrap: anywhere; }
+.private-identity p { margin: .25rem 0 0; color: #475569; }

@@ -2,6 +2,13 @@
 
 PostgreSQL của ứng dụng. Database nội bộ của Keycloak không nằm trong sơ đồ này.
 
+| Bảng | Mục đích |
+| --- | --- |
+| [`users`](db-design/users.md) | Tài khoản email/mật khẩu hoặc định danh Keycloak. |
+| [`auth_sessions`](db-design/auth_sessions.md) | Phiên đăng nhập ứng dụng, có hạn và có thể thu hồi. |
+| [`auth_oidc_attempts`](db-design/auth_oidc_attempts.md) | Giao dịch SSO ngắn hạn, dùng một lần. |
+| [`migrations`](db-design/migrations.md) | Lịch sử thay đổi schema do TypeORM quản lý. |
+
 ```mermaid
 erDiagram
     USERS ||--o{ AUTH_SESSIONS : "có phiên"

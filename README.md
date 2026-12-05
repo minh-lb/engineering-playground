@@ -16,11 +16,11 @@ docker compose up -d --build --wait
 | Keycloak (dev) | http://keycloak.localhost:8083 |
 | PostgreSQL | `db-postgresql:5432` trên mạng Compose, không mở cổng ra host |
 
-Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/app/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
+Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/src/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
 
 Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
 
-Backend hiện là ứng dụng khởi tạo; các API CRUD trong bộ tài liệu mẫu chưa có handler tương ứng.
+ReDoc và Swagger UI chỉ liệt kê các API xác thực thật của ứng dụng.
 
 ### Giới hạn tài nguyên local
 

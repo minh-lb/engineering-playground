@@ -1,18 +1,11 @@
 import type { NextConfig } from "next";
-import { backendOrigin } from "./app/_features/auth/backend-origin";
+
+import { backendOrigin } from "./src/config/backend-origin";
 
 const nextConfig: NextConfig = {
   experimental: { agentFeedback: true },
   cacheComponents: true,
   partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
   async rewrites() {
     return [
       {

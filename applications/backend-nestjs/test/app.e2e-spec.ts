@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { vi } from 'vitest';
 import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
+import { AppModule } from '../src/app/app.module.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;

@@ -34,7 +34,7 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
       BACKEND_ORIGIN: http://backend-nestjs:3000
     volumes:
-      - ./frontend-nextjs/app:/app/app:ro
+      - ./frontend-nextjs/src:/app/src:ro
       - ./frontend-nextjs/public:/app/public:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]

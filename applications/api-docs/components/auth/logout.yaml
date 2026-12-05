@@ -1,6 +1,3 @@
-servers:
-  - url: http://localhost:3000
-    description: Frontend local, chuyển tiếp tới NestJS
 post:
   tags: [Authentication]
   operationId: logout
