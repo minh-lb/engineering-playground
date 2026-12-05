@@ -18,3 +18,36 @@ services:
     volumes:
       - ./api-docs/openapi.yaml:/spec/openapi.yaml:ro
       - ./api-docs/components:/spec/components:ro
+
+  frontend-nextjs:
+    build: ./frontend-nextjs
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./frontend-nextjs/app:/app/app:ro
+      - ./frontend-nextjs/public:/app/public:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  backend-nestjs:
+    build: ./backend-nestjs
+    init: true
+    ports:
+      - "127.0.0.1:8080:3000"
+    environment:
+      PORT: "3000"
+    volumes:
+      - ./backend-nestjs/src:/app/src:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
