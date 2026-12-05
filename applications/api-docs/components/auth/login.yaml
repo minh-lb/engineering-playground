@@ -1,0 +1,53 @@
+post:
+  tags: [Authentication]
+  operationId: login
+  summary: Đăng nhập bằng email và mật khẩu
+  description: Trình duyệt gọi cùng origin với ứng dụng để gửi yêu cầu và lưu cookie phiên.
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../openapi.yaml#/components/schemas/AuthCredentials"
+  responses:
+    "200":
+      description: Đăng nhập thành công, cấp cookie phiên mới.
+      headers:
+        Set-Cookie:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthSession"
+    "400":
+      description: Email hoặc mật khẩu không đúng định dạng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "401":
+      description: Email hoặc mật khẩu không đúng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "403":
+      description: Yêu cầu không đến từ origin của ứng dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "429":
+      description: Quá giới hạn số lần thử đăng nhập.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "503":
+      description: Dịch vụ đăng nhập tạm thời không khả dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"

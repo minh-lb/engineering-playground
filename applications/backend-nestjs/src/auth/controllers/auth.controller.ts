@@ -1,0 +1,154 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  HttpException,
+  Post,
+  Req,
+  Res,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { parseCookie } from 'cookie';
+import type { Request, Response } from 'express';
+import { publicUser } from '../dtos/auth.dto.js';
+import type { AuthSessionResponse } from '../dtos/auth.dto.js';
+import { appOrigin, credentials, requireOrigin } from '../utils/auth-config.js';
+import {
+  AuthOidcService,
+  oidcBrowserCookie,
+  oidcMaxAge,
+} from '../services/auth-oidc.service.js';
+import { AuthRateLimiter } from '../services/auth-rate-limiter.js';
+import {
+  AuthSessionService,
+  sessionCookie,
+  sessionMaxAge,
+} from '../services/auth-session.service.js';
+import { AuthUserService } from '../services/auth-user.service.js';
+
+const oidcPath = '/api/auth/sso';
+
+function readCookie(request: Request, name: string): string | undefined {
+  return parseCookie(request.headers.cookie ?? '')[name];
+}
+
+function cookieOptions(path = '/') {
+  return {
+    httpOnly: true,
+    secure: appOrigin().startsWith('https:'),
+    sameSite: 'lax' as const,
+    path,
+  };
+}
+
+@Controller('api/auth')
+export class AuthController {
+  constructor(
+    private readonly users: AuthUserService,
+    private readonly sessions: AuthSessionService,
+    private readonly oidc: AuthOidcService,
+    private readonly limiter: AuthRateLimiter,
+  ) {}
+
+  @Post('login')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  async login(
+    @Body() body: unknown,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthSessionResponse> {
+    requireOrigin(request.headers.origin);
+    const { email, password } = credentials(body);
+    this.limiter.check('password:global', 120);
+    this.limiter.check(`password:address:${request.ip ?? 'unknown'}`, 30);
+    this.limiter.check(`password:email:${email}`, 10);
+
+    return this.available(async () => {
+      const user = await this.users.authenticate(email, password);
+      const token = await this.sessions.issue(
+        user.id,
+        readCookie(request, sessionCookie),
+      );
+      response.cookie(sessionCookie, token, {
+        ...cookieOptions(),
+        maxAge: sessionMaxAge,
+      });
+      return { user: publicUser(user) };
+    });
+  }
+
+  @Get('session')
+  @Header('Cache-Control', 'no-store')
+  async session(@Req() request: Request): Promise<AuthSessionResponse> {
+    const user = await this.available(() =>
+      this.sessions.current(readCookie(request, sessionCookie)),
+    );
+    return { user };
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  @Header('Cache-Control', 'no-store')
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    requireOrigin(request.headers.origin);
+    await this.available(() =>
+      this.sessions.revoke(readCookie(request, sessionCookie)),
+    );
+    response.clearCookie(sessionCookie, cookieOptions());
+  }
+
+  @Get('sso/start')
+  @Header('Cache-Control', 'no-store')
+  async startSso(@Req() request: Request, @Res() response: Response) {
+    try {
+      this.limiter.check('sso:global', 120);
+      this.limiter.check(`sso:address:${request.ip ?? 'unknown'}`, 30);
+      const { url, browser } = await this.oidc.start();
+      response.cookie(oidcBrowserCookie, browser, {
+        ...cookieOptions(oidcPath),
+        maxAge: oidcMaxAge,
+      });
+      response.redirect(302, url);
+    } catch {
+      response.redirect(302, '/login?error=sso');
+    }
+  }
+
+  @Get('sso/callback')
+  @Header('Cache-Control', 'no-store')
+  async finishSso(@Req() request: Request, @Res() response: Response) {
+    try {
+      const user = await this.oidc.finish(
+        request.originalUrl,
+        readCookie(request, oidcBrowserCookie),
+      );
+      const token = await this.sessions.issue(
+        user.id,
+        readCookie(request, sessionCookie),
+      );
+      response.clearCookie(oidcBrowserCookie, cookieOptions(oidcPath));
+      response.cookie(sessionCookie, token, {
+        ...cookieOptions(),
+        maxAge: sessionMaxAge,
+      });
+      response.redirect(302, '/dashboard');
+    } catch {
+      response.redirect(302, '/login?error=sso');
+    }
+  }
+
+  private async available<T>(run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw new ServiceUnavailableException('Authentication unavailable');
+    }
+  }
+}

@@ -9,17 +9,18 @@ docker compose up -d --build --wait
 
 | Service | Địa chỉ mặc định |
 | --- | --- |
-| Frontend Next.js | http://localhost:3000 |
+| Frontend Next.js | http://localhost:3000/login |
 | Backend NestJS | http://localhost:8080 (trả về `Hello World!` ở `GET /`) |
 | ReDoc | http://localhost:8081 |
 | Swagger UI | http://localhost:8082 |
+| Keycloak (dev) | http://keycloak.localhost:8083 |
 | PostgreSQL | `db-postgresql:5432` trên mạng Compose, không mở cổng ra host |
 
-Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/app/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
+Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/src/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
 
 Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
 
-Backend hiện là ứng dụng khởi tạo; các API CRUD trong bộ tài liệu mẫu chưa có handler tương ứng.
+ReDoc và Swagger UI chỉ liệt kê các API xác thực thật của ứng dụng.
 
 ### Giới hạn tài nguyên local
 
@@ -30,6 +31,7 @@ Backend hiện là ứng dụng khởi tạo; các API CRUD trong bộ tài li�
 | `db-postgresql` | 1 | 512 MiB |
 | `api-docs` | 0,25 | 64 MiB |
 | `swagger-ui` | 0,25 | 128 MiB |
+| `keycloak` | 1 | 1.280 MiB |
 
 Đây là mức trần cho container dev, không phải mức dành riêng. Kiểm tra mức dùng thực tế với `docker stats`; nếu frontend bị dừng vì hết RAM khi biên dịch, tăng `mem_limit` của riêng service đó.
 
@@ -48,4 +50,19 @@ Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `P
 
 ### Kiểm tra pull request
 
-GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 5 service, kiểm tra HTTP, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
+GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 6 service, kiểm thử đăng nhập trong Chromium, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
+
+### Đăng nhập thử
+
+Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`). Keycloak chuyển về `http://localhost:3000/api/auth/sso/callback`.
+
+| Cách đăng nhập | Email mẫu | Mật khẩu mẫu |
+| --- | --- | --- |
+| Email + mật khẩu | `local@playground.local` | `Playground-local-2026!` |
+| Nút Keycloak | `sso@playground.local` | `Playground-sso-2026!` |
+
+Đây là tài khoản demo, không dùng trên môi trường công khai. Keycloak chạy ở chế độ phát triển, chỉ mở cổng loopback và lưu trạng thái ở volume `keycloak-data`. Đăng xuất khỏi ứng dụng không đồng thời đăng xuất khỏi Keycloak.
+
+- [Nghiệp vụ đăng nhập](docs/features/1-authentication.md)
+- [Thiết kế đăng nhập](docs/system-design/1-authentication.md)
+- [Sơ đồ database](docs/db-design.md)
