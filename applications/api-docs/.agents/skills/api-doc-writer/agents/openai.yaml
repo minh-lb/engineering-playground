@@ -1,0 +1,4 @@
+interface:
+  display_name: "API Doc Writer"
+  short_description: "OpenAPI-first API docs with reusable components"
+  default_prompt: "Use $api-doc-writer to create or update OpenAPI 3.1 API documentation with consistent endpoint contracts, reusable schemas, and realistic examples."

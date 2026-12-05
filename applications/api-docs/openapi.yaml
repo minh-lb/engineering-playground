@@ -1,0 +1,900 @@
+openapi: 3.1.0
+info:
+  title: API Docs Template
+  version: 1.0.0
+  description: |
+    Template tài liệu CRUD đầy đủ để các API khác follow theo.
+    Bao gồm:
+    - Chuẩn request/response
+    - Validation và versioning
+    - Pagination, filter, sort, search
+    - Bao phủ đầy đủ kiểu dữ liệu làm template
+    - Error model thống nhất
+servers:
+  - url: http://localhost:8080
+    description: Local
+  - url: https://api-stg.example.com
+    description: Staging
+tags:
+  - name: Examples
+    description: CRUD template cho đối tượng Example
+security:
+  - bearerJWT: []
+paths:
+  /api/v1/examples:
+    $ref: "./components/examples/collection.yaml"
+  /api/v1/examples/{exampleId}:
+    $ref: "./components/examples/item.yaml"
+components:
+  securitySchemes:
+    bearerJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token.
+  parameters:
+    ExampleId:
+      name: exampleId
+      in: path
+      required: true
+      description: ID example nội bộ.
+      schema:
+        type: string
+        pattern: "^EXP_[A-Z0-9]{10}$"
+      example: EXP_01HZX9K3QW
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Trang hiện tại (bắt đầu từ 1).
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 20
+      description: Số bản ghi mỗi trang.
+    SortBy:
+      name: sortBy
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [createdAt, updatedAt, fullName, status, tier, loyaltyPoints]
+        default: createdAt
+      description: Trường dùng để sắp xếp.
+    SortOrder:
+      name: sortOrder
+      in: query
+      required: false
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+      description: Thứ tự sắp xếp.
+    Search:
+      name: q
+      in: query
+      required: false
+      description: Tìm kiếm theo fullName, email, phone, externalRef.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    StatusFilter:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/ExampleStatus"
+      description: Lọc theo trạng thái.
+    TierFilter:
+      name: tier
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/ExampleTier"
+      description: Lọc theo hạng thành viên.
+    CreatedFrom:
+      name: createdFrom
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Lọc từ thời điểm tạo.
+    CreatedTo:
+      name: createdTo
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Lọc đến thời điểm tạo.
+    UpdatedFrom:
+      name: updatedFrom
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Lọc từ thời điểm cập nhật.
+    UpdatedTo:
+      name: updatedTo
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Lọc đến thời điểm cập nhật.
+    IncludeDeleted:
+      name: includeDeleted
+      in: query
+      required: false
+      schema:
+        type: boolean
+        default: false
+      description: Có trả về bản ghi đã soft delete hay không.
+    HardDelete:
+      name: hardDelete
+      in: query
+      required: false
+      schema:
+        type: boolean
+        default: false
+      description: true = hard delete, false = soft delete.
+  schemas:
+    ExampleStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, BLOCKED, DELETED]
+    ExampleTier:
+      type: string
+      enum: [BRONZE, SILVER, GOLD, PLATINUM, DIAMOND]
+    Gender:
+      type: string
+      enum: [MALE, FEMALE, OTHER, UNKNOWN]
+    ChannelPreference:
+      type: string
+      enum: [EMAIL, SMS, PUSH, ZALO]
+    Address:
+      type: object
+      required: [type, line1, ward, district, city, province, countryCode]
+      properties:
+        type:
+          type: string
+          enum: [HOME, WORK, BILLING, SHIPPING, OTHER]
+        line1:
+          type: string
+          maxLength: 255
+        line2:
+          type: string
+          maxLength: 255
+        ward:
+          type: string
+          maxLength: 100
+        district:
+          type: string
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 100
+        province:
+          type: string
+          maxLength: 100
+        postalCode:
+          type: string
+          maxLength: 20
+        countryCode:
+          type: string
+          description: ISO 3166-1 alpha-2
+          minLength: 2
+          maxLength: 2
+          example: VN
+        isDefault:
+          type: boolean
+          default: false
+    ContactPerson:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+        relation:
+          type: string
+          maxLength: 50
+        phone:
+          type: string
+          pattern: "^\\+[1-9][0-9]{7,14}$"
+          example: "+84901234567"
+    ExamplePreferences:
+      type: object
+      properties:
+        language:
+          type: string
+          example: vi-VN
+        currency:
+          type: string
+          example: VND
+        timezone:
+          type: string
+          example: Asia/Ho_Chi_Minh
+        preferredChannels:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChannelPreference"
+        receiveMarketing:
+          type: boolean
+        receiveSystemNotification:
+          type: boolean
+    MarketingPreferences:
+      type: object
+      additionalProperties: false
+      properties:
+        emailOptIn:
+          type: boolean
+        smsOptIn:
+          type: boolean
+        pushOptIn:
+          type: boolean
+        thirdPartyOptIn:
+          type: boolean
+        consentAt:
+          type: string
+          format: date-time
+        consentSource:
+          type: string
+          maxLength: 100
+    ExampleWriteAttributes:
+      type: object
+      additionalProperties: false
+      properties:
+        externalRef:
+          type: string
+          maxLength: 80
+        salutation:
+          type: string
+          enum: [MR, MRS, MS, DR, COMPANY]
+        firstName:
+          type: string
+          maxLength: 80
+        lastName:
+          type: string
+          maxLength: 80
+        gender:
+          $ref: "#/components/schemas/Gender"
+        dateOfBirth:
+          type: string
+          format: date
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        phone:
+          type: string
+          pattern: "^\\+[1-9][0-9]{7,14}$"
+        alternatePhone:
+          type: string
+          pattern: "^\\+[1-9][0-9]{7,14}$"
+        nationalId:
+          type: string
+          maxLength: 30
+        passportNumber:
+          type: string
+          maxLength: 30
+        loyaltyProgramName:
+          type: string
+          maxLength: 60
+        status:
+          $ref: "#/components/schemas/ExampleStatus"
+        tier:
+          $ref: "#/components/schemas/ExampleTier"
+        tags:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 50
+        notes:
+          type: string
+          maxLength: 1000
+        addresses:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/Address"
+        emergencyContact:
+          $ref: "#/components/schemas/ContactPerson"
+        preferences:
+          $ref: "#/components/schemas/ExamplePreferences"
+        marketingPreferences:
+          $ref: "#/components/schemas/MarketingPreferences"
+        customAttributes:
+          type: object
+          additionalProperties:
+            type: [string, number, boolean]
+        templateDataTypes:
+          $ref: "#/components/schemas/DataTypeShowcase"
+    DataTypeShowcase:
+      type: object
+      additionalProperties: false
+      description: Mẫu tổng hợp đầy đủ các kiểu dữ liệu dùng trong OpenAPI.
+      properties:
+        stringValue:
+          type: string
+          maxLength: 255
+          example: plain text
+        enumValue:
+          type: string
+          enum: [DRAFT, ACTIVE, INACTIVE]
+          example: ACTIVE
+        uuidValue:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        uriValue:
+          type: string
+          format: uri
+          example: https://example.com/examples/EXP_01HZX9K3QW
+        emailValue:
+          type: string
+          format: email
+          example: example@example.com
+        dateValue:
+          type: string
+          format: date
+          example: "2026-05-09"
+        dateTimeValue:
+          type: string
+          format: date-time
+          example: "2026-05-09T03:00:00Z"
+        passwordValue:
+          type: string
+          format: password
+          example: P@ssw0rd123
+        byteValue:
+          type: string
+          format: byte
+          example: Y3VzdG9tZXItYnl0ZXM=
+        binaryValue:
+          type: string
+          format: binary
+        int32Value:
+          type: integer
+          format: int32
+          example: 100
+        int64Value:
+          type: integer
+          format: int64
+          example: 9876543210
+        floatValue:
+          type: number
+          format: float
+          example: 12.5
+        doubleValue:
+          type: number
+          format: double
+          example: 12345.6789
+        decimalValue:
+          type: number
+          example: 1000000.99
+        booleanValue:
+          type: boolean
+          example: true
+        nullableStringValue:
+          type: [string, "null"]
+          example: null
+        stringArray:
+          type: array
+          items:
+            type: string
+          example: [alpha, beta, gamma]
+        integerArray:
+          type: array
+          items:
+            type: integer
+          example: [1, 2, 3]
+        objectArray:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              value:
+                type: number
+          example:
+            - code: A1
+              value: 10
+            - code: B2
+              value: 20
+        objectValue:
+          type: object
+          properties:
+            nestedString:
+              type: string
+            nestedNumber:
+              type: number
+            nestedBoolean:
+              type: boolean
+            nestedArray:
+              type: array
+              items:
+                type: string
+        mapStringValue:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            k1: v1
+            k2: v2
+        mapMixedValue:
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+          example:
+            k1: text
+            k2: 123
+            k3: false
+        oneOfValue:
+          description: Chỉ một trong hai kiểu hợp lệ.
+          oneOf:
+            - type: string
+              format: email
+            - type: string
+              pattern: "^\\+[1-9][0-9]{7,14}$"
+        anyOfValue:
+          description: Có thể hợp lệ theo một hoặc nhiều schema.
+          anyOf:
+            - type: string
+            - type: integer
+        allOfValue:
+          description: Kết hợp nhiều schema.
+          allOf:
+            - $ref: "#/components/schemas/Address"
+            - type: object
+              required: [addressCode]
+              properties:
+                addressCode:
+                  type: string
+                  example: ADR-001
+    Example:
+      type: object
+      additionalProperties: false
+      required:
+        - exampleId
+        - externalRef
+        - firstName
+        - lastName
+        - fullName
+        - email
+        - phone
+        - status
+        - tier
+        - loyaltyPoints
+        - isVerified
+        - createdAt
+        - updatedAt
+        - version
+      properties:
+        exampleId:
+          type: string
+          example: EXP_01HZX9K3QW
+        externalRef:
+          type: string
+          description: Mã khách hàng bên hệ thống đối tác.
+          maxLength: 80
+          example: EXAMPLE-000231
+        salutation:
+          type: string
+          enum: [MR, MRS, MS, DR, COMPANY]
+        firstName:
+          type: string
+          maxLength: 80
+        lastName:
+          type: string
+          maxLength: 80
+        fullName:
+          type: string
+          maxLength: 180
+        gender:
+          $ref: "#/components/schemas/Gender"
+        dateOfBirth:
+          type: string
+          format: date
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        phone:
+          type: string
+          pattern: "^\\+[1-9][0-9]{7,14}$"
+        alternatePhone:
+          type: string
+          pattern: "^\\+[1-9][0-9]{7,14}$"
+        nationalId:
+          type: string
+          maxLength: 30
+        passportNumber:
+          type: string
+          maxLength: 30
+        loyaltyProgramName:
+          type: string
+          maxLength: 60
+          example: GoldenSpoon
+        loyaltyPoints:
+          type: integer
+          minimum: 0
+        lifetimeSpend:
+          type: number
+          format: double
+          minimum: 0
+        status:
+          $ref: "#/components/schemas/ExampleStatus"
+        tier:
+          $ref: "#/components/schemas/ExampleTier"
+        isVerified:
+          type: boolean
+        tags:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 50
+        notes:
+          type: string
+          maxLength: 1000
+        addresses:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/Address"
+        emergencyContact:
+          $ref: "#/components/schemas/ContactPerson"
+        preferences:
+          $ref: "#/components/schemas/ExamplePreferences"
+        marketingPreferences:
+          $ref: "#/components/schemas/MarketingPreferences"
+        customAttributes:
+          type: object
+          description: Thuộc tính mở rộng theo từng dự án.
+          additionalProperties:
+            type: [string, number, boolean]
+        templateDataTypes:
+          $ref: "#/components/schemas/DataTypeShowcase"
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+          maxLength: 100
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+          maxLength: 100
+        deletedAt:
+          type: [string, "null"]
+          format: date-time
+        deletedBy:
+          type: [string, "null"]
+          maxLength: 100
+        version:
+          type: integer
+          minimum: 1
+    ExampleSummary:
+      type: object
+      additionalProperties: false
+      required: [exampleId, externalRef, fullName, email, phone, status, tier, updatedAt, version]
+      properties:
+        exampleId:
+          type: string
+        externalRef:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        status:
+          $ref: "#/components/schemas/ExampleStatus"
+        tier:
+          $ref: "#/components/schemas/ExampleTier"
+        loyaltyPoints:
+          type: integer
+          minimum: 0
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 1
+    ExampleCreateRequest:
+      allOf:
+        - $ref: "#/components/schemas/ExampleWriteAttributes"
+        - type: object
+          required: [externalRef, firstName, lastName, email, phone]
+    ExampleUpdateRequest:
+      description: Full resource replacement. Omitted writable fields are considered intentionally cleared if business rules allow it.
+      allOf:
+        - $ref: "#/components/schemas/ExampleWriteAttributes"
+        - type: object
+          required: [externalRef, firstName, lastName, email, phone, status, tier, version]
+          properties:
+            version:
+              type: integer
+              minimum: 1
+    ExamplePatchRequest:
+      allOf:
+        - $ref: "#/components/schemas/ExampleWriteAttributes"
+        - type: object
+          required: [version]
+          properties:
+            version:
+              type: integer
+              minimum: 1
+    PaginationMeta:
+      type: object
+      required: [page, pageSize, totalItems, totalPages, hasNext, hasPrevious]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+        hasNext:
+          type: boolean
+        hasPrevious:
+          type: boolean
+        sortBy:
+          type: string
+        sortOrder:
+          type: string
+          enum: [asc, desc]
+    ExampleListResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExampleSummary"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+    ExampleDetailResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: "#/components/schemas/Example"
+    ExampleDeleteResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required: [exampleId, deleted, hardDelete, deletedAt]
+          properties:
+            exampleId:
+              type: string
+            deleted:
+              type: boolean
+            hardDelete:
+              type: boolean
+            deletedAt:
+              type: string
+              format: date-time
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: email
+        message:
+          type: string
+          example: invalid email format
+        value:
+          type: [string, number, boolean, "null"]
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, timestamp]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Request validation failed
+            traceId:
+              type: string
+              example: trc_0f0f5ec2d441
+            timestamp:
+              type: string
+              format: date-time
+            details:
+              type: array
+              items:
+                $ref: "#/components/schemas/ErrorDetail"
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            invalidQueryParam:
+              value:
+                success: false
+                error:
+                  code: BAD_REQUEST
+                  message: Invalid query parameter
+                  timestamp: "2026-05-09T04:10:00Z"
+                  details:
+                    - field: pageSize
+                      message: pageSize must be less than or equal to 200
+                      value: 500
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            missingOrInvalidToken:
+              value:
+                success: false
+                error:
+                  code: UNAUTHORIZED
+                  message: Access token is missing or invalid
+                  timestamp: "2026-05-09T04:11:00Z"
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            insufficientPermission:
+              value:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: You do not have permission to perform this action
+                  traceId: trc_8a7c73f1db3b
+                  timestamp: "2026-05-09T04:12:00Z"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            exampleNotFound:
+              value:
+                success: false
+                error:
+                  code: NOT_FOUND
+                  message: Example not found
+                  timestamp: "2026-05-09T04:13:00Z"
+                  details:
+                    - field: exampleId
+                      message: Resource does not exist
+                      value: EXP_01HZX9K3QW
+    Conflict:
+      description: Conflict (version/resource state)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            versionConflict:
+              value:
+                success: false
+                error:
+                  code: VERSION_CONFLICT
+                  message: Version mismatch. Please refresh and retry
+                  traceId: trc_f9a12ee093c1
+                  timestamp: "2026-05-09T04:14:00Z"
+                  details:
+                    - field: version
+                      message: Expected version 9 but got 8
+                      value: 8
+    UnprocessableEntity:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            payloadValidationFailed:
+              value:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Request validation failed
+                  timestamp: "2026-05-09T04:15:00Z"
+                  details:
+                    - field: email
+                      message: invalid email format
+                      value: not-an-email
+                    - field: phone
+                      message: must match ^\\+[1-9][0-9]{7,14}$
+                      value: "0901234567"
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds until next retry.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            rateLimitExceeded:
+              value:
+                success: false
+                error:
+                  code: RATE_LIMIT_EXCEEDED
+                  message: Too many requests. Please retry later
+                  timestamp: "2026-05-09T04:16:00Z"
+                  details:
+                    - field: retryAfter
+                      message: Retry after 60 seconds
+                      value: 60
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            unexpectedError:
+              value:
+                success: false
+                error:
+                  code: INTERNAL_SERVER_ERROR
+                  message: Unexpected error occurred
+                  traceId: trc_5f1131e82a42
+                  timestamp: "2026-05-09T04:17:00Z"

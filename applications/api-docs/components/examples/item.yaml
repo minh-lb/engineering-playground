@@ -1,0 +1,417 @@
+get:
+  tags:
+    - Examples
+  summary: Get example detail
+  description: Lấy chi tiết 1 example theo `exampleId`.
+  operationId: getExampleById
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/ExampleId"
+  responses:
+    "200":
+      description: Successful response
+      headers:
+        ETag:
+          description: Version tag hiện tại của resource.
+          schema:
+            type: string
+            example: W/"7"
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ExampleDetailResponse"
+          examples:
+            detailExample:
+              value:
+                success: true
+                data:
+                  exampleId: EXP_01HZX9K3QW
+                  externalRef: EXAMPLE-000231
+                  salutation: MR
+                  firstName: Van
+                  lastName: Nguyen
+                  fullName: Nguyen Van
+                  gender: MALE
+                  dateOfBirth: "1990-04-12"
+                  email: nguyenvana@example.com
+                  phone: "+84901234567"
+                  alternatePhone: "+84908889999"
+                  nationalId: "079090000001"
+                  loyaltyProgramName: GoldenSpoon
+                  loyaltyPoints: 4800
+                  lifetimeSpend: 25800000.5
+                  status: ACTIVE
+                  tier: GOLD
+                  isVerified: true
+                  tags: [vip, hcm, corporate]
+                  notes: Khach uu tien lien he qua email.
+                  addresses:
+                    - type: HOME
+                      line1: 12 Nguyen Hue
+                      ward: Ben Nghe
+                      district: District 1
+                      city: Ho Chi Minh City
+                      province: Ho Chi Minh
+                      postalCode: "700000"
+                      countryCode: VN
+                      isDefault: true
+                  emergencyContact:
+                    fullName: Tran Thi B
+                    relation: Wife
+                    phone: "+84901231234"
+                  preferences:
+                    language: vi-VN
+                    currency: VND
+                    timezone: Asia/Ho_Chi_Minh
+                    preferredChannels: [EMAIL, ZALO]
+                    receiveMarketing: true
+                    receiveSystemNotification: true
+                  marketingPreferences:
+                    emailOptIn: true
+                    smsOptIn: false
+                    pushOptIn: true
+                    thirdPartyOptIn: false
+                    consentAt: "2026-05-09T01:20:00Z"
+                    consentSource: mobile_app
+                  customAttributes:
+                    sourceChannel: app
+                    branchCode: HCM01
+                    highRisk: false
+                  createdAt: "2026-05-01T08:30:00Z"
+                  createdBy: system
+                  updatedAt: "2026-05-09T02:10:00Z"
+                  updatedBy: retention-bot
+                  deletedAt: null
+                  deletedBy: null
+                  version: 7
+    "400":
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    "401":
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    "403":
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    "404":
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+    "429":
+      $ref: "../../openapi.yaml#/components/responses/TooManyRequests"
+    "500":
+      $ref: "../../openapi.yaml#/components/responses/InternalServerError"
+
+put:
+  tags:
+    - Examples
+  summary: Replace example
+  description: |
+    Cập nhật toàn bộ resource example.
+    Dùng `version` trong payload để tránh ghi đè dữ liệu song song.
+  operationId: replaceExample
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/ExampleId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../openapi.yaml#/components/schemas/ExampleUpdateRequest"
+        examples:
+          replaceExample:
+            value:
+              externalRef: EXAMPLE-000231
+              salutation: MR
+              firstName: Van
+              lastName: Nguyen
+              gender: MALE
+              dateOfBirth: "1990-04-12"
+              email: nguyenvana@example.com
+              phone: "+84901234567"
+              alternatePhone: "+84908889999"
+              nationalId: "079090000001"
+              loyaltyProgramName: GoldenSpoon
+              status: ACTIVE
+              tier: PLATINUM
+              tags: [vip, hcm, upgraded]
+              notes: Replaced after loyalty profile refresh.
+              addresses:
+                - type: HOME
+                  line1: 12 Nguyen Hue
+                  ward: Ben Nghe
+                  district: District 1
+                  city: Ho Chi Minh City
+                  province: Ho Chi Minh
+                  postalCode: "700000"
+                  countryCode: VN
+                  isDefault: true
+              emergencyContact:
+                fullName: Tran Thi B
+                relation: Wife
+                phone: "+84901231234"
+              preferences:
+                language: vi-VN
+                currency: VND
+                timezone: Asia/Ho_Chi_Minh
+                preferredChannels: [EMAIL, PUSH]
+                receiveMarketing: true
+                receiveSystemNotification: true
+              marketingPreferences:
+                emailOptIn: true
+                smsOptIn: false
+                pushOptIn: true
+                thirdPartyOptIn: false
+                consentAt: "2026-05-09T01:20:00Z"
+                consentSource: mobile_app
+              customAttributes:
+                sourceChannel: app
+                branchCode: HCM01
+                highRisk: false
+              version: 7
+  responses:
+    "200":
+      description: Example updated
+      headers:
+        ETag:
+          description: Version tag mới sau khi update.
+          schema:
+            type: string
+            example: W/"8"
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ExampleDetailResponse"
+          examples:
+            replacedExample:
+              value:
+                success: true
+                data:
+                  exampleId: EXP_01HZX9K3QW
+                  externalRef: EXAMPLE-000231
+                  salutation: MR
+                  firstName: Van
+                  lastName: Nguyen
+                  fullName: Nguyen Van
+                  gender: MALE
+                  dateOfBirth: "1990-04-12"
+                  email: nguyenvana@example.com
+                  phone: "+84901234567"
+                  alternatePhone: "+84908889999"
+                  nationalId: "079090000001"
+                  loyaltyProgramName: GoldenSpoon
+                  loyaltyPoints: 5200
+                  lifetimeSpend: 27500000
+                  status: ACTIVE
+                  tier: PLATINUM
+                  isVerified: true
+                  tags: [vip, hcm, upgraded]
+                  notes: Replaced after loyalty profile refresh.
+                  addresses:
+                    - type: HOME
+                      line1: 12 Nguyen Hue
+                      ward: Ben Nghe
+                      district: District 1
+                      city: Ho Chi Minh City
+                      province: Ho Chi Minh
+                      postalCode: "700000"
+                      countryCode: VN
+                      isDefault: true
+                  emergencyContact:
+                    fullName: Tran Thi B
+                    relation: Wife
+                    phone: "+84901231234"
+                  preferences:
+                    language: vi-VN
+                    currency: VND
+                    timezone: Asia/Ho_Chi_Minh
+                    preferredChannels: [EMAIL, PUSH]
+                    receiveMarketing: true
+                    receiveSystemNotification: true
+                  marketingPreferences:
+                    emailOptIn: true
+                    smsOptIn: false
+                    pushOptIn: true
+                    thirdPartyOptIn: false
+                    consentAt: "2026-05-09T01:20:00Z"
+                    consentSource: mobile_app
+                  customAttributes:
+                    sourceChannel: app
+                    branchCode: HCM01
+                    highRisk: false
+                  createdAt: "2026-05-01T08:30:00Z"
+                  createdBy: system
+                  updatedAt: "2026-05-09T03:20:00Z"
+                  updatedBy: retention-bot
+                  deletedAt: null
+                  deletedBy: null
+                  version: 8
+    "400":
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    "401":
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    "403":
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    "404":
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+    "409":
+      $ref: "../../openapi.yaml#/components/responses/Conflict"
+    "422":
+      $ref: "../../openapi.yaml#/components/responses/UnprocessableEntity"
+    "429":
+      $ref: "../../openapi.yaml#/components/responses/TooManyRequests"
+    "500":
+      $ref: "../../openapi.yaml#/components/responses/InternalServerError"
+
+patch:
+  tags:
+    - Examples
+  summary: Patch example
+  description: Cập nhật một phần resource example.
+  operationId: patchExample
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/ExampleId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../openapi.yaml#/components/schemas/ExamplePatchRequest"
+        examples:
+          patchStatusAndTier:
+            value:
+              version: 8
+              status: ACTIVE
+              tier: PLATINUM
+              tags: [vip, upgraded]
+              notes: Updated by retention campaign.
+  responses:
+    "200":
+      description: Example patched
+      headers:
+        ETag:
+          description: Version tag mới sau khi patch.
+          schema:
+            type: string
+            example: W/"9"
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ExampleDetailResponse"
+          examples:
+            patchedExample:
+              value:
+                success: true
+                data:
+                  exampleId: EXP_01HZX9K3QW
+                  externalRef: EXAMPLE-000231
+                  salutation: MR
+                  firstName: Van
+                  lastName: Nguyen
+                  fullName: Nguyen Van
+                  gender: MALE
+                  dateOfBirth: "1990-04-12"
+                  email: nguyenvana@example.com
+                  phone: "+84901234567"
+                  alternatePhone: "+84908889999"
+                  nationalId: "079090000001"
+                  loyaltyProgramName: GoldenSpoon
+                  loyaltyPoints: 5600
+                  lifetimeSpend: 29200000
+                  status: ACTIVE
+                  tier: PLATINUM
+                  isVerified: true
+                  tags: [vip, upgraded]
+                  notes: Updated by retention campaign.
+                  addresses:
+                    - type: HOME
+                      line1: 12 Nguyen Hue
+                      ward: Ben Nghe
+                      district: District 1
+                      city: Ho Chi Minh City
+                      province: Ho Chi Minh
+                      postalCode: "700000"
+                      countryCode: VN
+                      isDefault: true
+                  emergencyContact:
+                    fullName: Tran Thi B
+                    relation: Wife
+                    phone: "+84901231234"
+                  preferences:
+                    language: vi-VN
+                    currency: VND
+                    timezone: Asia/Ho_Chi_Minh
+                    preferredChannels: [EMAIL, PUSH]
+                    receiveMarketing: true
+                    receiveSystemNotification: true
+                  marketingPreferences:
+                    emailOptIn: true
+                    smsOptIn: false
+                    pushOptIn: true
+                    thirdPartyOptIn: false
+                    consentAt: "2026-05-09T01:20:00Z"
+                    consentSource: mobile_app
+                  customAttributes:
+                    sourceChannel: app
+                    branchCode: HCM01
+                    highRisk: false
+                  createdAt: "2026-05-01T08:30:00Z"
+                  createdBy: system
+                  updatedAt: "2026-05-09T03:30:00Z"
+                  updatedBy: retention-bot
+                  deletedAt: null
+                  deletedBy: null
+                  version: 9
+    "400":
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    "401":
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    "403":
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    "404":
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+    "409":
+      $ref: "../../openapi.yaml#/components/responses/Conflict"
+    "429":
+      $ref: "../../openapi.yaml#/components/responses/TooManyRequests"
+    "500":
+      $ref: "../../openapi.yaml#/components/responses/InternalServerError"
+
+delete:
+  tags:
+    - Examples
+  summary: Delete example
+  description: |
+    Xóa example theo 2 chế độ:
+    - `hardDelete=false` (mặc định): soft delete
+    - `hardDelete=true`: hard delete
+  operationId: deleteExample
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/ExampleId"
+    - $ref: "../../openapi.yaml#/components/parameters/HardDelete"
+  responses:
+    "200":
+      description: Example deleted
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ExampleDeleteResponse"
+          examples:
+            softDelete:
+              value:
+                success: true
+                data:
+                  exampleId: EXP_01HZX9K3QW
+                  deleted: true
+                  hardDelete: false
+                  deletedAt: "2026-05-09T03:05:00Z"
+    "400":
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    "401":
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    "403":
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    "404":
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+    "409":
+      $ref: "../../openapi.yaml#/components/responses/Conflict"
+    "422":
+      $ref: "../../openapi.yaml#/components/responses/UnprocessableEntity"
+    "429":
+      $ref: "../../openapi.yaml#/components/responses/TooManyRequests"
+    "500":
+      $ref: "../../openapi.yaml#/components/responses/InternalServerError"
