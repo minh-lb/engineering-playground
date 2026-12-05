@@ -49,7 +49,7 @@ sequenceDiagram
     KC-->>BE: ID token
     BE->>BE: Xác minh chữ ký, issuer, audience, nonce và email đã xác minh
     alt Xác thực thành công
-        BE->>DB: Tìm theo issuer và subject; nếu chưa có, lưu hồ sơ SSO
+        BE->>DB: Tìm theo issuer và subject hoặc lưu hồ sơ SSO mới
         BE->>DB: Lưu hash token của phiên ứng dụng
         BE-->>FE: Đặt cookie ep_session, 302 tới /dashboard
         FE-->>B: Chuyển tiếp cookie và điều hướng
