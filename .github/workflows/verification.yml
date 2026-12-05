@@ -86,11 +86,28 @@ jobs:
           google-chrome --version
       - name: Build and start the development stack
         run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Confirm the SSO user is not pre-seeded
+        run: |
+          count=$(docker compose exec -T db-postgresql psql -XAt -v ON_ERROR_STOP=1 \
+            -U playground -d playground -c "SELECT count(*) FROM users WHERE email = 'sso@playground.local'")
+          test "$count" = 0
       - name: Verify login, sessions, and Keycloak in Chrome
         working-directory: tests/auth-browser
         env:
           PLAYWRIGHT_CHROME_CHANNEL: chrome
         run: npm test
+      - name: Verify first SSO login created exactly one stored user
+        run: |
+          docker compose exec -T db-postgresql psql -XAt -v ON_ERROR_STOP=1 \
+            -U playground -d playground <<'SQL' | grep -Fx 't'
+          SELECT count(*) = 1 AND coalesce(bool_and(
+            display_name = 'SSO Demo'
+            AND oidc_issuer IS NOT DISTINCT FROM 'http://keycloak.localhost:8083/realms/engineering-playground'
+            AND coalesce(oidc_subject, '') <> ''
+            AND password_hash IS NULL
+          ), false)
+          FROM users WHERE email = 'sso@playground.local';
+          SQL
       - name: Check application and documentation endpoints
         shell: bash
         run: |

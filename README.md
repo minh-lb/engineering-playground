@@ -61,7 +61,7 @@ Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`
 | Email + mật khẩu | `local@playground.local` | `Playground-local-2026!` |
 | Nút Keycloak | `sso@playground.local` | `Playground-sso-2026!` |
 
-Đây là tài khoản demo, không dùng trên môi trường công khai. Keycloak chạy ở chế độ phát triển, chỉ mở cổng loopback và lưu trạng thái ở volume `keycloak-data`. Đăng xuất khỏi ứng dụng không đồng thời đăng xuất khỏi Keycloak.
+Đây là tài khoản demo, không dùng trên môi trường công khai. Keycloak chạy ở chế độ phát triển, chỉ mở cổng loopback và lưu trạng thái ở volume `keycloak-data`. Lần đăng nhập SSO thành công đầu tiên tạo hồ sơ trong bảng `users` của PostgreSQL: email đã xác minh, tên hiển thị và định danh Keycloak (`issuer` + `subject`). Ứng dụng không lưu mật khẩu Keycloak; lần đăng nhập sau dùng lại đúng hồ sơ, không gộp với tài khoản khác chỉ vì trùng email. Đăng xuất khỏi ứng dụng không đồng thời đăng xuất khỏi Keycloak.
 
 - [Nghiệp vụ đăng nhập](docs/features/1-authentication.md)
 - [Thiết kế đăng nhập](docs/system-design/1-authentication.md)
