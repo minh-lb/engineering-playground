@@ -1,1 +1,51 @@
 # engineering-playground
+
+## Chạy local với Docker Compose
+
+```sh
+cd applications
+docker compose up -d --build --wait
+```
+
+| Service | Địa chỉ mặc định |
+| --- | --- |
+| Frontend Next.js | http://localhost:3000 |
+| Backend NestJS | http://localhost:8080 (trả về `Hello World!` ở `GET /`) |
+| ReDoc | http://localhost:8081 |
+| Swagger UI | http://localhost:8082 |
+| PostgreSQL | `db-postgresql:5432` trên mạng Compose, không mở cổng ra host |
+
+Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/app/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
+
+Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
+
+Backend hiện là ứng dụng khởi tạo; các API CRUD trong bộ tài liệu mẫu chưa có handler tương ứng.
+
+### Giới hạn tài nguyên local
+
+| Service | CPU tối đa | RAM tối đa |
+| --- | ---: | ---: |
+| `frontend-nextjs` | 2 | 2 GiB |
+| `backend-nestjs` | 1 | 768 MiB |
+| `db-postgresql` | 1 | 512 MiB |
+| `api-docs` | 0,25 | 64 MiB |
+| `swagger-ui` | 0,25 | 128 MiB |
+
+Đây là mức trần cho container dev, không phải mức dành riêng. Kiểm tra mức dùng thực tế với `docker stats`; nếu frontend bị dừng vì hết RAM khi biên dịch, tăng `mem_limit` của riêng service đó.
+
+### PostgreSQL
+
+NestJS kết nối tới database `playground` qua mạng Compose. Kiểm tra kết nối bằng:
+
+```sh
+curl --fail http://localhost:8080/health/db
+docker compose exec db-postgresql psql -U playground -d playground
+```
+
+`/health/db` chạy một truy vấn SQL: trả `{"status":"ok"}` khi truy vấn thành công, hoặc HTTP 503 khi database chưa sẵn sàng. Dữ liệu lưu trong volume `postgres-data`; `docker compose down` không xóa dữ liệu. **`docker compose down -v` sẽ xóa volume và dữ liệu.**
+
+Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `POSTGRES_PASSWORD` trước lần khởi tạo đầu tiên; đổi biến sau khi volume đã có dữ liệu không đổi mật khẩu role trong PostgreSQL.
+
+### Kiểm tra pull request
+
+GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 5 service, kiểm tra HTTP, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.

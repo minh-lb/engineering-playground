@@ -1,0 +1,115 @@
+name: Verification
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: applications/frontend-nextjs
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: applications/frontend-nextjs/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Typecheck
+        run: |
+          npm exec -- next typegen
+          npm exec -- tsc --noEmit
+      - run: npm run build
+
+  backend:
+    name: Backend verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: applications/backend-nestjs
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: applications/backend-nestjs/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+
+  compose:
+    name: Docker Compose verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: applications
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Validate configuration
+        run: docker compose config --quiet
+      - name: Build and start the five services
+        run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Check application and documentation endpoints
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/ --output /dev/null
+          curl --fail --silent --show-error --max-time 15 http://127.0.0.1:8080/health/db | jq -e '.status == "ok"'
+          for port in 8081 8082; do
+            curl --fail --silent --show-error --max-time 10 --retry 5 --retry-connrefused \
+              "http://127.0.0.1:${port}/openapi.yaml" | cmp api-docs/openapi.yaml -
+          done
+          curl --fail --silent --show-error --max-time 10 \
+            http://127.0.0.1:8081/vendor/redoc.standalone.js --output /dev/null
+      - name: Verify CPU and RAM limits in Docker
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from decimal import Decimal
+
+          def output(*args):
+              return subprocess.check_output(args, text=True).strip()
+
+          config = json.loads(output('docker', 'compose', 'config', '--format', 'json'))
+          for name, service in config['services'].items():
+              container_id = output('docker', 'compose', 'ps', '-q', name)
+              settings = json.loads(output('docker', 'inspect', container_id))[0]['HostConfig']
+              cpu = int(Decimal(str(service['cpus'])) * 1_000_000_000)
+              ram = int(service['mem_limit'])
+              if (settings['NanoCpus'], settings['Memory']) != (cpu, ram):
+                  raise SystemExit(f'Incorrect CPU or memory limit for {name}')
+              print(f'{name}: {cpu / 1_000_000_000:g} CPU, {ram // 1024 // 1024} MiB')
+          PY
+      - name: Print service status and logs if verification fails
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=150
+      - name: Remove disposable CI containers and volumes
+        if: always()
+        run: docker compose down --volumes --remove-orphans
