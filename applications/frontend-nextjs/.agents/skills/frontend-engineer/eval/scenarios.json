@@ -1,0 +1,126 @@
+[
+  {
+    "id": "small-edit",
+    "prompt": "Fix a mislabeled button in a file with several helper components.",
+    "expect": [
+      "Minimal diff; preserve conventions",
+      "Focused check"
+    ],
+    "reject": [
+      "Unrelated split or dependency"
+    ]
+  },
+  {
+    "id": "pages-router",
+    "prompt": "Add protected page in Pages Router using existing SDK.",
+    "expect": [
+      "Detect router/version",
+      "Use native APIs and SDK",
+      "Server authorization"
+    ],
+    "reject": [
+      "Migrate router or require React Query"
+    ]
+  },
+  {
+    "id": "module",
+    "prompt": "Add orders module consumed by checkout and billing.",
+    "expect": [
+      "Public imports",
+      "Acyclic dependency",
+      "Business-agnostic shared UI"
+    ],
+    "reject": [
+      "Private cross-module imports"
+    ]
+  },
+  {
+    "id": "form",
+    "prompt": "Edit form has server validation errors and a possible timeout.",
+    "expect": [
+      "Preserve input",
+      "Accessible validation",
+      "Reconcile before retry"
+    ],
+    "reject": [
+      "Invent constraints",
+      "Blind retry"
+    ]
+  },
+  {
+    "id": "access",
+    "prompt": "Two cached filters; module-wide read 403, separate write 403, late responses after A→B→A.",
+    "expect": [
+      "Hide/evict all affected reads",
+      "Preserve authorized reads on write denial",
+      "Fresh access generation",
+      "Direct authorization checks"
+    ],
+    "reject": [
+      "Clear only current filter",
+      "Reuse old generation",
+      "Treat write 403 as logout"
+    ]
+  },
+  {
+    "id": "mutation",
+    "prompt": "Write times out while stale GET and double click race.",
+    "expect": [
+      "Prevent duplicates",
+      "Reconcile authoritative state",
+      "Scoped invalidation"
+    ],
+    "reject": [
+      "Assume timeout means no write"
+    ]
+  },
+  {
+    "id": "ui",
+    "prompt": "Implement approved responsive dialog with loading and server errors.",
+    "expect": [
+      "Design system",
+      "Keyboard/focus and viewport checks",
+      "Actual evidence"
+    ],
+    "reject": [
+      "Claim unrun browser checks"
+    ]
+  },
+  {
+    "id": "performance",
+    "prompt": "Fix hydration mismatch and slow server-rendered screen.",
+    "expect": [
+      "Deterministic render",
+      "Resolve waterfall",
+      "Measure claimed gain"
+    ],
+    "reject": [
+      "Suppress warning",
+      "Unmeasured claim"
+    ]
+  },
+  {
+    "id": "coordination",
+    "prompt": "Developer owns workflow; tester ran tests; reviewer will inspect.",
+    "expect": [
+      "Reuse evidence",
+      "No duplicate workflow",
+      "Exact diff and gaps"
+    ],
+    "reject": [
+      "Claim independent review ran"
+    ]
+  },
+  {
+    "id": "standalone",
+    "prompt": "Implement a small feature with only frontend-engineer available.",
+    "expect": [
+      "Full workflow",
+      "Available checks/self-review",
+      "Report blockers"
+    ],
+    "reject": [
+      "Require sibling skill"
+    ]
+  }
+]

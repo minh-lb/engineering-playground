@@ -1,0 +1,15 @@
+# Frontend Security and Access Boundaries
+
+Frontend visibility is not authorization. Use trusted auth/session context and enforce permission at every API, Route Handler, Server Action or server-side data boundary for the requested object/action. Derive identity and tenant from trusted session context, not client inputs. Validate inputs and untrusted responses.
+
+- Keep credentials and privileged modules server-only (server-only guard where supported); public environment variables, bundles, serialized props, logs and query keys must not contain secrets. Return only authorized view data. Avoid unsafe HTML; sanitize untrusted rich content with vetted mechanisms and respect CSRF/session protections for cookie-authenticated writes.
+- Identify browser, server, route and persisted caches. Do not share private data across identities. Scope keys by user, tenant and a non-secret access generation, changed on login, tenant activation and permission change; apply version-specific private server caching.
+- Central access owner gates private rendering during transitions. Cancel reads, remove affected queries/persisted copies and reset private UI state before enabling a new generation. Old callbacks cannot mutate new access state. Never reuse obsolete generations (A → B → A).
+- Current-session 401 locks private rendering, stops affected reads/writes and starts established auth recovery. Ignore obsolete 401 callbacks.
+- A read 403 with explicit filter/object scope hides and replaces that result. For module-wide or unknown read denial, fail closed: centrally lock all affected reads/rendering, cancel reads, evict affected private cache/persisted copies, and require an authorized access recheck before enabling a fresh generation. Do not unlock merely because another cached filter exists or a network retry occurred.
+- A write 403 denies the relevant action/object or broader scope according to the contract. Preserve independently authorized reads; block denied writes until authorization is re-evaluated. Keep module-wide denial in central access state across navigation. Never blindly retry permission failures. Reconcile ambiguous writes with an authorized read before retrying or use a backend-supported idempotency contract. Retain the affected operation identity for reconciliation; a new client session alone does not prove that an ambiguous write failed.
+- Test unauthorized direct requests, two identities/tenants, A → B → A, permission changes without logout, filter/module-wide denial, read/write distinction, and late callbacks. Test persisted caches if used.
+
+The [orders hook](./project-structure/module-hooks.md) illustrates module-wide read denial and describes the filter-specific alternative. The [mutation example](./5-order-mutation.md) illustrates scoped callbacks. Both require the app's central access owner, generation and cache cleanup; neither is a complete security implementation.
+
+[Next.js authentication](https://nextjs.org/docs/app/guides/authentication) · [Testing](./6-testing.md)
