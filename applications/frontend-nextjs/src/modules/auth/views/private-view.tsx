@@ -19,7 +19,7 @@ export async function PrivateView({ children }: { children: ReactNode }) {
     return (
       <LocaleProvider locale={locale}>
         <main className="page-shell" lang={locale}>
-          <Alert type="error" showIcon title={messages[locale].sessionUnavailable} />
+          <Alert type="error" showIcon title={messages[locale].common.sessionUnavailable} />
         </main>
       </LocaleProvider>
     );

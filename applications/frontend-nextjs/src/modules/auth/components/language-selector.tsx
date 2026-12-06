@@ -11,7 +11,7 @@ import { useHydrated } from "../hooks/use-hydrated";
 import { saveLocale } from "../services/auth-client";
 
 export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedIn?: boolean }) {
-  const t = messages[locale];
+  const { common: tCommon } = messages[locale];
   const hydrated = useHydrated();
   const selectorId = useId();
   const change = useMutation({
@@ -30,7 +30,7 @@ export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedI
   return (
     <div className="language-control">
       <div className="language-field">
-        <label htmlFor={selectorId}>{t.language}</label>
+        <label htmlFor={selectorId}>{tCommon.language}</label>
         <select
           id={selectorId}
           value={locale}
@@ -44,7 +44,7 @@ export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedI
           <option value="en" lang="en">English</option>
         </select>
       </div>
-      {change.isError && <Alert type="error" title={t.preferenceError} showIcon />}
+      {change.isError && <Alert type="error" title={tCommon.preferenceError} showIcon />}
     </div>
   );
 }

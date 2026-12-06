@@ -9,5 +9,5 @@ export async function SsoFeedback({
 }: Pick<PageProps<"/login">, "searchParams"> & { locale: Locale }) {
   const { error } = await searchParams;
   if (error !== "sso") return null;
-  return <Alert type="error" showIcon title={messages[locale].ssoError} />;
+  return <Alert type="error" showIcon title={messages[locale].login.ssoError} />;
 }

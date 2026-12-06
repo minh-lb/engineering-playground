@@ -6,7 +6,7 @@ import { LoginView } from "@/modules/auth";
 
 export async function generateMetadata() {
   const locale = await readGuestLocale();
-  return { title: `${messages[locale].login} | Engineering Playground` };
+  return { title: `${messages[locale].login.login} | Engineering Playground` };
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

@@ -12,7 +12,7 @@ export const instant = false;
 export async function generateMetadata() {
   const session = await readSession();
   const locale = session.kind === "authenticated" ? session.user.preferredLocale : await readGuestLocale();
-  return { title: `${messages[locale].dashboard} | Engineering Playground` };
+  return { title: `${messages[locale].dashboard.dashboard} | Engineering Playground` };
 }
 
 export default async function DashboardPage() {
@@ -21,12 +21,12 @@ export default async function DashboardPage() {
   if (session.kind === "unauthenticated") redirect(authRoutes.login);
   if (session.kind !== "authenticated") return null;
 
-  const t = messages[session.user.preferredLocale];
+  const { dashboard: tDashboard } = messages[session.user.preferredLocale];
   return (
     <main>
       <Card>
-        <h1>{t.dashboard}</h1>
-        <p>{t.welcome}, {session.user.displayName || session.user.email}.</p>
+        <h1>{tDashboard.dashboard}</h1>
+        <p>{tDashboard.welcome}, {session.user.displayName || session.user.email}.</p>
       </Card>
     </main>
   );

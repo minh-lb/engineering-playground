@@ -10,7 +10,7 @@ import { SsoFeedback } from "../components/sso-feedback";
 
 export async function LoginView({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const locale = await readGuestLocale();
-  const t = messages[locale];
+  const { login: tLogin } = messages[locale];
 
   return (
     <LocaleProvider locale={locale}>
@@ -19,8 +19,8 @@ export async function LoginView({ searchParams }: Pick<PageProps<"/login">, "sea
           <Flex vertical gap="middle">
             <div className="auth-heading">
               <p>Engineering Playground</p>
-              <h1>{t.login}</h1>
-              <p>{t.intro}</p>
+              <h1>{tLogin.login}</h1>
+              <p>{tLogin.intro}</p>
             </div>
             <LanguageSelector locale={locale} />
             <Suspense>
