@@ -1,4 +1,5 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { AuthError } from '../utils/auth-error.js';
 
 const windowMs = 60_000;
 const maxKeys = 10_000;
@@ -37,6 +38,6 @@ export class AuthRateLimiter {
   }
 
   private reject(): never {
-    throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
+    throw new AuthError('TOO_MANY_REQUESTS');
   }
 }

@@ -8,6 +8,8 @@ import { backendOrigin } from "@/config/backend-origin";
 import { createClient } from "@/lib/api/generated/client";
 import { getSession } from "@/lib/api/generated/sdk.gen";
 import type { GetSessionResponse } from "@/lib/api/generated/types.gen";
+import { isLocale } from "@/lib/i18n/locale";
+import { readGuestLocale } from "@/lib/i18n/server";
 
 const sessionCookie = "ep_session";
 type Session =
@@ -23,6 +25,7 @@ export const readSession = cache(async (): Promise<Session> => {
   await io();
 
   try {
+    const locale = await readGuestLocale();
     const client = createClient({
       baseUrl: backendOrigin(),
       redirect: "error",
@@ -30,7 +33,7 @@ export const readSession = cache(async (): Promise<Session> => {
     });
     const { data, response } = await getSession({
       client,
-      headers: { cookie: `${sessionCookie}=${encodeURIComponent(token)}` },
+      headers: { cookie: `${sessionCookie}=${encodeURIComponent(token)}`, "Accept-Language": locale },
       cache: "no-store",
     });
 
@@ -39,7 +42,8 @@ export const readSession = cache(async (): Promise<Session> => {
       response?.ok &&
       typeof data?.user?.id === "string" &&
       typeof data.user.email === "string" &&
-      typeof data.user.displayName === "string"
+      typeof data.user.displayName === "string" &&
+      isLocale(data.user.preferredLocale)
     ) {
       return { kind: "authenticated", user: data.user };
     }

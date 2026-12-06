@@ -2,6 +2,10 @@ import { Alert, Flex } from "antd";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { messages } from "@/lib/i18n/messages";
+import { readGuestLocale } from "@/lib/i18n/server";
+import { LocaleProvider } from "@/providers/locale-provider";
+import { LanguageSelector } from "../components/language-selector";
 import { LogoutButton } from "../components/logout-button";
 import { readSession } from "../services/session";
 import { authRoutes } from "../utils/auth-routes";
@@ -11,29 +15,35 @@ export async function PrivateView({ children }: { children: ReactNode }) {
   if (session.kind === "unauthenticated") redirect(authRoutes.login);
 
   if (session.kind === "unavailable") {
+    const locale = await readGuestLocale();
     return (
-      <main className="page-shell">
-        <Alert
-          type="error"
-          showIcon
-          title="Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang để thử lại."
-        />
-      </main>
+      <LocaleProvider locale={locale}>
+        <main className="page-shell" lang={locale}>
+          <Alert type="error" showIcon title={messages[locale].sessionUnavailable} />
+        </main>
+      </LocaleProvider>
     );
   }
 
+  const locale = session.user.preferredLocale;
+
   return (
-    <div className="page-shell">
-      <header className="private-header">
-        <Flex align="center" justify="space-between" wrap="wrap" gap="middle">
-          <div className="private-identity">
-            <strong>Engineering Playground</strong>
-            <p>{session.user.email}</p>
-          </div>
-          <LogoutButton />
-        </Flex>
-      </header>
-      {children}
-    </div>
+    <LocaleProvider locale={locale}>
+      <div className="page-shell" lang={locale}>
+        <header className="private-header">
+          <Flex align="center" justify="space-between" wrap="wrap" gap="middle">
+            <div className="private-identity">
+              <strong>Engineering Playground</strong>
+              <p>{session.user.email}</p>
+            </div>
+            <Flex align="center" wrap="wrap" gap="middle">
+              <LanguageSelector locale={locale} signedIn />
+              <LogoutButton locale={locale} />
+            </Flex>
+          </Flex>
+        </header>
+        {children}
+      </div>
+    </LocaleProvider>
   );
 }

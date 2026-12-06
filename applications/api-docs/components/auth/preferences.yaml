@@ -1,0 +1,54 @@
+patch:
+  tags: [Authentication]
+  operationId: updateAuthPreferences
+  summary: Đổi ngôn ngữ của tài khoản đang đăng nhập
+  description: Chỉ cập nhật tài khoản gắn với cookie phiên. Trình duyệt phải gửi từ cùng origin của ứng dụng.
+  security:
+    - authSession: []
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [locale]
+          properties:
+            locale:
+              $ref: "../../openapi.yaml#/components/schemas/AuthLocale"
+  responses:
+    "200":
+      description: Đã lưu ngôn ngữ mới của tài khoản.
+      headers:
+        Content-Language:
+          $ref: "../../openapi.yaml#/components/headers/AuthContentLanguage"
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthSession"
+    "400":
+      description: Chỉ chấp nhận ngôn ngữ vi hoặc en.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "401":
+      description: Phiên không hợp lệ hoặc đã hết hạn.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "403":
+      description: Yêu cầu không đến từ origin của ứng dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"
+    "503":
+      description: Dịch vụ tài khoản tạm thời không khả dụng.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/AuthError"

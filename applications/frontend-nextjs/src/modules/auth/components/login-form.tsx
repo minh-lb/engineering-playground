@@ -1,77 +1,83 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { Alert, Button, Divider, Flex, Form, Input } from "antd";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef } from "react";
 
+import type { Locale } from "@/lib/i18n/locale";
+import { messages } from "@/lib/i18n/messages";
+import { useHydrated } from "../hooks/use-hydrated";
 import { signIn, type Credentials } from "../services/auth-client";
 import { authRoutes } from "../utils/auth-routes";
 
-const loginErrors: Record<number, string> = {
-  400: "Email hoặc mật khẩu không đúng định dạng.",
-  401: "Email hoặc mật khẩu không đúng.",
-  403: "Không thể gửi yêu cầu. Hãy mở lại trang đăng nhập rồi thử lại.",
-  429: "Bạn đã thử quá nhiều lần. Vui lòng đợi rồi thử lại.",
-};
-const unavailable = "Dịch vụ đăng nhập tạm thời không khả dụng. Vui lòng thử lại.";
-const subscribeToHydration = () => () => undefined;
-const clientReady = () => true;
-const serverReady = () => false;
-
-export function LoginForm() {
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
+export function LoginForm({ locale }: { locale: Locale }) {
+  const t = messages[locale];
   const submitting = useRef(false);
-  // Controlled inputs would otherwise accept and lose typing before event handlers attach.
-  const hydrated = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
-
-  async function submit(credentials: Credentials) {
-    if (!hydrated || submitting.current) return;
-    submitting.current = true;
-    setPending(true);
-    setError("");
-    try {
-      const status = await signIn({ ...credentials, email: credentials.email.trim() });
-      if (status === 200) {
-        window.location.replace(authRoutes.dashboard);
-        return;
-      }
-      setError((status && loginErrors[status]) || unavailable);
-    } catch {
-      setError(unavailable);
-    }
-    submitting.current = false;
-    setPending(false);
-  }
+  const input = useRef<Credentials | null>(null);
+  // Disable SSR controls until React is attached, to avoid losing early typing.
+  const hydrated = useHydrated();
+  const login = useMutation({
+    // Keep credentials out of React Query's mutation cache. Submit now or report failure.
+    networkMode: "always",
+    retry: false,
+    mutationFn: () => {
+      const body = input.current;
+      input.current = null;
+      if (!body) throw new Error("Missing credentials");
+      return signIn(body, locale);
+    },
+    onSuccess: (result) => {
+      if (result.status === 200 && !result.preview) window.location.replace(authRoutes.dashboard);
+    },
+    onSettled: (result) => {
+      if (result?.status !== 200 || result.preview) submitting.current = false;
+    },
+  });
+  const loginErrors: Record<number, string> = {
+    400: t.loginMalformed,
+    401: t.loginInvalid,
+    403: t.requestRejected,
+    429: t.tooManyAttempts,
+  };
+  const error =
+    login.isError ? t.loginUnavailable :
+    login.data && login.data.status !== 200 ? loginErrors[login.data.status ?? 0] ?? t.loginUnavailable :
+    null;
+  const jumpInProgress = login.data?.status === 200 && !login.data.preview;
+  const pending = login.isPending || jumpInProgress;
 
   return (
     <Flex vertical gap="small">
       {error && <Alert type="error" title={error} showIcon />}
-      <Form<Credentials> layout="vertical" onFinish={submit} disabled={!hydrated || pending} scrollToFirstError={{ focus: true }}>
+      {login.data?.status === 200 && login.data.preview && <Alert type="success" title={t.mockSuccess} showIcon />}
+      <Form<Credentials>
+        layout="vertical"
+        onFinish={(credentials) => {
+          if (!hydrated || submitting.current) return;
+          submitting.current = true;
+          input.current = { ...credentials, email: credentials.email.trim() };
+          login.mutate();
+        }}
+        disabled={!hydrated || pending}
+        scrollToFirstError={{ focus: true }}
+      >
         <Form.Item
           name="email"
-          label="Email"
+          label={t.email}
           rules={[
-            { required: true, message: "Nhập email của bạn." },
-            { type: "email", message: "Nhập địa chỉ email hợp lệ.", transform: (value: string) => value?.trim() },
+            { required: true, message: t.emailRequired },
+            { type: "email", message: t.emailInvalid, transform: (value: string) => value?.trim() },
           ]}
         >
           <Input autoComplete="username" inputMode="email" maxLength={254} />
         </Form.Item>
-        <Form.Item
-          name="password"
-          label="Mật khẩu"
-          rules={[{ required: true, message: "Nhập mật khẩu của bạn." }]}
-        >
+        <Form.Item name="password" label={t.password} rules={[{ required: true, message: t.passwordRequired }]}>
           <Input.Password autoComplete="current-password" />
         </Form.Item>
-        <Button type="primary" htmlType="submit" loading={pending} block>
-          Đăng nhập
-        </Button>
+        <Button type="primary" htmlType="submit" loading={pending} block>{t.login}</Button>
       </Form>
-      <Divider plain style={{ marginBlock: 4 }}>hoặc</Divider>
-      <Button href={authRoutes.ssoStart} disabled={pending} block>
-        Đăng nhập bằng Keycloak
-      </Button>
+      <Divider plain style={{ marginBlock: 4 }}>{t.or}</Divider>
+      <Button href={authRoutes.ssoStart} disabled={pending} block>{t.keycloak}</Button>
     </Flex>
   );
 }

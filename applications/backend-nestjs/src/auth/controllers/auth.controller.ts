@@ -4,17 +4,24 @@ import {
   Get,
   Header,
   HttpCode,
-  HttpException,
   Post,
+  Patch,
   Req,
   Res,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { parseCookie } from 'cookie';
 import type { Request, Response } from 'express';
 import { publicUser } from '../dtos/auth.dto.js';
 import type { AuthSessionResponse } from '../dtos/auth.dto.js';
-import { appOrigin, credentials, requireOrigin } from '../utils/auth-config.js';
+import type { Locale } from '../../i18n/locale.js';
+import { AuthError } from '../utils/auth-error.js';
+import { acceptLanguage } from '../../i18n/accept-language.js';
+import {
+  appOrigin,
+  credentials,
+  requestedLocale,
+  requireOrigin,
+} from '../utils/auth-config.js';
 import {
   AuthOidcService,
   oidcBrowserCookie,
@@ -41,6 +48,10 @@ function cookieOptions(path = '/') {
     sameSite: 'lax' as const,
     path,
   };
+}
+
+function setLanguage(response: Response, locale: Locale): void {
+  response.set('Content-Language', locale).vary('Accept-Language');
 }
 
 @Controller('api/auth')
@@ -78,17 +89,42 @@ export class AuthController {
         ...cookieOptions(),
         maxAge: sessionMaxAge,
       });
+      setLanguage(response, user.preferredLocale);
       return { user: publicUser(user) };
     });
   }
 
   @Get('session')
   @Header('Cache-Control', 'no-store')
-  async session(@Req() request: Request): Promise<AuthSessionResponse> {
+  async session(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthSessionResponse> {
     const user = await this.available(() =>
       this.sessions.current(readCookie(request, sessionCookie)),
     );
+    setLanguage(response, user.preferredLocale);
     return { user };
+  }
+
+  @Patch('preferences')
+  @Header('Cache-Control', 'no-store')
+  async preferences(
+    @Body() body: unknown,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthSessionResponse> {
+    requireOrigin(request.headers.origin);
+    return this.available(async () => {
+      const user = await this.sessions.current(
+        readCookie(request, sessionCookie),
+      );
+      setLanguage(response, user.preferredLocale);
+      const locale = requestedLocale(body);
+      await this.users.setPreferredLocale(user.id, locale);
+      setLanguage(response, locale);
+      return { user: { ...user, preferredLocale: locale } };
+    });
   }
 
   @Post('logout')
@@ -103,6 +139,7 @@ export class AuthController {
       this.sessions.revoke(readCookie(request, sessionCookie)),
     );
     response.clearCookie(sessionCookie, cookieOptions());
+    setLanguage(response, acceptLanguage(request.headers['accept-language']));
   }
 
   @Get('sso/start')
@@ -153,8 +190,8 @@ export class AuthController {
     try {
       return await run();
     } catch (error) {
-      if (error instanceof HttpException) throw error;
-      throw new ServiceUnavailableException('Authentication unavailable');
+      if (error instanceof AuthError) throw error;
+      throw new AuthError('AUTH_UNAVAILABLE');
     }
   }
 }

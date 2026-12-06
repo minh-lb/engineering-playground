@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+import { AuthErrorFilter } from './filters/auth-error.filter.js';
 import { DatabaseModule } from '../database/database.module.js';
 import { AuthController } from './controllers/auth.controller.js';
 import {
@@ -18,6 +20,7 @@ import { AuthUserService } from './services/auth-user.service.js';
   imports: [DatabaseModule],
   controllers: [AuthController],
   providers: [
+    { provide: APP_FILTER, useClass: AuthErrorFilter },
     AuthOidcService,
     AuthRateLimiter,
     AuthSessionService,

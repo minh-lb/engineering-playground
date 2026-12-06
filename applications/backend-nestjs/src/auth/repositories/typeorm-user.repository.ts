@@ -1,3 +1,4 @@
+import type { Locale } from '../../i18n/locale.js';
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/services/database.service.js';
 import { users } from '../entities/auth-entities.js';
@@ -27,5 +28,12 @@ export class TypeOrmUserRepository implements UserRepository {
       .values(user)
       .orIgnore()
       .execute();
+  }
+  async updatePreferredLocale(
+    userId: string,
+    preferredLocale: Locale,
+  ): Promise<boolean> {
+    const result = await this.store.update({ id: userId }, { preferredLocale });
+    return result.affected === 1;
   }
 }

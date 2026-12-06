@@ -2,11 +2,16 @@ get:
   tags: [Authentication]
   operationId: getSession
   summary: Lấy thông tin người dùng của phiên hiện tại
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
   security:
     - authSession: []
   responses:
     "200":
       description: Phiên hợp lệ.
+      headers:
+        Content-Language:
+          $ref: "../../openapi.yaml#/components/headers/AuthContentLanguage"
       content:
         application/json:
           schema:

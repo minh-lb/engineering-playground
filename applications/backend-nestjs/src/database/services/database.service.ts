@@ -10,6 +10,7 @@ import {
   sessions,
   users,
 } from '../../auth/entities/auth-entities.js';
+import { UserPreferredLocale1796480000001 } from '../migrations/1796480000001-user-preferred-locale.js';
 import { Authentication1796480000000 } from '../migrations/1796480000000-authentication.js';
 
 @Injectable()
@@ -41,7 +42,10 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
         this.logger.warn('An idle PostgreSQL connection closed unexpectedly'),
       extra: { statement_timeout: 5000, query_timeout: 6000 },
       entities: [users, sessions, oidcAttempts],
-      migrations: [Authentication1796480000000],
+      migrations: [
+        Authentication1796480000000,
+        UserPreferredLocale1796480000001,
+      ],
       synchronize: false,
     });
     try {

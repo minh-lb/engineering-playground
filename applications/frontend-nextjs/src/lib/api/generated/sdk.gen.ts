@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetSessionData, GetSessionErrors, GetSessionResponses, HandleSsoCallbackData, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, StartSsoData } from './types.gen';
+import type { GetSessionData, GetSessionErrors, GetSessionResponses, HandleSsoCallbackData, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, StartSsoData, UpdateAuthPreferencesData, UpdateAuthPreferencesErrors, UpdateAuthPreferencesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -43,6 +43,25 @@ export const getSession = <ThrowOnError extends boolean = false>(options?: Optio
         }],
     url: '/api/auth/session',
     ...options
+});
+
+/**
+ * Đổi ngôn ngữ của tài khoản đang đăng nhập
+ *
+ * Chỉ cập nhật tài khoản gắn với cookie phiên. Trình duyệt phải gửi từ cùng origin của ứng dụng.
+ */
+export const updateAuthPreferences = <ThrowOnError extends boolean = false>(options: Options<UpdateAuthPreferencesData, ThrowOnError>): RequestResult<UpdateAuthPreferencesResponses, UpdateAuthPreferencesErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAuthPreferencesResponses, UpdateAuthPreferencesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/auth/preferences',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

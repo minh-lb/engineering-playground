@@ -1,3 +1,6 @@
+import { defaultLocale } from '../../i18n/locale.js';
+import type { Locale } from '../../i18n/locale.js';
+import { AuthError } from '../utils/auth-error.js';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -32,6 +35,7 @@ export class AuthUserService implements OnApplicationBootstrap {
       id: randomUUID(),
       email,
       displayName: 'Local Demo',
+      preferredLocale: defaultLocale,
       passwordHash: await hashPassword(AUTH_SEED_PASSWORD),
       oidcIssuer: null,
       oidcSubject: null,
@@ -42,9 +46,13 @@ export class AuthUserService implements OnApplicationBootstrap {
   async authenticate(email: string, password: string): Promise<User> {
     const user = await this.users.findByEmail(email);
     const valid = await verifyPassword(password, user?.passwordHash);
-    if (!valid || !user)
-      throw new UnauthorizedException('Invalid email or password');
+    if (!valid || !user) throw new AuthError('INVALID_CREDENTIALS');
     return user;
+  }
+
+  async setPreferredLocale(userId: string, locale: Locale): Promise<void> {
+    if (!(await this.users.updatePreferredLocale(userId, locale)))
+      throw new AuthError('UNAUTHENTICATED');
   }
 
   async forSso(
@@ -61,6 +69,7 @@ export class AuthUserService implements OnApplicationBootstrap {
       id: randomUUID(),
       email,
       displayName,
+      preferredLocale: defaultLocale,
       passwordHash: null,
       ...identity,
       createdAt: new Date(),

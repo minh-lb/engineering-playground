@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+import { vi } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -15,8 +17,15 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it.each([
+      [undefined, 'vi', 'Xin chào!'],
+      ['en', 'en', 'Hello World!'],
+    ])('localizes the greeting for %s', (header, locale, message) => {
+      const response = { set: vi.fn().mockReturnThis(), vary: vi.fn() };
+      expect(
+        appController.getHello(header, response as unknown as Response),
+      ).toBe(message);
+      expect(response.set).toHaveBeenCalledWith('Content-Language', locale);
     });
   });
 });

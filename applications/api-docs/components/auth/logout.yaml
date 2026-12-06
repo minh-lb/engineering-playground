@@ -3,6 +3,8 @@ post:
   operationId: logout
   summary: Kết thúc phiên ứng dụng
   description: Hủy phiên ứng dụng và xóa cookie. Không đăng xuất phiên Keycloak.
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
   security:
     - authSession: []
     - {}
