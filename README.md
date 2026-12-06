@@ -52,6 +52,17 @@ Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `P
 
 GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 6 service, kiểm thử đăng nhập trong Chromium, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
 
+Để chạy Playwright tại máy, khởi động Compose trước rồi chạy từ thư mục gốc:
+
+```sh
+cd tests
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Cấu hình chung ở `tests/playwright.config.ts`; mỗi kịch bản đăng nhập nằm trong một file `*.spec.ts` riêng. Xem [các bước và kết quả mong đợi](tests/auth-browser/README.md) mà không cần đọc mã test.
+
 ### Đăng nhập thử
 
 Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`). Keycloak chuyển về `http://localhost:3000/api/auth/sso/callback`.

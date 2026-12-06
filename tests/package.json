@@ -1,5 +1,5 @@
 {
-  "name": "engineering-playground-auth-browser",
+  "name": "engineering-playground-tests",
   "private": true,
   "scripts": {
     "test": "playwright test"
