@@ -11,7 +11,7 @@ import { CatalogError } from '../utils/catalog-error.js';
 
 const productId = '00000000-0000-4000-a000-000000000000';
 const png = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRzQAAAAASUVORK5CYII=',
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWM4YywIAALfARGkjl9xAAAAAElFTkSuQmCC',
   'base64',
 );
 const file = { mimetype: 'image/png', buffer: png };

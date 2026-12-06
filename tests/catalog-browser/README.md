@@ -1,0 +1,14 @@
+# Kiểm thử quản lý sản phẩm và danh mục
+
+Chạy stack bằng `cd applications && docker compose up -d --build --wait`. Sau đó, từ gốc repo:
+
+```sh
+npm --prefix tests ci
+npm --prefix tests exec -- playwright install chromium
+npm --prefix tests test -- catalog-browser
+```
+
+Thêm `CATALOG_ASSERT_COMPOSE=1` trước lệnh test để đối chiếu trực tiếp metadata PostgreSQL và object LocalStack. CI luôn bật chế độ này. Mỗi file chạy một kịch bản:
+
+- **catalog-crud**: (1) Tạo và sửa danh mục; (2) tạo và sửa sản phẩm; (3) xem trước, tải hai ảnh và đổi ảnh đại diện; (4) kiểm tra không xóa được danh mục đang dùng; (5) xóa ảnh, sản phẩm rồi danh mục. Mong đợi: giao diện và dữ liệu nhất quán sau mỗi thao tác.
+- **catalog-api-storage**: (1) Tạo dữ liệu riêng; (2) từ chối cả lô có ảnh sai, chấp nhận hai ảnh hợp lệ; (3) đối chiếu byte tải về, kiểm tra quyền và object key; (4) xóa ảnh đại diện, kiểm tra ảnh còn lại được chọn và object cũ được dọn.

@@ -2,6 +2,7 @@ post:
   tags: [Catalog]
   operationId: uploadProductImages
   summary: Tải lên nhiều ảnh sản phẩm
+  description: Chỉ chấp nhận PNG, JPEG hoặc WebP tĩnh, tối đa 5 MiB và 16 triệu điểm ảnh mỗi tệp; tổng cộng tối đa 5 ảnh mỗi sản phẩm.
   security:
     - authSession: []
   parameters:

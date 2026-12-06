@@ -82,9 +82,9 @@ Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`
 
 ### Quản lý danh mục và sản phẩm
 
-Sau khi đăng nhập, mở [danh mục](http://localhost:3000/categories) để tạo danh mục trước, sau đó mở [sản phẩm](http://localhost:3000/products) để tạo sản phẩm và quản lý ảnh. Mỗi sản phẩm có tối đa 5 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MiB.
+Sau khi đăng nhập, mở [danh mục](http://localhost:3000/categories) để tạo danh mục trước, sau đó mở [sản phẩm](http://localhost:3000/products) để tạo sản phẩm và quản lý ảnh. Mỗi sản phẩm có tối đa 5 ảnh JPEG, PNG hoặc WebP tĩnh, mỗi ảnh tối đa 5 MiB và 16 triệu điểm ảnh.
 
-Compose tự tạo bucket ảnh trên LocalStack S3, không cần tài khoản AWS hoặc token LocalStack. PostgreSQL giữ metadata còn file ảnh nằm trong volume `localstack-data`. Khi cần xem các object đã lưu, từ `applications/`:
+Compose tự tạo bucket ảnh trên LocalStack S3, không cần tài khoản AWS hoặc token LocalStack. PostgreSQL giữ metadata; LocalStack Community chỉ dùng để thử nghiệm, ảnh mất khi khởi động lại emulator. Có thể xóa metadata ảnh cũ từ giao diện rồi tải lại ảnh. Khi cần xem các object đã lưu, từ `applications/`:
 
 ```sh
 docker compose exec localstack-s3 awslocal s3 ls s3://playground-product-images/products/ --recursive
@@ -92,6 +92,7 @@ docker compose exec localstack-s3 awslocal s3 ls s3://playground-product-images/
 
 - [Sơ đồ và cấu trúc database catalog](docs/catalog/database.md)
 - [Luồng ảnh, cấu hình LocalStack và các bước kiểm chứng](docs/catalog/images.md)
+- [Video demo chạy thực tế (MP4)](docs/demo/issue-10-catalog.mp4) · [Kịch bản Playwright](tests/catalog-browser/README.md)
 
 ### Ngôn ngữ và mock frontend
 

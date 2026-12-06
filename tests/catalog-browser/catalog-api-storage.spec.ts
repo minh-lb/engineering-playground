@@ -40,6 +40,14 @@ test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa ob
       const product = await created.json();
       productId = product.id;
       expect(product).toMatchObject({ price: '19.95', images: [] });
+      const duplicate = await api.post(`${catalog}/products`, {
+        data: { name: 'Duplicate SKU', categoryId, sku: sku.toLowerCase(), price: '19.95' },
+      });
+      expect(duplicate.status()).toBe(409);
+      expect(await duplicate.json()).toMatchObject({ code: 'DUPLICATE_SKU' });
+      const invalidCategory = await api.patch(`${catalog}/products/${productId}`, { data: { categoryId: randomUUID() } });
+      expect(invalidCategory.status()).toBe(400);
+      expect(await invalidCategory.json()).toMatchObject({ code: 'INVALID_CATEGORY' });
     });
 
     const bytes = readFileSync(resolve(fixtures, 'teal.png'));
@@ -52,17 +60,21 @@ test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa ob
     // Bước 2. Gửi lô ảnh chứa file không phải ảnh, sau đó gửi hai ảnh PNG hợp lệ.
     // Mong đợi: Lô lỗi không lưu ảnh; lô hợp lệ lưu đủ hai ảnh và chọn ảnh đầu làm đại diện.
     await test.step('2. Từ chối file sai, sau đó lưu đồng thời hai ảnh hợp lệ', async () => {
-      const file = (name: string, buffer: Buffer) => ({ name, mimeType: 'image/png', buffer });
+      const append = (data: FormData, name: string, buffer: Buffer) => {
+        data.append('images', new Blob([new Uint8Array(buffer)], { type: 'image/png' }), name);
+      };
       const malformed = new FormData();
-      malformed.append('images', new Blob([new Uint8Array(bytes)], { type: 'image/png' }), 'valid.png');
-      malformed.append('images', new Blob(['not a png'], { type: 'image/png' }), 'invalid.png');
+      append(malformed, 'valid.png', bytes);
+      // A PNG with the correct signature but a corrupt checksum, not merely a disguised text file.
+      const corrupt = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRzQAAAAASUVORK5CYII=', 'base64');
+      append(malformed, 'corrupt.png', corrupt);
       const bad = await api.post(imagesPath, { multipart: malformed });
-      expect([400, 415]).toContain(bad.status());
+      expect(bad.status()).toBe(400);
+      expect(await bad.json()).toMatchObject({ code: 'INVALID_IMAGES' });
       expect((await (await api.get(productPath)).json()).images).toEqual([]);
       const multipart = new FormData();
-      for (const entry of [file('teal.png', bytes), file('amber.png', second)]) {
-        multipart.append('images', new Blob([new Uint8Array(entry.buffer)], { type: entry.mimeType }), entry.name);
-      }
+      append(multipart, 'teal.png', bytes);
+      append(multipart, 'amber.png', second);
       const upload = await api.post(imagesPath, { multipart });
       expect(upload.status()).toBe(201);
       const images = (await upload.json()).images;
@@ -105,6 +117,7 @@ test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa ob
           '--prefix', objectKey!, '--query', 'KeyCount', '--output', 'text']), { timeout: 20_000 }).toBe('0');
       }
       expect((await api.delete(productPath)).status()).toBe(204);
+      expect((await api.get(productPath)).status()).toBe(404);
       productId = undefined;
       expect((await api.delete(`${catalog}/categories/${categoryId}`)).status()).toBe(204);
       categoryId = undefined;

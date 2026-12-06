@@ -9,8 +9,8 @@ export const catalogErrors = {
   ],
   INVALID_IMAGES: [
     400,
-    'Chỉ chấp nhận ảnh PNG, JPEG hoặc WebP hợp lệ.',
-    'Only valid PNG, JPEG, or WebP images are accepted.',
+    'Chỉ chấp nhận ảnh tĩnh PNG, JPEG hoặc WebP hợp lệ, tối đa 16 megapixel.',
+    'Only valid static PNG, JPEG, or WebP images up to 16 megapixels are accepted.',
   ],
   INVALID_ORIGIN: [
     403,
@@ -36,6 +36,11 @@ export const catalogErrors = {
     413,
     'Mỗi ảnh chỉ được tối đa 5 MiB.',
     'Each image must be no larger than 5 MiB.',
+  ],
+  IMAGE_VALIDATION_BUSY: [
+    503,
+    'Đang có quá nhiều ảnh cần kiểm tra. Vui lòng thử lại.',
+    'Image validation is busy. Please try again.',
   ],
   STORAGE_UNAVAILABLE: [
     503,

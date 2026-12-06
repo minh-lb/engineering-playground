@@ -25,7 +25,7 @@ test('Quản lý danh mục, sản phẩm và nhiều ảnh từ giao diện', a
   const heading = (name: string) => page.getByRole('heading', { name, exact: true, level: 1 });
   const dialog = () => page.getByRole('dialog');
   const field = (name: string) => dialog().getByLabel(name, { exact: true });
-  const link = (name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
+  const link = (name: string) => page.getByRole('main').getByRole('link', { name, exact: true }).filter({ visible: true });
   const openNav = (name: string) => nav.getByRole('link', { name, exact: true }).click();
   const hold = async (ms = 1300) => { if (demo) await page.waitForTimeout(ms); };
   const save = async () => {
@@ -72,8 +72,8 @@ test('Quản lý danh mục, sản phẩm và nhiều ảnh từ giao diện', a
     await hold();
     await save();
     await link(product).click();
-    await expect(page.getByRole('heading', { name: product, exact: true })).toBeVisible();
-    await expect(page.getByText(sku, { exact: true })).toBeVisible();
+    await expect(heading(product)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Sản phẩm', exact: true }).getByText(sku, { exact: true })).toBeVisible();
     await button('Sửa').click();
     await field('Giá').fill('239000.50');
     await save();

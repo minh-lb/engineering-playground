@@ -21,7 +21,7 @@ sequenceDiagram
     participant P as PostgreSQL
     participant S as S3
     B->>N: POST /api/catalog/products/{id}/images, multipart images
-    N->>N: Kiểm tra phiên, origin, định dạng và dung lượng
+    N->>N: Kiểm tra phiên, origin, dung lượng và giải mã ảnh
     N->>P: Giữ chỗ object key trong hàng đợi cleanup
     N->>P: Khóa sản phẩm và các key đã giữ chỗ, kiểm tra giới hạn
     N->>S: Lưu ảnh theo các key đã giữ chỗ
@@ -34,7 +34,7 @@ sequenceDiagram
     end
 ```
 
-Chấp nhận JPEG, PNG và WebP khi dấu hiệu định dạng trong nội dung khớp MIME đã khai báo. Mỗi ảnh tối đa 5 MiB và mỗi sản phẩm tối đa 5 ảnh. Backend tạo object key theo mẫu `products/{product_id}/{image_id}.{ext}`, không lấy tên tệp từ người dùng làm key. Upload không ghi đè ảnh cũ. Ảnh đầu tiên là ảnh đại diện nếu sản phẩm chưa có ảnh; khi xóa ảnh đại diện, chọn ảnh còn lại sớm nhất theo thời điểm tạo rồi ID. Để thay ảnh khi đủ 5 ảnh, phải xóa một ảnh trước.
+Chỉ chấp nhận JPEG, PNG và WebP tĩnh. Backend kiểm tra định dạng theo nội dung, đối chiếu MIME đã khai báo và giải mã toàn bộ điểm ảnh để từ chối tệp hỏng trước khi ghi S3. Giới hạn 5 MiB và 16 triệu điểm ảnh mỗi tệp, tối đa 5 ảnh mỗi sản phẩm. Mỗi tiến trình xử lý một lô giải mã tại một thời điểm và chỉ nhận tối đa bốn lô kể cả lô đang giải mã. Backend tạo object key theo mẫu `products/{product_id}/{image_id}.{ext}`, không lấy tên tệp từ người dùng làm key. Upload không ghi đè ảnh cũ. Ảnh đầu tiên là ảnh đại diện nếu sản phẩm chưa có ảnh; khi xóa ảnh đại diện, chọn ảnh còn lại sớm nhất theo thời điểm tạo rồi ID. Để thay ảnh khi đủ 5 ảnh, phải xóa một ảnh trước.
 
 ## Hiển thị
 
@@ -81,8 +81,8 @@ Xem schema yêu cầu, phản hồi và mã lỗi ở [OpenAPI](../../applicatio
 
 ## Xử lý lỗi và nhất quán
 
-- `400` cho dữ liệu sai (kể cả danh mục tham chiếu không hợp lệ hoặc định dạng ảnh sai); `413` nếu tệp quá lớn. `401` nếu chưa xác thực, `403` nếu origin sai trên thao tác ghi, `404` nếu tài nguyên không tồn tại.
-- `409` cho SKU trùng, danh mục còn sản phẩm hoặc tổng số ảnh của một sản phẩm vượt 5. `503` khi database hoặc S3 tạm không khả dụng. Phản hồi JSON có mã lỗi ổn định để frontend không cần đoán theo nội dung thông báo.
+- `400` cho dữ liệu sai (kể cả danh mục tham chiếu không hợp lệ, tệp ảnh lỗi, ảnh động hoặc vượt giới hạn điểm ảnh); `413` nếu tệp quá lớn. `401` nếu chưa xác thực, `403` nếu origin sai trên thao tác ghi, `404` nếu tài nguyên không tồn tại.
+- `409` cho SKU trùng, danh mục còn sản phẩm hoặc tổng số ảnh của một sản phẩm vượt 5. `503` khi database hoặc S3 tạm không khả dụng, hoặc hàng chờ kiểm tra ảnh đầy. Phản hồi JSON có mã lỗi ổn định để frontend không cần đoán theo nội dung thông báo.
 - PostgreSQL và S3 không có giao dịch chung. Backend lưu lịch cleanup bền vững **trước** khi gọi S3, với 15 phút chờ. Giao dịch upload giữ khóa trên các lịch này đến khi công bố metadata, nên worker bỏ qua các lịch đang được dùng. Nếu upload hoặc lưu metadata thất bại, ảnh mới không xuất hiện trong sản phẩm; tác vụ đến hạn sẽ dọn các object tạm.
 - Xóa ảnh hoặc sản phẩm xóa metadata và đưa key vào hàng đợi trong cùng giao dịch. Link ảnh mất hiệu lực ngay khi commit; object được xóa nền; worker được kích hoạt khi xóa và kiểm tra hàng đợi mỗi 15 giây. Khi S3 lỗi, worker đặt lại lịch, bắt đầu từ 30 giây và tăng dần tối đa 1 giờ. Nếu PostgreSQL rollback, lịch xóa cũng rollback và ảnh vẫn truy cập được.
 - Đặt ảnh đại diện chỉ sửa metadata, không tải lại object. Nếu metadata vẫn tồn tại nhưng object biến mất (`404`) hoặc S3 không khả dụng (`503`), frontend dùng ảnh thay thế thay vì lấy trực tiếp từ storage.
@@ -97,7 +97,7 @@ Xem schema yêu cầu, phản hồi và mã lỗi ở [OpenAPI](../../applicatio
 | `S3_ENDPOINT` | `http://localstack-s3:4566` |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | `test` / `test`, chỉ dùng local. |
 
-Compose dùng LocalStack Community `4.14.0` chỉ để phát triển; không cần token LocalStack hay tài khoản AWS. Bucket được tạo tự động khi service sẵn sàng. Không công bố cổng S3 ra máy host; volume `localstack-data` giữ trạng thái emulator. Không dùng phiên bản emulator này hoặc giá trị giả trên môi trường triển khai thật.
+Compose dùng LocalStack Community `4.14.0` chỉ để phát triển; không cần token LocalStack hay tài khoản AWS. Bucket được tạo tự động khi service sẵn sàng. Không công bố cổng S3 ra máy host. Bản Community không giữ bucket hoặc ảnh qua lần khởi động lại emulator; bucket trống được tạo lại, còn metadata trong PostgreSQL vẫn tồn tại. Khi đó trang hiển thị ảnh không khả dụng: xóa ảnh cũ từ trang chi tiết và tải lại. Không dùng phiên bản emulator này hoặc giá trị giả trên môi trường triển khai thật.
 
 ## Kiểm chứng local
 

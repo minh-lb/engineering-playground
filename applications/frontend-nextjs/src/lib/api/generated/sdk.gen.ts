@@ -239,6 +239,8 @@ export const updateProduct = <ThrowOnError extends boolean = false>(options: Opt
 
 /**
  * Tải lên nhiều ảnh sản phẩm
+ *
+ * Chỉ chấp nhận PNG, JPEG hoặc WebP tĩnh, tối đa 5 MiB và 16 triệu điểm ảnh mỗi tệp; tổng cộng tối đa 5 ảnh mỗi sản phẩm.
  */
 export const uploadProductImages = <ThrowOnError extends boolean = false>(options: Options<UploadProductImagesData, ThrowOnError>): RequestResult<UploadProductImagesResponses, UploadProductImagesErrors, ThrowOnError> => (options.client ?? client).post<UploadProductImagesResponses, UploadProductImagesErrors, ThrowOnError>({
     ...formDataBodySerializer,

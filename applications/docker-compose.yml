@@ -106,10 +106,10 @@ services:
     mem_limit: 768m
     environment:
       SERVICES: s3
-      PERSISTENCE: "1"
+      DISABLE_EVENTS: "1"
+      SKIP_SSL_CERT_DOWNLOAD: "1"
       S3_BUCKET: playground-product-images
     volumes:
-      - localstack-data:/var/lib/localstack
       - ./localstack/10-product-images.sh:/etc/localstack/init/ready.d/10-product-images.sh:ro
     healthcheck:
       test: ["CMD-SHELL", 'awslocal s3api head-bucket --bucket "$$S3_BUCKET"']
@@ -147,4 +147,3 @@ services:
 volumes:
   postgres-data:
   keycloak-data:
-  localstack-data:
