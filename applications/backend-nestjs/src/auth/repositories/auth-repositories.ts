@@ -1,3 +1,4 @@
+import type { Locale } from '../../i18n/locale.js';
 import type { OidcAttempt, Session, User } from '../entities/auth-records.js';
 
 export const USER_REPOSITORY = Symbol('UserRepository');
@@ -8,6 +9,7 @@ export interface UserRepository {
   findByEmail(email: string): Promise<User | null>;
   findByIdentity(issuer: string, subject: string): Promise<User | null>;
   insertIfAbsent(user: User): Promise<void>;
+  updatePreferredLocale(userId: string, locale: Locale): Promise<boolean>;
 }
 
 export interface SessionRepository {

@@ -1,25 +1,35 @@
 import { Card, Flex } from "antd";
 import { Suspense } from "react";
 
+import { messages } from "@/lib/i18n/messages";
+import { readGuestLocale } from "@/lib/i18n/server";
+import { LocaleProvider } from "@/providers/locale-provider";
+import { LanguageSelector } from "../components/language-selector";
 import { LoginForm } from "../components/login-form";
 import { SsoFeedback } from "../components/sso-feedback";
 
-export function LoginView({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+export async function LoginView({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+  const locale = await readGuestLocale();
+  const { login: tLogin } = messages[locale];
+
   return (
-    <main className="login-shell">
-      <Card className="login-panel" variant="outlined">
-        <Flex vertical gap="middle">
-          <div className="auth-heading">
-            <p>Engineering Playground</p>
-            <h1>Đăng nhập</h1>
-            <p>Đăng nhập để vào khu vực thực hành.</p>
-          </div>
-          <Suspense>
-            <SsoFeedback searchParams={searchParams} />
-          </Suspense>
-          <LoginForm />
-        </Flex>
-      </Card>
-    </main>
+    <LocaleProvider locale={locale}>
+      <main className="login-shell" lang={locale}>
+        <Card className="login-panel" variant="outlined">
+          <Flex vertical gap="middle">
+            <div className="auth-heading">
+              <p>Engineering Playground</p>
+              <h1>{tLogin.login}</h1>
+              <p>{tLogin.intro}</p>
+            </div>
+            <LanguageSelector locale={locale} />
+            <Suspense>
+              <SsoFeedback searchParams={searchParams} locale={locale} />
+            </Suspense>
+            <LoginForm locale={locale} />
+          </Flex>
+        </Card>
+      </main>
+    </LocaleProvider>
   );
 }

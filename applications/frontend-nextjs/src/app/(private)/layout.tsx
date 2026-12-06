@@ -7,7 +7,7 @@ export const instant = false;
 
 export default function PrivateLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p role="status" className="page-shell">Đang kiểm tra phiên đăng nhập…</p>}>
+    <Suspense fallback={<p role="status" className="page-shell">Engineering Playground</p>}>
       <PrivateView>{children}</PrivateView>
     </Suspense>
   );

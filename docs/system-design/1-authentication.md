@@ -81,6 +81,12 @@ flowchart TD
 
 Cookie phiên `ep_session` có hạn tối đa 8 giờ, dùng `HttpOnly`, `SameSite=Lax` và `Secure` khi dùng HTTPS. Đăng xuất khỏi ứng dụng không kết thúc phiên Keycloak.
 
+## Lưu ngôn ngữ
+
+Frontend lấy `preferredLocale` từ phiên đã xác thực để hiển thị trang riêng tư. Khách chưa đăng nhập dùng lựa chọn của trình duyệt ứng dụng, mặc định `vi`. Khi lưu ngôn ngữ, Frontend gửi `PATCH /api/auth/preferences` với `{ "locale": "vi" }` hoặc `{ "locale": "en" }`. Backend kiểm tra origin cùng phiên và chỉ cập nhật người dùng gắn với phiên, không nhận ID người dùng từ client.
+
+Thông báo lỗi xác thực dùng `Accept-Language`, mặc định tiếng Việt nếu không yêu cầu ngôn ngữ hỗ trợ. Giữ mã lỗi ổn định để client không phải đọc chuỗi đã dịch. Các luồng điều hướng SSO vẫn chuyển về đường dẫn lỗi để Frontend hiển thị nội dung theo ngôn ngữ hiện tại.
+
 ## Khi thay công nghệ
 
 Luồng nghiệp vụ không đổi, nhưng bản triển khai hiện tại không thể đổi framework hoặc Database chỉ bằng cấu hình:

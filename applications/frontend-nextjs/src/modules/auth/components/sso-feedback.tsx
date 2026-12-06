@@ -1,14 +1,13 @@
 import { Alert } from "antd";
 
-export async function SsoFeedback({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+import type { Locale } from "@/lib/i18n/locale";
+import { messages } from "@/lib/i18n/messages";
+
+export async function SsoFeedback({
+  searchParams,
+  locale,
+}: Pick<PageProps<"/login">, "searchParams"> & { locale: Locale }) {
   const { error } = await searchParams;
   if (error !== "sso") return null;
-
-  return (
-    <Alert
-      type="error"
-      showIcon
-      title="Không thể đăng nhập bằng Keycloak. Vui lòng thử lại."
-    />
-  );
+  return <Alert type="error" showIcon title={messages[locale].login.ssoError} />;
 }

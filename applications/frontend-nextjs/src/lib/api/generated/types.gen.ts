@@ -4,6 +4,8 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:8080' | (string & {});
 };
 
+export type AuthLocale = 'vi' | 'en';
+
 export type AuthCredentials = {
     email: string;
 };
@@ -12,6 +14,7 @@ export type AuthUser = {
     id: string;
     email: string;
     displayName: string;
+    preferredLocale: AuthLocale;
 };
 
 export type AuthSession = {
@@ -22,11 +25,17 @@ export type AuthError = {
     statusCode: number;
     message: string | Array<string>;
     error?: string;
+    /**
+     * Mã lỗi ổn định để ứng dụng xử lý, không phụ thuộc ngôn ngữ.
+     */
+    code?: string;
 };
 
 export type Login = unknown;
 
 export type Logout = unknown;
+
+export type Preferences = unknown;
 
 export type Session = unknown;
 
@@ -44,8 +53,19 @@ export type AuthCredentialsWritable = {
 
 export type LoginWritable = unknown;
 
+/**
+ * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+ */
+export type AuthAcceptLanguage = string;
+
 export type LoginData = {
     body: AuthCredentialsWritable;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
     path?: never;
     query?: never;
     url: '/api/auth/login';
@@ -87,6 +107,12 @@ export type LoginResponse = LoginResponses[keyof LoginResponses];
 
 export type GetSessionData = {
     body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
     path?: never;
     query?: never;
     url: '/api/auth/session';
@@ -114,8 +140,59 @@ export type GetSessionResponses = {
 
 export type GetSessionResponse = GetSessionResponses[keyof GetSessionResponses];
 
+export type UpdateAuthPreferencesData = {
+    body: {
+        locale: AuthLocale;
+    };
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/auth/preferences';
+};
+
+export type UpdateAuthPreferencesErrors = {
+    /**
+     * Chỉ chấp nhận ngôn ngữ vi hoặc en.
+     */
+    400: AuthError;
+    /**
+     * Phiên không hợp lệ hoặc đã hết hạn.
+     */
+    401: AuthError;
+    /**
+     * Yêu cầu không đến từ origin của ứng dụng.
+     */
+    403: AuthError;
+    /**
+     * Dịch vụ tài khoản tạm thời không khả dụng.
+     */
+    503: AuthError;
+};
+
+export type UpdateAuthPreferencesError = UpdateAuthPreferencesErrors[keyof UpdateAuthPreferencesErrors];
+
+export type UpdateAuthPreferencesResponses = {
+    /**
+     * Đã lưu ngôn ngữ mới của tài khoản.
+     */
+    200: AuthSession;
+};
+
+export type UpdateAuthPreferencesResponse = UpdateAuthPreferencesResponses[keyof UpdateAuthPreferencesResponses];
+
 export type LogoutData = {
     body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
     path?: never;
     query?: never;
     url: '/api/auth/logout';

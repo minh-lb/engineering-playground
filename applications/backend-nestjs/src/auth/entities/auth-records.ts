@@ -1,7 +1,10 @@
+import type { Locale } from '../../i18n/locale.js';
+
 export interface User {
   id: string;
   email: string;
   displayName: string;
+  preferredLocale: Locale;
   passwordHash: string | null;
   oidcIssuer: string | null;
   oidcSubject: string | null;

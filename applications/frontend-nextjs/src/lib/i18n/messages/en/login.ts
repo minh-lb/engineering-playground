@@ -1,0 +1,17 @@
+export const login = {
+  login: "Sign in",
+  intro: "Sign in to access the practice area.",
+  password: "Password",
+  emailRequired: "Enter your email address.",
+  emailInvalid: "Enter a valid email address.",
+  passwordRequired: "Enter your password.",
+  loginInvalid: "The email or password is incorrect.",
+  loginMalformed: "The email or password has an invalid format.",
+  requestRejected: "Couldn't send the request. Reopen the sign-in page and try again.",
+  tooManyAttempts: "Too many attempts. Wait a moment and try again.",
+  loginUnavailable: "Sign-in is temporarily unavailable. Please try again.",
+  mockSuccess: "Mock sign-in succeeded. Mock mode does not create a session.",
+  or: "or",
+  keycloak: "Sign in with Keycloak",
+  ssoError: "Couldn't sign in with Keycloak. Please try again.",
+};

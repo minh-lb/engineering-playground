@@ -5,12 +5,20 @@ export interface LoginCredentials {
   password: string;
 }
 
-export type PublicUser = Pick<User, 'id' | 'email' | 'displayName'>;
+export type PublicUser = Pick<
+  User,
+  'id' | 'email' | 'displayName' | 'preferredLocale'
+>;
 
 export interface AuthSessionResponse {
   user: PublicUser;
 }
 
-export function publicUser({ id, email, displayName }: User): PublicUser {
-  return { id, email, displayName };
+export function publicUser({
+  id,
+  email,
+  displayName,
+  preferredLocale,
+}: User): PublicUser {
+  return { id, email, displayName, preferredLocale };
 }

@@ -3,6 +3,8 @@ post:
   operationId: login
   summary: Đăng nhập bằng email và mật khẩu
   description: Trình duyệt gọi cùng origin với ứng dụng để gửi yêu cầu và lưu cookie phiên.
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
   security: []
   requestBody:
     required: true
@@ -14,6 +16,8 @@ post:
     "200":
       description: Đăng nhập thành công, cấp cookie phiên mới.
       headers:
+        Content-Language:
+          $ref: "../../openapi.yaml#/components/headers/AuthContentLanguage"
         Set-Cookie:
           schema:
             type: string

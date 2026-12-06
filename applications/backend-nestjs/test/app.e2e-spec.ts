@@ -18,20 +18,41 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
+  it('/ (GET) defaults to Vietnamese and supports English', async () => {
+    await request(app.getHttpServer())
       .get('/')
       .expect(200)
+      .expect('Content-Language', 'vi')
+      .expect('Xin chào!');
+    await request(app.getHttpServer())
+      .get('/')
+      .set('Accept-Language', 'en')
+      .expect(200)
+      .expect('Content-Language', 'en')
       .expect('Hello World!');
   });
 
-  it('/health/db (GET) returns HTTP 503 if PostgreSQL is not configured', () => {
-    return request(app.getHttpServer())
-      .get('/health/db')
+  it('/health/db (GET) returns localized HTTP 503 if PostgreSQL is not configured', async () => {
+    const path = '/health/db';
+    const vi = await request(app.getHttpServer())
+      .get(path)
       .expect(503)
-      .expect(({ body }) => {
-        expect(body.message).toBe('Database unavailable');
-      });
+      .expect('Content-Language', 'vi');
+    const en = await request(app.getHttpServer())
+      .get(path)
+      .set('Accept-Language', 'en')
+      .expect(503)
+      .expect('Content-Language', 'en');
+    expect(vi.body).toMatchObject({
+      statusCode: 503,
+      code: 'DATABASE_UNAVAILABLE',
+    });
+    expect(en.body).toMatchObject({
+      statusCode: 503,
+      code: 'DATABASE_UNAVAILABLE',
+      message: 'Database unavailable',
+    });
+    expect(vi.body.message).not.toBe(en.body.message);
   });
 
   afterEach(async () => {

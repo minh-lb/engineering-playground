@@ -10,7 +10,7 @@ docker compose up -d --build --wait
 | Service | Địa chỉ mặc định |
 | --- | --- |
 | Frontend Next.js | http://localhost:3000/login |
-| Backend NestJS | http://localhost:8080 (trả về `Hello World!` ở `GET /`) |
+| Backend NestJS | http://localhost:8080 (`GET /` trả lời chào theo ngôn ngữ) |
 | ReDoc | http://localhost:8081 |
 | Swagger UI | http://localhost:8082 |
 | Keycloak (dev) | http://keycloak.localhost:8083 |
@@ -77,6 +77,20 @@ Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`
 - [Nghiệp vụ đăng nhập](docs/features/1-authentication.md)
 - [Thiết kế đăng nhập](docs/system-design/1-authentication.md)
 - [Sơ đồ database](docs/db-design.md)
+
+### Ngôn ngữ và mock frontend
+
+Trang đăng nhập mặc định dùng tiếng Việt; khách có thể đổi sang English trên trình duyệt hiện tại. Sau khi đăng nhập, bảng điều khiển dùng ngôn ngữ đã lưu trong PostgreSQL của tài khoản. Đổi ngôn ngữ tại đây áp dụng cả cho các lần đăng nhập sau. Backend nhận `Accept-Language` cho thông báo; các giá trị dùng để xử lý như mã lỗi HTTP và `status: "ok"` không được dịch.
+
+React Query quản lý các thao tác của người dùng trên frontend; trang riêng tư vẫn kiểm tra phiên ở server. Để xem trước giao diện đăng nhập bằng dữ liệu mock mà không cần chạy backend:
+
+```sh
+cd applications/frontend-nextjs
+npm ci
+NEXT_PUBLIC_AUTH_MOCK=true npm run dev
+```
+
+Mở `http://localhost:3000/login`, nhập `mock@playground.local` / `Playground-mock-2026!` để xem trạng thái thành công; mật khẩu khác cho trạng thái lỗi. Mock chỉ chạy trong chế độ phát triển, không tạo phiên thật và không mở trang riêng tư. Luồng Keycloak dùng dịch vụ thật.
 
 ### Giới hạn bảo mật của môi trường local
 

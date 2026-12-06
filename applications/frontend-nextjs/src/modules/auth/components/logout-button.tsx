@@ -1,34 +1,34 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Flex } from "antd";
-import { useState } from "react";
 
-import { signOut } from "../services/auth-client";
+import type { Locale } from "@/lib/i18n/locale";
+import { messages } from "@/lib/i18n/messages";
+import { useHydrated } from "../hooks/use-hydrated";
+import { signOut } from "../services/sign-out";
 import { authRoutes } from "../utils/auth-routes";
 
-export function LogoutButton() {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
-
-  async function logout() {
-    setPending(true);
-    setError(false);
-    try {
-      if (await signOut()) {
-        window.location.replace(authRoutes.login);
-        return;
-      }
-    } catch {
-      // If revocation could not be confirmed, keep the page and allow retry.
-    }
-    setPending(false);
-    setError(true);
-  }
+export function LogoutButton({ locale }: { locale: Locale }) {
+  const { common: tCommon } = messages[locale];
+  const hydrated = useHydrated();
+  const queryClient = useQueryClient();
+  const logout = useMutation({
+    networkMode: "always",
+    retry: false,
+    mutationFn: () => signOut(locale),
+    onSuccess: () => {
+      queryClient.clear();
+      window.location.replace(authRoutes.login);
+    },
+  });
 
   return (
     <Flex vertical align="flex-start" gap="small">
-      <Button onClick={logout} loading={pending}>Đăng xuất</Button>
-      {error && <Alert type="error" title="Không thể đăng xuất. Vui lòng thử lại." showIcon />}
+      <Button onClick={() => logout.mutate()} loading={logout.isPending} disabled={!hydrated}>
+        {tCommon.logout}
+      </Button>
+      {logout.isError && <Alert type="error" title={tCommon.logoutError} showIcon />}
     </Flex>
   );
 }

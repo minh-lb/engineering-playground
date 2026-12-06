@@ -9,6 +9,12 @@ export const users = new EntitySchema<User>({
     id: { type: 'uuid', primary: true },
     email: { type: 'varchar', length: 254 },
     displayName: { type: 'varchar', length: 200, name: 'display_name' },
+    preferredLocale: {
+      type: 'varchar',
+      length: 2,
+      name: 'preferred_locale',
+      default: 'vi',
+    },
     passwordHash: { type: 'text', nullable: true, name: 'password_hash' },
     oidcIssuer: {
       type: 'varchar',

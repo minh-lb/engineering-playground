@@ -1,7 +1,18 @@
+import { Suspense } from "react";
+
+import { messages } from "@/lib/i18n/messages";
+import { readGuestLocale } from "@/lib/i18n/server";
 import { LoginView } from "@/modules/auth";
 
-export const metadata = { title: "Đăng nhập | Engineering Playground" };
+export async function generateMetadata() {
+  const locale = await readGuestLocale();
+  return { title: `${messages[locale].login.login} | Engineering Playground` };
+}
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
-  return <LoginView searchParams={searchParams} />;
+  return (
+    <Suspense fallback={<main className="login-shell">Engineering Playground</main>}>
+      <LoginView searchParams={searchParams} />
+    </Suspense>
+  );
 }

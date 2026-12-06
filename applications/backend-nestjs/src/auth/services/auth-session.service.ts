@@ -1,4 +1,5 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { AuthError } from '../utils/auth-error.js';
+import { Inject, Injectable } from '@nestjs/common';
 import { publicUser } from '../dtos/auth.dto.js';
 import type { PublicUser } from '../dtos/auth.dto.js';
 import { SESSION_REPOSITORY } from '../repositories/auth-repositories.js';
@@ -29,12 +30,12 @@ export class AuthSessionService {
   }
 
   async current(token?: string): Promise<PublicUser> {
-    if (!validToken(token)) throw new UnauthorizedException();
+    if (!validToken(token)) throw new AuthError('UNAUTHENTICATED');
     const user = await this.sessions.findActiveUser(
       tokenHash(token),
       new Date(),
     );
-    if (!user) throw new UnauthorizedException();
+    if (!user) throw new AuthError('UNAUTHENTICATED');
     return publicUser(user);
   }
 

@@ -1,13 +1,19 @@
 import { Card } from "antd";
 import { redirect } from "next/navigation";
 
+import { messages } from "@/lib/i18n/messages";
+import { readGuestLocale } from "@/lib/i18n/server";
 import { authRoutes } from "@/modules/auth";
 import { readSession } from "@/modules/auth/server";
 
 // A private page must wait for its per-request session check.
 export const instant = false;
 
-export const metadata = { title: "Bảng điều khiển | Engineering Playground" };
+export async function generateMetadata() {
+  const session = await readSession();
+  const locale = session.kind === "authenticated" ? session.user.preferredLocale : await readGuestLocale();
+  return { title: `${messages[locale].dashboard.dashboard} | Engineering Playground` };
+}
 
 export default async function DashboardPage() {
   // Verify again at the data consumer; App Router can reuse layouts on navigation.
@@ -15,11 +21,12 @@ export default async function DashboardPage() {
   if (session.kind === "unauthenticated") redirect(authRoutes.login);
   if (session.kind !== "authenticated") return null;
 
+  const { dashboard: tDashboard } = messages[session.user.preferredLocale];
   return (
     <main>
       <Card>
-        <h1>Bảng điều khiển</h1>
-        <p>Xin chào, {session.user.displayName || session.user.email}.</p>
+        <h1>{tDashboard.dashboard}</h1>
+        <p>{tDashboard.welcome}, {session.user.displayName || session.user.email}.</p>
       </Card>
     </main>
   );

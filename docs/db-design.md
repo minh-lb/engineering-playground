@@ -16,6 +16,7 @@ erDiagram
         uuid id PK
         varchar(254) email UK
         varchar(200) display_name
+        varchar(2) preferred_locale "vi hoặc en"
         text password_hash "nullable"
         varchar(512) oidc_issuer "nullable"
         varchar(255) oidc_subject "nullable"

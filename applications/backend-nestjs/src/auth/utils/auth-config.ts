@@ -1,4 +1,6 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { AuthError } from './auth-error.js';
+import { isLocale } from '../../i18n/locale.js';
+import type { Locale } from '../../i18n/locale.js';
 import type { LoginCredentials } from '../dtos/auth.dto.js';
 
 export function appOrigin(): string {
@@ -20,8 +22,7 @@ export function appOrigin(): string {
 }
 
 export function requireOrigin(origin: string | undefined): void {
-  if (!origin || origin !== appOrigin())
-    throw new ForbiddenException('Invalid origin');
+  if (!origin || origin !== appOrigin()) throw new AuthError('INVALID_ORIGIN');
 }
 
 export function normalizeEmail(value: unknown): string | undefined {
@@ -47,11 +48,25 @@ export function credentials(body: unknown): LoginCredentials {
     !('email' in body) ||
     !('password' in body)
   ) {
-    throw new BadRequestException('Email and password are required');
+    throw new AuthError('INVALID_LOGIN_INPUT');
   }
   const email = normalizeEmail(body.email);
   if (!email || !validPassword(body.password)) {
-    throw new BadRequestException('Email or password is invalid');
+    throw new AuthError('INVALID_LOGIN_INPUT');
   }
   return { email, password: body.password };
+}
+
+export function requestedLocale(body: unknown): Locale {
+  if (
+    !body ||
+    typeof body !== 'object' ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== 1 ||
+    !('locale' in body) ||
+    !isLocale(body.locale)
+  )
+    throw new AuthError('INVALID_LOCALE');
+
+  return body.locale;
 }

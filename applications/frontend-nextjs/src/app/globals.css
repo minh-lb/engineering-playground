@@ -24,3 +24,13 @@ body { margin: 0; min-height: 100vh; }
 .private-header { margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid #dbe3ee; }
 .private-identity { min-width: 0; overflow-wrap: anywhere; }
 .private-identity p { margin: .25rem 0 0; color: #475569; }
+.language-field { display: flex; align-items: center; gap: .5rem; }
+.language-control select {
+  min-height: 2rem;
+  border: 1px solid #9fb0c9;
+  border-radius: .375rem;
+  padding: .25rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
