@@ -45,17 +45,34 @@ test('Bảo vệ trang riêng tư, đăng nhập bằng mật khẩu và thu h�
     return session.value;
   });
 
-// Bước 5: Tải lại bảng điều khiển rồi đăng xuất.
-// Mong đợi: Tải lại vẫn vào được bảng điều khiển. Đăng xuất đưa về `/login`; cookie phiên cũ bị từ chối (HTTP 401).
-  await test.step('5. Tải lại bảng điều khiển rồi đăng xuất', async () => {
+// Bước 5: Tải lại, mở menu và thử đăng xuất khi dịch vụ tạm lỗi.
+// Mong đợi: Không chuyển trang hay mất phiên; nút đăng xuất dùng lại được.
+  const logout = page.getByRole('menu', { name: 'Tài khoản' }).getByRole('menuitem', { name: 'Đăng xuất' });
+  await test.step('5. Lỗi đăng xuất: giữ phiên và cho phép thử lại', async () => {
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.getByRole('button', { name: 'Tài khoản' }).press('Enter');
-    await page.getByRole('menu', { name: 'Tài khoản' }).getByRole('menuitem', { name: 'Đăng xuất' }).click();
+    await page.route('**/api/auth/logout', (route) =>
+      route.fulfill({ status: 503, json: { statusCode: 503, message: 'Unavailable' } }),
+    { times: 1 });
+    await logout.click();
+    await expect(page.locator('.account-panel').getByRole('alert')).toHaveText('Không thể đăng xuất. Vui lòng thử lại.');
+    await expect(logout).toBeEnabled();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    expect((await page.request.get('/api/auth/session')).status()).toBe(200);
+  });
+
+// Bước 6: Bấm lại khi dịch vụ hoạt động.
+// Mong đợi: Quay về đăng nhập; cookie bị xóa và giá trị phiên cũ bị backend từ chối.
+  await test.step('6. Thử lại đăng xuất: phiên bị thu hồi và khóa trang riêng tư', async () => {
+    await logout.click();
     await expect(page).toHaveURL(/\/login(?:\?|$)/);
+    expect((await context.cookies()).some((cookie) => cookie.name === 'ep_session')).toBe(false);
     const rejected = await page.request.get('/api/auth/session', {
       headers: { Cookie: `ep_session=${sessionCookie}` },
     });
     expect(rejected.status()).toBe(401);
+    await page.goto('/settings');
+    await expect(page).toHaveURL(/\/login(?:\?|$)/);
   });
 });
