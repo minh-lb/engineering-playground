@@ -26,14 +26,14 @@ ReDoc và Swagger UI chỉ liệt kê các API xác thực thật của ứng d�
 
 | Service | CPU tối đa | RAM tối đa |
 | --- | ---: | ---: |
-| `frontend-nextjs` | 2 | 2 GiB |
+| `frontend-nextjs` | 1 | 2 GiB |
 | `backend-nestjs` | 1 | 768 MiB |
 | `db-postgresql` | 1 | 512 MiB |
 | `api-docs` | 0,25 | 64 MiB |
 | `swagger-ui` | 0,25 | 128 MiB |
 | `keycloak` | 1 | 1.280 MiB |
 
-Đây là mức trần cho container dev, không phải mức dành riêng. Kiểm tra mức dùng thực tế với `docker stats`; nếu frontend bị dừng vì hết RAM khi biên dịch, tăng `mem_limit` của riêng service đó.
+Đây là mức trần cho từng container dev, không phải mức dành riêng. Mỗi service mặc định giới hạn tối đa 1 CPU để Docker daemon có 1 CPU vẫn tạo được container; khi chạy cùng lúc, các service chia sẻ CPU đó. Kiểm tra mức dùng thực tế với `docker stats`; nếu frontend bị dừng vì hết RAM khi biên dịch, tăng `mem_limit` của riêng service đó.
 
 ### PostgreSQL
 
