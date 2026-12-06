@@ -74,7 +74,9 @@ export function LoginForm({ locale }: { locale: Locale }) {
         <Form.Item name="password" label={tLogin.password} rules={[{ required: true, message: tLogin.passwordRequired }]}>
           <Input.Password autoComplete="current-password" />
         </Form.Item>
-        <Button type="primary" htmlType="submit" loading={pending} block>{tLogin.login}</Button>
+        <Button type="primary" htmlType="submit" aria-label={tLogin.login} loading={pending} block>
+          {tLogin.login}
+        </Button>
       </Form>
       <Divider plain style={{ marginBlock: 4 }}>{tLogin.or}</Divider>
       <Button href={authRoutes.ssoStart} disabled={pending} block>{tLogin.keycloak}</Button>
