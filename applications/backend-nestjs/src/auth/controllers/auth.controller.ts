@@ -62,9 +62,11 @@ export class AuthController {
   ): Promise<AuthSessionResponse> {
     requireOrigin(request.headers.origin);
     const { email, password } = credentials(body);
-    this.limiter.check('password:global', 120);
-    this.limiter.check(`password:address:${request.ip ?? 'unknown'}`, 30);
-    this.limiter.check(`password:email:${email}`, 10);
+    this.limiter.check(
+      ['password:global', 120],
+      [`password:address:${request.ip ?? 'unknown'}`, 30],
+      [`password:email:${email}`, 10],
+    );
 
     return this.available(async () => {
       const user = await this.users.authenticate(email, password);
@@ -104,11 +106,14 @@ export class AuthController {
   }
 
   @Get('sso/start')
+  @Header('Referrer-Policy', 'no-referrer')
   @Header('Cache-Control', 'no-store')
   async startSso(@Req() request: Request, @Res() response: Response) {
     try {
-      this.limiter.check('sso:global', 120);
-      this.limiter.check(`sso:address:${request.ip ?? 'unknown'}`, 30);
+      this.limiter.check(
+        ['sso:global', 120],
+        [`sso:address:${request.ip ?? 'unknown'}`, 30],
+      );
       const { url, browser } = await this.oidc.start();
       response.cookie(oidcBrowserCookie, browser, {
         ...cookieOptions(oidcPath),
@@ -121,6 +126,7 @@ export class AuthController {
   }
 
   @Get('sso/callback')
+  @Header('Referrer-Policy', 'no-referrer')
   @Header('Cache-Control', 'no-store')
   async finishSso(@Req() request: Request, @Res() response: Response) {
     try {

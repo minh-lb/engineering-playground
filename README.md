@@ -66,3 +66,7 @@ Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`
 - [Nghiệp vụ đăng nhập](docs/features/1-authentication.md)
 - [Thiết kế đăng nhập](docs/system-design/1-authentication.md)
 - [Sơ đồ database](docs/db-design.md)
+
+### Giới hạn bảo mật của môi trường local
+
+Không đưa Docker Compose, tài khoản seed hoặc Keycloak dev này lên môi trường công khai. Khi triển khai thật, dùng HTTPS, tài khoản và bí mật riêng, và giới hạn đăng nhập tại ingress tin cậy. Bộ đếm trong Backend chỉ có hiệu lực trong một tiến trình; nhiều người dùng qua cùng proxy có thể chia sẻ giới hạn theo địa chỉ. Backend không tự tin cậy địa chỉ do client gửi trong header chuyển tiếp.

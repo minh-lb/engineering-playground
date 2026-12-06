@@ -77,10 +77,12 @@ describe('Authentication HTTP contract', () => {
     await request(app.getHttpServer())
       .get('/api/auth/sso/start')
       .expect(302)
-      .expect('Location', '/login?error=sso');
+      .expect('Location', '/login?error=sso')
+      .expect('Referrer-Policy', 'no-referrer');
     await request(app.getHttpServer())
       .get('/api/auth/sso/callback?code=demo&state=missing-browser-binding')
       .expect(302)
-      .expect('Location', '/login?error=sso');
+      .expect('Location', '/login?error=sso')
+      .expect('Referrer-Policy', 'no-referrer');
   });
 });
