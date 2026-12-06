@@ -51,7 +51,7 @@ test('Bảo vệ trang riêng tư, đăng nhập bằng mật khẩu và thu h�
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.getByRole('button', { name: 'Tài khoản' }).press('Enter');
-    await page.getByRole('region', { name: 'Tài khoản' }).getByRole('button', { name: 'Đăng xuất' }).click();
+    await page.getByRole('menu', { name: 'Tài khoản' }).getByRole('menuitem', { name: 'Đăng xuất' }).click();
     await expect(page).toHaveURL(/\/login(?:\?|$)/);
     const rejected = await page.request.get('/api/auth/session', {
       headers: { Cookie: `ep_session=${sessionCookie}` },

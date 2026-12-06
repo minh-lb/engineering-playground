@@ -10,7 +10,7 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
   });
 
   // Bước 2: Đăng nhập và mở bảng điều khiển.
-  // Mong đợi: Có icon tài khoản và cờ + VI; email và nút Đăng xuất không lộ ra ngoài menu.
+  // Mong đợi: Có icon tài khoản và cờ + VI; email và mục Đăng xuất không lộ ra ngoài menu.
   await test.step('2. Đăng nhập: thấy đủ đầu trang, nội dung và chân trang', async () => {
     await page.goto('/login');
     await page.getByLabel('Email', { exact: true }).fill('local@playground.local');
@@ -20,7 +20,7 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
     const header = page.getByRole('banner');
     const account = header.getByRole('button', { name: 'Tài khoản' });
     await expect(account).toBeVisible();
-    await expect(header.getByRole('button', { name: 'Đăng xuất' })).toHaveCount(0);
+    await expect(header.getByRole('menuitem', { name: 'Đăng xuất' })).toHaveCount(0);
     await expect(header.getByText('local@playground.local')).toBeHidden();
     await expect(header.locator('.language-flag')).toBeVisible();
     await expect(header.getByRole('combobox', { name: 'Ngôn ngữ' })).toBeVisible();
@@ -30,14 +30,14 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
   });
 
   // Bước 3: Rê chuột lên icon tài khoản rồi dùng bàn phím để mở, di chuyển và đóng.
-  // Mong đợi: Chỉ khi mở mới thấy thông tin và nút Đăng xuất; Escape đưa tiêu điểm về lại icon.
+  // Mong đợi: Chỉ khi mở mới thấy thông tin và mục Đăng xuất; Escape đưa tiêu điểm về lại icon.
   await test.step('3. Mở menu tài khoản bằng chuột và bàn phím', async () => {
     const account = page.getByRole('button', { name: 'Tài khoản' });
-    const menu = page.getByRole('region', { name: 'Tài khoản' });
-    const logout = menu.getByRole('button', { name: 'Đăng xuất' });
+    const menu = page.getByRole('menu', { name: 'Tài khoản' });
+    const logout = menu.getByRole('menuitem', { name: 'Đăng xuất' });
     await account.hover();
-    await expect(menu.getByText('Local Demo')).toBeVisible();
-    await expect(menu.getByText('local@playground.local')).toBeVisible();
+    await expect(page.locator('.account-panel').getByText('Local Demo')).toBeVisible();
+    await expect(page.locator('.account-panel').getByText('local@playground.local')).toBeVisible();
     await logout.hover();
     await expect(logout).toBeVisible();
     await expect(logout.locator('svg')).toBeVisible();
@@ -45,7 +45,8 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
     await expect(menu).toBeHidden();
     await account.press('Enter');
     await expect(account).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Tab');
+    await expect(menu).toBeFocused();
+    await page.keyboard.press('ArrowDown');
     await expect(logout).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
@@ -96,7 +97,7 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
       expect(nav.y).toBeGreaterThan(trigger.y + trigger.height);
       expect(await screen.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       await account.tap();
-      await expect(screen.getByRole('region', { name: 'Tài khoản' }).getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+      await expect(screen.getByRole('menu', { name: 'Tài khoản' }).getByRole('menuitem', { name: 'Đăng xuất' })).toBeVisible();
       expect(await screen.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     } finally {
       await mobile.close();
