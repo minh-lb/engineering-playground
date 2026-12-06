@@ -57,3 +57,15 @@ Chạy trên stack Docker Compose với tài khoản demo trong [README](../../R
 | --- | --- | --- |
 | 1 | Giả lập API báo thành công nhưng không trả hồ sơ hợp lệ. | Ứng dụng giữ trang đăng nhập, hiển thị lỗi và không mở trang riêng tư. |
 | 2 | Bỏ giả lập và đăng nhập lại với backend thật. | Bảng điều khiển hiển thị. |
+
+## Bố cục trang riêng tư
+
+[Kịch bản Playwright](./private-layout.spec.ts)
+
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở Cài đặt khi chưa đăng nhập. | Chuyển về trang đăng nhập, không thấy thông tin tài khoản. |
+| 2 | Đăng nhập và mở bảng điều khiển. | Thấy cờ + VI và icon tài khoản; email và nút đăng xuất không xuất hiện ngoài menu. |
+| 3 | Rê chuột vào icon, rồi thử mở bằng Enter, di chuyển bằng phím mũi tên và đóng bằng Escape. | Dropdown có tên, email và mục Đăng xuất. Escape đóng menu và trả tiêu điểm về icon. |
+| 4 | Chọn Cài đặt rồi quay lại Tổng quan. | Mỗi mục dẫn đến đúng trang và mục hiện tại được đánh dấu. |
+| 5 | Mở trên thiết bị cảm ứng rộng 320 px và chạm vào icon tài khoản. | Tiêu đề và điều khiển cùng hàng, điều hướng ở hàng hai; menu mở và trang không cuộn ngang. |

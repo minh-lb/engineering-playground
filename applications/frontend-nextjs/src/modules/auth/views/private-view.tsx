@@ -1,12 +1,13 @@
-import { Alert, Flex } from "antd";
+import { Alert } from "antd";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { messages } from "@/lib/i18n/messages";
 import { readGuestLocale } from "@/lib/i18n/server";
 import { LocaleProvider } from "@/providers/locale-provider";
+import { AccountMenu } from "../components/account-menu";
 import { LanguageSelector } from "../components/language-selector";
-import { LogoutButton } from "../components/logout-button";
+import { PrivateShell } from "../components/private-shell";
 import { readSession } from "../services/session";
 import { authRoutes } from "../utils/auth-routes";
 
@@ -29,21 +30,17 @@ export async function PrivateView({ children }: { children: ReactNode }) {
 
   return (
     <LocaleProvider locale={locale}>
-      <div className="page-shell" lang={locale}>
-        <header className="private-header">
-          <Flex align="center" justify="space-between" wrap="wrap" gap="middle">
-            <div className="private-identity">
-              <strong>Engineering Playground</strong>
-              <p>{session.user.email}</p>
-            </div>
-            <Flex align="center" wrap="wrap" gap="middle">
-              <LanguageSelector locale={locale} signedIn />
-              <LogoutButton locale={locale} />
-            </Flex>
-          </Flex>
-        </header>
+      <PrivateShell
+        locale={locale}
+        controls={(
+          <>
+            <LanguageSelector locale={locale} signedIn />
+            <AccountMenu locale={locale} name={session.user.displayName} email={session.user.email} />
+          </>
+        )}
+      >
         {children}
-      </div>
+      </PrivateShell>
     </LocaleProvider>
   );
 }

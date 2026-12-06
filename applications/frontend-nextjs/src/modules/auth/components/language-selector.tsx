@@ -9,6 +9,7 @@ import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
 import { useHydrated } from "../hooks/use-hydrated";
 import { saveLocale } from "../services/save-locale";
+import { LanguageFlag } from "./language-flag";
 
 export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedIn?: boolean }) {
   const { common: tCommon } = messages[locale];
@@ -29,20 +30,24 @@ export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedI
 
   return (
     <div className="language-control">
-      <div className="language-field">
+      <div className={signedIn ? "language-field language-field--compact" : "language-field"}>
         <label htmlFor={selectorId}>{tCommon.language}</label>
-        <select
-          id={selectorId}
-          value={locale}
-          disabled={!hydrated || change.isPending}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (isLocale(next) && next !== locale && !change.isPending) change.mutate(next);
-          }}
-        >
-          <option value="vi" lang="vi">Tiếng Việt</option>
-          <option value="en" lang="en">English</option>
-        </select>
+        <span className="language-choice">
+          <LanguageFlag locale={locale} />
+          {signedIn && <span className="language-code" aria-hidden="true">{locale.toUpperCase()}</span>}
+          <select
+            id={selectorId}
+            value={locale}
+            disabled={!hydrated || change.isPending}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (isLocale(next) && next !== locale && !change.isPending) change.mutate(next);
+            }}
+          >
+            <option value="vi" lang="vi">Tiếng Việt</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </span>
       </div>
       {change.isError && <Alert type="error" title={tCommon.preferenceError} showIcon />}
     </div>

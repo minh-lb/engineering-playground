@@ -21,16 +21,135 @@ body { margin: 0; min-height: 100vh; }
 .auth-heading h1, .auth-heading p { margin: 0 0 .5rem; }
 .auth-heading p { color: #475569; }
 .page-shell { box-sizing: border-box; width: min(100%, 68rem); margin: auto; padding: 2rem 1.25rem; }
-.private-header { margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 1px solid #dbe3ee; }
-.private-identity { min-width: 0; overflow-wrap: anywhere; }
-.private-identity p { margin: .25rem 0 0; color: #475569; }
-.language-field { display: flex; align-items: center; gap: .5rem; }
+.private-shell.ant-layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f2f5fb;
+}
+
+.private-width { box-sizing: border-box; width: min(100%, 68rem); margin-inline: auto; }
+
+.private-header.ant-layout-header {
+  height: auto;
+  padding: 0;
+  color: #fff;
+  line-height: normal;
+}
+
+.private-nav {
+  display: grid;
+  grid-template-areas: "brand menu controls";
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 1.25rem;
+  min-height: 3.5rem;
+  padding: 0 1.25rem;
+}
+
+.private-brand { grid-area: brand; font-size: 1rem; }
+.private-menu { grid-area: menu; display: flex; flex-wrap: wrap; align-self: stretch; gap: .75rem; }
+.private-menu a {
+  display: flex;
+  align-items: center;
+  padding: .55rem .15rem .4rem;
+  border-bottom: 2px solid transparent;
+  color: #cbd5e1;
+  text-decoration: none;
+}
+.private-menu a:hover { color: #fff; }
+.private-menu a[aria-current="page"] { border-bottom-color: #69b1ff; color: #fff; }
+.private-menu a:focus-visible { outline: 2px solid #91caff; outline-offset: 2px; }
+.private-controls { grid-area: controls; justify-self: end; }
+
+@media (max-width: 640px) {
+  .private-nav {
+    grid-template-areas: "brand controls" "menu menu";
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: .35rem;
+    padding-top: .65rem;
+  }
+}
+
+.account-menu { position: relative; }
+.account-panel {
+  width: min(16rem, calc(100vw - 2.5rem));
+  border-radius: .5rem;
+  background: #fff;
+  box-shadow: 0 6px 24px rgb(0 21 41 / 20%);
+  color: #111c31;
+  overflow-wrap: anywhere;
+}
+.account-summary { border-bottom: 1px solid #dbe3ee; padding: .75rem .875rem; }
+.account-panel-label { margin: 0 0 .35rem; color: #475569; font-size: .8rem; }
+.account-email { margin: .25rem 0 0; color: #475569; }
+.account-panel .account-dropdown-items { box-shadow: none; }
+.account-error { margin: 0; padding: .5rem .875rem .75rem; color: #a12525; }
+
+.private-content { padding: clamp(1rem, 4vw, 2rem) 1.25rem; }
+
+.private-footer.ant-layout-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #dbe3ee;
+  background: #fff;
+  color: #475569;
+  text-align: center;
+}
+
+.private-loading {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.language-field { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.language-choice { position: relative; display: inline-flex; align-items: center; }
+.language-flag { position: absolute; left: .45rem; width: 1.15rem; height: .78rem; pointer-events: none; }
 .language-control select {
   min-height: 2rem;
   border: 1px solid #9fb0c9;
   border-radius: .375rem;
-  padding: .25rem;
+  padding: .25rem .25rem .25rem 1.85rem;
   color: inherit;
   background: white;
   font: inherit;
+}
+
+.language-field--compact label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.language-field--compact select {
+  appearance: none;
+  width: 4.65rem;
+  color: transparent;
+  cursor: pointer;
+}
+.language-field--compact option { color: #111c31; }
+.language-code {
+  position: absolute;
+  left: 1.85rem;
+  color: #111c31;
+  font-size: .8rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.language-field--compact .language-choice::after {
+  content: "";
+  position: absolute;
+  right: .5rem;
+  top: calc(50% - .2rem);
+  width: .3rem;
+  height: .3rem;
+  border-right: 1px solid #111c31;
+  border-bottom: 1px solid #111c31;
+  transform: rotate(45deg);
+  pointer-events: none;
 }
