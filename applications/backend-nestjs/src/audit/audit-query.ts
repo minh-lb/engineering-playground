@@ -4,7 +4,7 @@ import type {
   AuditModuleName,
   AuditStatus,
 } from './audit-record.js';
-import { safeId } from './audit-writer.js';
+import { normalizeUuid } from '../common/uuid.js';
 
 export interface AuditQuery {
   page: number;
@@ -59,7 +59,7 @@ function date(raw?: string) {
 
 export function parseAuditQuery(query: Record<string, unknown>): AuditQuery {
   const user = value(query, 'userId');
-  const userId = safeId(user);
+  const userId = normalizeUuid(user);
   const q = value(query, 'q')?.trim();
   const eventName = value(query, 'eventName')?.trim() || undefined;
   if (eventName && !/^[A-Z][a-zA-Z0-9]{0,99}$/.test(eventName))
@@ -84,8 +84,4 @@ export function parseAuditQuery(query: Record<string, unknown>): AuditQuery {
     from,
     to,
   };
-}
-
-export function literalContains(value: string): string {
-  return `%${value.replace(/[!%_]/g, '!$&')}%`;
 }

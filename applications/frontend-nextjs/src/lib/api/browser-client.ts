@@ -9,10 +9,11 @@ const client = createClient({
   redirect: "error",
 });
 
-export function browserApiOptions(locale: Locale) {
+export function browserApiOptions(locale: Locale, signal?: AbortSignal) {
+  const timeout = AbortSignal.timeout(8_000);
   return {
     client,
     headers: { "Accept-Language": locale },
-    signal: AbortSignal.timeout(8_000),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   };
 }

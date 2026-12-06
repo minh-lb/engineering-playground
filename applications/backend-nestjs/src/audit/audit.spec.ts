@@ -2,6 +2,7 @@ import { HttpException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { EntityManager } from 'typeorm';
 import type { Response } from 'express';
+import { literalContains } from '../database/utils/literal-like.js';
 import type { DatabaseService } from '../database/services/database.service.js';
 import {
   productSnapshot,
@@ -10,11 +11,7 @@ import {
 import type { Product } from '../catalog/entities/catalog-records.js';
 import { canViewAuditLogs, setAuditActor } from './audit-access.js';
 import type { AuditRequest } from './audit-access.js';
-import {
-  InvalidAuditQuery,
-  literalContains,
-  parseAuditQuery,
-} from './audit-query.js';
+import { InvalidAuditQuery, parseAuditQuery } from './audit-query.js';
 import { AuditWriter, browserFamily, safeFailure } from './audit-writer.js';
 import { allowedSnapshot } from './audit-snapshot.js';
 

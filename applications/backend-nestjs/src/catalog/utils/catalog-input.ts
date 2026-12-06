@@ -1,3 +1,4 @@
+import { normalizeUuid } from '../../common/uuid.js';
 import type {
   CatalogPageInput,
   CategoryListInput,
@@ -32,12 +33,7 @@ function object(
 }
 
 export function uuid(input: unknown): string {
-  if (
-    typeof input !== 'string' ||
-    !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(input)
-  )
-    return invalid();
-  return input.toLowerCase();
+  return normalizeUuid(input) ?? invalid();
 }
 
 function string(input: unknown, max: number, required: boolean): string {

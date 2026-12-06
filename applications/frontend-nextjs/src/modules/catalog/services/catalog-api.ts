@@ -49,14 +49,9 @@ function unwrap<T>(result: { data?: T; response?: Response; error?: unknown }, s
 export type CategoryListQuery = NonNullable<ListCategoriesData["query"]>;
 export type ProductListQuery = NonNullable<ListProductsData["query"]>;
 
-function listOptions(locale: Locale, signal?: AbortSignal) {
-  const options = browserApiOptions(locale);
-  return { ...options, signal: signal ? AbortSignal.any([options.signal, signal]) : options.signal };
-}
-
 export const catalogApi = {
   listCategories: async (locale: Locale, query: CategoryListQuery, signal?: AbortSignal) =>
-    unwrap(await listCategories({ ...listOptions(locale, signal), query })),
+    unwrap(await listCategories({ ...browserApiOptions(locale, signal), query })),
   readCategory: async (locale: Locale, id: string) =>
     unwrap(await getCategory({ ...browserApiOptions(locale), path: { id } })),
   createCategory: async (locale: Locale, body: CatalogCategoryInput) =>
@@ -66,7 +61,7 @@ export const catalogApi = {
   deleteCategory: async (locale: Locale, id: string) =>
     assertResponse(await deleteCategory({ ...browserApiOptions(locale), path: { id } }), 204),
   listProducts: async (locale: Locale, query: ProductListQuery, signal?: AbortSignal) =>
-    unwrap(await listProducts({ ...listOptions(locale, signal), query })),
+    unwrap(await listProducts({ ...browserApiOptions(locale, signal), query })),
   readProduct: async (locale: Locale, id: string) =>
     unwrap(await getProduct({ ...browserApiOptions(locale), path: { id } })),
   createProduct: async (locale: Locale, body: CatalogProductInput) =>
