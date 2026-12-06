@@ -8,7 +8,7 @@ import { rememberLocale } from "@/lib/i18n/browser";
 import { isLocale, type Locale } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
 import { useHydrated } from "../hooks/use-hydrated";
-import { saveLocale } from "../services/auth-client";
+import { saveLocale } from "../services/save-locale";
 import { LanguageFlag } from "./language-flag";
 
 export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedIn?: boolean }) {

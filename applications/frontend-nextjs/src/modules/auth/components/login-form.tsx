@@ -7,7 +7,7 @@ import { useRef } from "react";
 import type { Locale } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
 import { useHydrated } from "../hooks/use-hydrated";
-import { signIn, type Credentials } from "../services/auth-client";
+import { signIn, type Credentials } from "../services/sign-in";
 import { authRoutes } from "../utils/auth-routes";
 
 export function LoginForm({ locale }: { locale: Locale }) {

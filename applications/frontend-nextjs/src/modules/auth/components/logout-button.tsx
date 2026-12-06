@@ -6,7 +6,7 @@ import { Alert, Button, Flex, Tooltip } from "antd";
 import type { Locale } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
 import { useHydrated } from "../hooks/use-hydrated";
-import { signOut } from "../services/auth-client";
+import { signOut } from "../services/sign-out";
 import { authRoutes } from "../utils/auth-routes";
 
 export function LogoutButton({ locale }: { locale: Locale }) {
