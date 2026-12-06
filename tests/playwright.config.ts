@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './auth-browser',
+  testDir: '.',
+  testMatch: ['auth-browser/**/*.spec.ts', 'catalog-browser/**/*.spec.ts'],
   workers: 1,
   timeout: 45_000,
   expect: { timeout: 12_000 },

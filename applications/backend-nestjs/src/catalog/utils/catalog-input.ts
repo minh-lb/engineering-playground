@@ -1,0 +1,130 @@
+import type {
+  CreateCategory,
+  CreateProduct,
+  UpdateCategory,
+  UpdateProduct,
+} from '../dtos/catalog.dto.js';
+import type { ProductStatus } from '../entities/catalog-records.js';
+import { CatalogError } from './catalog-error.js';
+
+function invalid(): never {
+  throw new CatalogError('INVALID_INPUT');
+}
+
+function object(
+  body: unknown,
+  keys: readonly string[],
+): Record<string, unknown> {
+  if (!body || typeof body !== 'object' || Array.isArray(body))
+    return invalid();
+  const input = body as Record<string, unknown>;
+  const fields = Object.keys(input);
+  if (!fields.length || fields.some((key) => !keys.includes(key)))
+    return invalid();
+  return input;
+}
+
+export function uuid(input: unknown): string {
+  if (
+    typeof input !== 'string' ||
+    !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(input)
+  )
+    return invalid();
+  return input.toLowerCase();
+}
+
+function string(input: unknown, max: number, required: boolean): string {
+  if (typeof input !== 'string' || input.includes('\0')) return invalid();
+  const value = input.trim();
+  if ((required && !value) || value.length > max) return invalid();
+  return value;
+}
+
+export function price(input: unknown): string {
+  if (
+    typeof input !== 'string' ||
+    !/^(?:0|[1-9]\d{0,16})(?:\.\d{1,2})?$/.test(input)
+  )
+    return invalid();
+  const [whole, fraction = ''] = input.split('.');
+  return `${whole}.${fraction.padEnd(2, '0')}`;
+}
+
+function sku(input: unknown): string {
+  // Validate ASCII before uppercase conversion so Unicode characters cannot silently collide.
+  const value = string(input, 100, true);
+  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(value)) return invalid();
+  return value.toUpperCase();
+}
+
+function status(input: unknown): ProductStatus {
+  if (input === 'ACTIVE' || input === 'INACTIVE') return input;
+  return invalid();
+}
+
+const categoryKeys = ['name', 'description'];
+
+export function createCategoryInput(body: unknown): CreateCategory {
+  const value = object(body, categoryKeys);
+  return {
+    name: string(value.name, 255, true),
+    description:
+      value.description === undefined
+        ? ''
+        : string(value.description, 10000, false),
+  };
+}
+
+export function updateCategoryInput(body: unknown): UpdateCategory {
+  const value = object(body, categoryKeys);
+  return {
+    ...(Object.hasOwn(value, 'name')
+      ? { name: string(value.name, 255, true) }
+      : {}),
+    ...(Object.hasOwn(value, 'description')
+      ? { description: string(value.description, 10000, false) }
+      : {}),
+  };
+}
+
+const productKeys = [
+  'categoryId',
+  'name',
+  'sku',
+  'description',
+  'price',
+  'status',
+];
+
+export function createProductInput(body: unknown): CreateProduct {
+  const value = object(body, productKeys);
+  return {
+    categoryId: uuid(value.categoryId),
+    name: string(value.name, 255, true),
+    sku: sku(value.sku),
+    description:
+      value.description === undefined
+        ? ''
+        : string(value.description, 10000, false),
+    price: price(value.price),
+    status: value.status === undefined ? 'ACTIVE' : status(value.status),
+  };
+}
+
+export function updateProductInput(body: unknown): UpdateProduct {
+  const value = object(body, productKeys);
+  return {
+    ...(Object.hasOwn(value, 'categoryId')
+      ? { categoryId: uuid(value.categoryId) }
+      : {}),
+    ...(Object.hasOwn(value, 'name')
+      ? { name: string(value.name, 255, true) }
+      : {}),
+    ...(Object.hasOwn(value, 'sku') ? { sku: sku(value.sku) } : {}),
+    ...(Object.hasOwn(value, 'description')
+      ? { description: string(value.description, 10000, false) }
+      : {}),
+    ...(Object.hasOwn(value, 'price') ? { price: price(value.price) } : {}),
+    ...(Object.hasOwn(value, 'status') ? { status: status(value.status) } : {}),
+  };
+}
