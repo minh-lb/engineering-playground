@@ -22,6 +22,8 @@ const vi = {
   sessionUnavailable: "Không thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang để thử lại.",
   dashboard: "Bảng điều khiển",
   welcome: "Xin chào",
+  privateFooter: "Khu vực thực hành",
+  privateLoading: "Đang tải trang…",
   language: "Ngôn ngữ",
   preferenceError: "Không thể lưu ngôn ngữ. Vui lòng thử lại.",
 };
@@ -48,6 +50,8 @@ const en: typeof vi = {
   sessionUnavailable: "Couldn't check your session. Reload the page to try again.",
   dashboard: "Dashboard",
   welcome: "Welcome",
+  privateFooter: "Practice area",
+  privateLoading: "Loading page…",
   language: "Language",
   preferenceError: "Couldn't save your language. Please try again.",
 };

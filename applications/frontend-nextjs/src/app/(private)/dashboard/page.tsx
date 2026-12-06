@@ -23,11 +23,11 @@ export default async function DashboardPage() {
 
   const t = messages[session.user.preferredLocale];
   return (
-    <main>
+    <section aria-labelledby="dashboard-title">
       <Card>
-        <h1>{t.dashboard}</h1>
+        <h1 id="dashboard-title">{t.dashboard}</h1>
         <p>{t.welcome}, {session.user.displayName || session.user.email}.</p>
       </Card>
-    </main>
+    </section>
   );
 }

@@ -48,3 +48,12 @@ Chạy trên stack Docker Compose với tài khoản demo trong [README](../../R
 | --- | --- | --- |
 | [Ngôn ngữ theo tài khoản](./account-language.spec.ts) | Đăng nhập tài khoản demo ở trạng thái mặc định, đổi sang tiếng Anh, tải lại, rồi đăng nhập lại trên phiên trình duyệt mới. Sau đó đăng nhập tài khoản Keycloak khác. | Tài khoản đã đổi giữ tiếng Anh; tài khoản Keycloak khác vẫn dùng tiếng Việt. Test trả tài khoản demo về tiếng Việt sau khi chạy. |
 | [Ngôn ngữ trang đăng nhập và lỗi API](./login-language.spec.ts) | Mở trang đăng nhập, chọn English, rồi gửi thông tin đăng nhập sai với từng ngôn ngữ yêu cầu. | Giao diện chuyển sang tiếng Anh. API giữ cùng HTTP 401 và mã lỗi ở cả hai lần, nhưng nội dung thông báo theo từng ngôn ngữ. |
+
+## Bố cục trang riêng tư
+
+[Kịch bản Playwright](./private-layout.spec.ts)
+
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Đăng nhập và mở bảng điều khiển. | Đầu trang có thông tin tài khoản, ngôn ngữ và nút đăng xuất. Bảng điều khiển và chân trang hiển thị. |
+| 2 | Thu màn hình về chiều rộng 320px. | Các vùng chính vẫn hiển thị và trang không cuộn ngang. |
