@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateProductData, CreateProductErrors, CreateProductResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteProductData, DeleteProductErrors, DeleteProductImageData, DeleteProductImageErrors, DeleteProductImageResponses, DeleteProductResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetProductData, GetProductErrors, GetProductImageContentData, GetProductImageContentErrors, GetProductImageContentResponses, GetProductResponses, GetSessionData, GetSessionErrors, GetSessionResponses, HandleSsoCallbackData, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListProductsData, ListProductsErrors, ListProductsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, SetPrimaryProductImageData, SetPrimaryProductImageErrors, SetPrimaryProductImageResponses, StartSsoData, UpdateAuthPreferencesData, UpdateAuthPreferencesErrors, UpdateAuthPreferencesResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UploadProductImagesData, UploadProductImagesErrors, UploadProductImagesResponses } from './types.gen';
+import type { CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateProductData, CreateProductErrors, CreateProductResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteProductData, DeleteProductErrors, DeleteProductImageData, DeleteProductImageErrors, DeleteProductImageResponses, DeleteProductResponses, GetAuditLogData, GetAuditLogErrors, GetAuditLogResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetProductData, GetProductErrors, GetProductImageContentData, GetProductImageContentErrors, GetProductImageContentResponses, GetProductResponses, GetSessionData, GetSessionErrors, GetSessionResponses, HandleSsoCallbackData, ListAuditLogsData, ListAuditLogsErrors, ListAuditLogsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListProductsData, ListProductsErrors, ListProductsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, SetPrimaryProductImageData, SetPrimaryProductImageErrors, SetPrimaryProductImageResponses, StartSsoData, UpdateAuthPreferencesData, UpdateAuthPreferencesErrors, UpdateAuthPreferencesResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UploadProductImagesData, UploadProductImagesErrors, UploadProductImagesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -293,5 +293,31 @@ export const getProductImageContent = <ThrowOnError extends boolean = false>(opt
             type: 'apiKey'
         }],
     url: '/api/catalog/products/{id}/images/{imageId}/content',
+    ...options
+});
+
+/**
+ * Tra cứu nhật ký hoạt động (quản trị viên)
+ */
+export const listAuditLogs = <ThrowOnError extends boolean = false>(options?: Options<ListAuditLogsData, ThrowOnError>): RequestResult<ListAuditLogsResponses, ListAuditLogsErrors, ThrowOnError> => (options?.client ?? client).get<ListAuditLogsResponses, ListAuditLogsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/audit-logs',
+    ...options
+});
+
+/**
+ * Đọc chi tiết nhật ký hoạt động (quản trị viên)
+ */
+export const getAuditLog = <ThrowOnError extends boolean = false>(options: Options<GetAuditLogData, ThrowOnError>): RequestResult<GetAuditLogResponses, GetAuditLogErrors, ThrowOnError> => (options.client ?? client).get<GetAuditLogResponses, GetAuditLogErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/audit-logs/{id}',
     ...options
 });

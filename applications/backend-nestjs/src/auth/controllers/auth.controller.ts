@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { parseCookie } from 'cookie';
 import type { Request, Response } from 'express';
+import { SsoRedirectError } from '../filters/sso-redirect.filter.js';
+import { DatabaseService } from '../../database/services/database.service.js';
 import { publicUser } from '../dtos/auth.dto.js';
 import type { AuthSessionResponse } from '../dtos/auth.dto.js';
 import type { Locale } from '../../i18n/locale.js';
@@ -61,6 +63,7 @@ export class AuthController {
     private readonly sessions: AuthSessionService,
     private readonly oidc: AuthOidcService,
     private readonly limiter: AuthRateLimiter,
+    private readonly database: DatabaseService,
   ) {}
 
   @Post('login')
@@ -72,26 +75,25 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthSessionResponse> {
     requireOrigin(request.headers.origin);
+    this.limiter.check(['password:admission', 180]);
     const { email, password } = credentials(body);
     this.limiter.check(
       ['password:global', 120],
       [`password:address:${request.ip ?? 'unknown'}`, 30],
       [`password:email:${email}`, 10],
     );
-
-    return this.available(async () => {
-      const user = await this.users.authenticate(email, password);
-      const token = await this.sessions.issue(
-        user.id,
-        readCookie(request, sessionCookie),
-      );
-      response.cookie(sessionCookie, token, {
-        ...cookieOptions(),
-        maxAge: sessionMaxAge,
-      });
-      setLanguage(response, user.preferredLocale);
-      return { user: publicUser(user) };
+    const user = await this.available(() =>
+      this.users.authenticate(email, password),
+    );
+    const token = await this.available(() =>
+      this.sessions.issue(user.id, readCookie(request, sessionCookie)),
+    );
+    response.cookie(sessionCookie, token, {
+      ...cookieOptions(),
+      maxAge: sessionMaxAge,
     });
+    setLanguage(response, user.preferredLocale);
+    return { user: publicUser(user) };
   }
 
   @Get('session')
@@ -115,16 +117,14 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthSessionResponse> {
     requireOrigin(request.headers.origin);
-    return this.available(async () => {
-      const user = await this.sessions.current(
-        readCookie(request, sessionCookie),
-      );
-      setLanguage(response, user.preferredLocale);
-      const locale = requestedLocale(body);
-      await this.users.setPreferredLocale(user.id, locale);
-      setLanguage(response, locale);
-      return { user: { ...user, preferredLocale: locale } };
-    });
+    const user = await this.available(() =>
+      this.sessions.current(readCookie(request, sessionCookie)),
+    );
+    setLanguage(response, user.preferredLocale);
+    const locale = requestedLocale(body);
+    await this.available(() => this.users.setPreferredLocale(user.id, locale));
+    setLanguage(response, locale);
+    return { user: { ...user, preferredLocale: locale } };
   }
 
   @Post('logout')
@@ -157,8 +157,8 @@ export class AuthController {
         maxAge: oidcMaxAge,
       });
       response.redirect(302, url);
-    } catch {
-      response.redirect(302, '/login?error=sso');
+    } catch (error) {
+      throw new SsoRedirectError(error);
     }
   }
 
@@ -167,22 +167,33 @@ export class AuthController {
   @Header('Cache-Control', 'no-store')
   async finishSso(@Req() request: Request, @Res() response: Response) {
     try {
-      const user = await this.oidc.finish(
+      this.limiter.check(['sso-callback:admission', 180]);
+      const identity = await this.oidc.finish(
         request.originalUrl,
         readCookie(request, oidcBrowserCookie),
       );
-      const token = await this.sessions.issue(
-        user.id,
-        readCookie(request, sessionCookie),
-      );
+      const token = await this.database.data.transaction(async (manager) => {
+        const user = await this.users.forSso(
+          identity.issuer,
+          identity.subject,
+          identity.email,
+          identity.displayName,
+          manager,
+        );
+        return this.sessions.issue(
+          user.id,
+          readCookie(request, sessionCookie),
+          manager,
+        );
+      });
       response.clearCookie(oidcBrowserCookie, cookieOptions(oidcPath));
       response.cookie(sessionCookie, token, {
         ...cookieOptions(),
         maxAge: sessionMaxAge,
       });
       response.redirect(302, '/dashboard');
-    } catch {
-      response.redirect(302, '/login?error=sso');
+    } catch (error) {
+      throw new SsoRedirectError(error);
     }
   }
 

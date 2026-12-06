@@ -95,12 +95,13 @@ jobs:
           count=$(docker compose exec -T db-postgresql psql -XAt -v ON_ERROR_STOP=1 \
             -U playground -d playground -c "SELECT count(*) FROM users WHERE email = 'sso@playground.local'")
           test "$count" = 0
-      - name: Verify auth and catalog in Chrome
+      - name: Verify auth, catalog and audit in Chrome
         id: browser_tests
         working-directory: tests
         env:
           PLAYWRIGHT_CHROME_CHANNEL: chrome
           CATALOG_ASSERT_COMPOSE: "1"
+          AUDIT_ASSERT_COMPOSE: "1"
         run: npm test -- --reporter=line
       - name: Upload browser failure diagnostics
         if: failure() && steps.browser_tests.outcome == 'failure'

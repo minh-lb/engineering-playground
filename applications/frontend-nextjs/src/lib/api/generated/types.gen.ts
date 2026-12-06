@@ -4,6 +4,18 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:8080' | (string & {});
 };
 
+export type AuditAction = 'LOGIN' | 'LOGOUT' | 'CREATE' | 'UPDATE' | 'DELETE';
+
+export type AuditModule = 'AUTH' | 'CATALOG';
+
+export type AuditStatus = 'SUCCESS' | 'FAILURE';
+
+export type AuditSummary = Summary;
+
+export type AuditPage = Page;
+
+export type AuditDetail = Detail2;
+
 export type AuthLocale = 'vi' | 'en';
 
 export type AuthCredentials = {
@@ -14,6 +26,10 @@ export type AuthUser = {
     id: string;
     email: string;
     displayName: string;
+    /**
+     * Phiên có quyền tra cứu Audit Log.
+     */
+    canViewAuditLogs: boolean;
     preferredLocale: AuthLocale;
 };
 
@@ -117,6 +133,61 @@ export type CatalogProductPage = {
      * Số kết quả thỏa các bộ lọc trước khi phân trang.
      */
     total: number;
+};
+
+export type Detail = unknown;
+
+export type List = unknown;
+
+export type Detail2 = Summary & {
+    oldValues: {
+        [key: string]: unknown;
+    } | null;
+    newValues: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Mã lỗi an toàn
+     */
+    errorMessage: string | null;
+    ipAddress: string | null;
+    /**
+     * Nhóm trình duyệt; không phải header nguyên gốc.
+     */
+    userAgent: string | null;
+    requestId: string;
+};
+
+/**
+ * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+ */
+export type Error = unknown;
+
+export type Page = {
+    items: Array<Summary>;
+    total: number;
+    page: number;
+    pageSize: number;
+};
+
+export type Summary = {
+    id: string;
+    createdAt: string;
+    userId: string | null;
+    actorIdentifier: string | null;
+    action: AuditAction;
+    /**
+     * Mã thao tác ổn định; null cho lịch sử trước khi có trường này.
+     */
+    eventName: string | null;
+    /**
+     * Module phía máy chủ phát sinh sự kiện.
+     */
+    eventSource: 'auth' | 'catalog';
+    module: AuditModule;
+    resourceType: 'SESSION' | 'USER' | 'CATEGORY' | 'PRODUCT' | 'PRODUCT_IMAGE';
+    resourceId: string | null;
+    status: AuditStatus;
 };
 
 export type Login = unknown;
@@ -1032,3 +1103,118 @@ export type GetProductImageContentResponses = {
 };
 
 export type GetProductImageContentResponse = GetProductImageContentResponses[keyof GetProductImageContentResponses];
+
+export type ListAuditLogsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        /**
+         * Tìm chuỗi literal trong bí danh hoặc ID đối tượng.
+         */
+        q?: string;
+        userId?: string;
+        /**
+         * So khớp chính xác mã thao tác, ví dụ UpdateProduct; phân biệt hoa/thường.
+         */
+        eventName?: string;
+        action?: AuditAction;
+        module?: AuditModule;
+        status?: AuditStatus;
+        /**
+         * Mốc bắt đầu bao gồm, ISO 8601 UTC (Z).
+         */
+        from?: string;
+        /**
+         * Mốc kết thúc bao gồm, ISO 8601 UTC (Z).
+         */
+        to?: string;
+    };
+    url: '/api/audit-logs';
+};
+
+export type ListAuditLogsErrors = {
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    400: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    401: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    403: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    503: AuthError;
+};
+
+export type ListAuditLogsError = ListAuditLogsErrors[keyof ListAuditLogsErrors];
+
+export type ListAuditLogsResponses = {
+    /**
+     * Kết quả mới nhất trước, ID giảm dần khi trùng thời điểm.
+     */
+    200: Page;
+};
+
+export type ListAuditLogsResponse = ListAuditLogsResponses[keyof ListAuditLogsResponses];
+
+export type GetAuditLogData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/audit-logs/{id}';
+};
+
+export type GetAuditLogErrors = {
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    400: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    401: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    403: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    404: AuthError;
+    /**
+     * Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+     */
+    503: AuthError;
+};
+
+export type GetAuditLogError = GetAuditLogErrors[keyof GetAuditLogErrors];
+
+export type GetAuditLogResponses = {
+    /**
+     * Chi tiết nhật ký đã loại dữ liệu nhạy cảm.
+     */
+    200: Detail2;
+};
+
+export type GetAuditLogResponse = GetAuditLogResponses[keyof GetAuditLogResponses];

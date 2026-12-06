@@ -1,3 +1,9 @@
+import { AuditWriter } from '../../audit/audit-writer.js';
+import {
+  imageSnapshot,
+  productSnapshot,
+  textChanges,
+} from '../utils/catalog-audit.js';
 import { Injectable } from '@nestjs/common';
 import { In, LessThanOrEqual, QueryFailedError } from 'typeorm';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
@@ -92,7 +98,10 @@ async function enqueueDeletion(
 
 @Injectable()
 export class CatalogRepository {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly audit: AuditWriter,
+  ) {}
 
   private async run<T>(operation: () => Promise<T>): Promise<T> {
     try {
@@ -141,10 +150,13 @@ export class CatalogRepository {
   }
 
   createCategory(category: Category): Promise<Category> {
-    return this.run(async () => {
-      await this.database.data.getRepository(categories).insert(category);
-      return category;
-    });
+    return this.run(() =>
+      this.database.data.transaction(async (manager) => {
+        await manager.getRepository(categories).insert(category);
+        await this.audit.success(manager, { resourceId: category.id });
+        return category;
+      }),
+    );
   }
 
   updateCategory(id: string, patch: UpdateCategory): Promise<Category> {
@@ -158,29 +170,39 @@ export class CatalogRepository {
         if (!row) throw new CatalogError('CATEGORY_NOT_FOUND');
         const updatedAt = new Date();
         await store.update({ id }, { ...patch, updatedAt });
-        return { ...row, ...patch, updatedAt };
+        const updated = { ...row, ...patch, updatedAt };
+        await this.audit.success(manager, {
+          resourceId: id,
+          oldValues: { updatedAt: row.updatedAt.toISOString() },
+          newValues: {
+            updatedAt: updatedAt.toISOString(),
+            changedTextFields: textChanges(row, updated),
+          },
+        });
+        return updated;
       }),
     );
   }
 
   removeCategory(id: string): Promise<void> {
-    return this.run(async () => {
-      try {
-        const result = await this.database.data
-          .getRepository(categories)
-          .delete({ id });
-        if (!result.affected) throw new CatalogError('CATEGORY_NOT_FOUND');
-      } catch (error) {
-        if (
-          error instanceof QueryFailedError &&
-          (error.driverError as { constraint?: string }).constraint ===
-            'products_category_fk'
-        ) {
-          throw new CatalogError('CATEGORY_IN_USE');
+    return this.run(() =>
+      this.database.data.transaction(async (manager) => {
+        try {
+          const result = await manager.getRepository(categories).delete({ id });
+          if (!result.affected) throw new CatalogError('CATEGORY_NOT_FOUND');
+          await this.audit.success(manager, { resourceId: id });
+        } catch (error) {
+          if (
+            error instanceof QueryFailedError &&
+            (error.driverError as { constraint?: string }).constraint ===
+              'products_category_fk'
+          ) {
+            throw new CatalogError('CATEGORY_IN_USE');
+          }
+          throw error;
         }
-        throw error;
-      }
-    });
+      }),
+    );
   }
 
   listProducts(input: ProductListInput): Promise<CatalogPage<ProductView>> {
@@ -222,6 +244,10 @@ export class CatalogRepository {
     return this.run(() =>
       this.database.data.transaction(async (manager) => {
         await manager.getRepository(products).insert(product);
+        await this.audit.success(manager, {
+          resourceId: product.id,
+          newValues: productSnapshot(product),
+        });
         const [view] = await this.views(manager, [product]);
         return view;
       }),
@@ -236,9 +262,16 @@ export class CatalogRepository {
         await manager
           .getRepository(products)
           .update({ id }, { ...patch, updatedAt });
-        const [view] = await this.views(manager, [
-          { ...product, ...patch, updatedAt },
-        ]);
+        const updated = { ...product, ...patch, updatedAt };
+        const [view] = await this.views(manager, [updated]);
+        await this.audit.success(manager, {
+          resourceId: id,
+          oldValues: productSnapshot(product),
+          newValues: {
+            ...productSnapshot(updated),
+            changedTextFields: textChanges(product, updated),
+          },
+        });
         return view;
       }),
     );
@@ -247,7 +280,7 @@ export class CatalogRepository {
   removeProduct(id: string): Promise<void> {
     return this.run(() =>
       this.database.data.transaction(async (manager) => {
-        await this.lockProduct(manager, id);
+        const product = await this.lockProduct(manager, id);
         const images = await manager
           .getRepository(productImages)
           .findBy({ productId: id });
@@ -256,6 +289,13 @@ export class CatalogRepository {
           images.map((image) => image.objectKey),
         );
         await manager.getRepository(products).delete({ id });
+        await this.audit.success(manager, {
+          resourceId: id,
+          oldValues: {
+            ...productSnapshot(product),
+            ...imageSnapshot(id, images),
+          },
+        });
       }),
     );
   }
@@ -291,6 +331,7 @@ export class CatalogRepository {
         const jobs = manager.getRepository(objectCleanup);
         const list = () =>
           store.find({ where: { productId: id }, order: imageOrder });
+        const before = await list();
         await operation({
           list,
           lockReservations: async (keys) => {
@@ -330,6 +371,10 @@ export class CatalogRepository {
           },
         });
         const [view] = await this.views(manager, [product]);
+        await this.audit.success(manager, {
+          oldValues: imageSnapshot(id, before),
+          newValues: imageSnapshot(id, view.images),
+        });
         return view;
       }),
     );

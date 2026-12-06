@@ -114,36 +114,34 @@ export function ProductImages({ product }: { product: CatalogProduct }) {
       {action.isError && !pendingDeletion && (
         <Alert type="error" showIcon title={describeError(action.error, t.imageError, t)} />
       )}
-      {pendingDeletion && (
-        <Modal
-          open
-          title={t.deleteImage}
-          onCancel={() => {
-            action.reset();
-            setPendingDeletion(undefined);
-          }}
-          closable={!action.isPending}
-          keyboard={!action.isPending}
-          mask={{ closable: !action.isPending }}
-          cancelButtonProps={{ disabled: action.isPending }}
-          cancelText={t.cancel}
-          okButtonProps={{ danger: true }}
-          okText={t.remove}
-          confirmLoading={action.isPending}
-          onOk={() => {
-            if (action.isPending) return;
-            action.mutate({ type: "delete", imageId: pendingDeletion }, {
-              onSuccess: () => {
-                setPendingDeletion(undefined);
-                void message.success(t.imageSaved);
-              },
-            });
-          }}
-        >
-          <p>{t.deletePrompt}</p>
-          {action.isError && <Alert type="error" showIcon title={describeError(action.error, t.imageError, t)} />}
-        </Modal>
-      )}
+      <Modal
+        open={Boolean(pendingDeletion)}
+        title={t.deleteImage}
+        onCancel={() => {
+          action.reset();
+          setPendingDeletion(undefined);
+        }}
+        closable={!action.isPending}
+        keyboard={!action.isPending}
+        mask={{ closable: !action.isPending }}
+        cancelButtonProps={{ disabled: action.isPending }}
+        cancelText={t.cancel}
+        okButtonProps={{ danger: true }}
+        okText={t.remove}
+        confirmLoading={action.isPending}
+        onOk={() => {
+          if (action.isPending || !pendingDeletion) return;
+          action.mutate({ type: "delete", imageId: pendingDeletion }, {
+            onSuccess: () => {
+              setPendingDeletion(undefined);
+              void message.success(t.imageSaved);
+            },
+          });
+        }}
+      >
+        <p>{t.deletePrompt}</p>
+        {action.isError && <Alert type="error" showIcon title={describeError(action.error, t.imageError, t)} />}
+      </Modal>
     </Card>
   );
 }

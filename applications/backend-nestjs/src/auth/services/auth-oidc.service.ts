@@ -1,11 +1,9 @@
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as oidc from 'openid-client';
-import type { User } from '../entities/auth-records.js';
 import { OIDC_ATTEMPT_REPOSITORY } from '../repositories/auth-repositories.js';
 import type { OidcAttemptRepository } from '../repositories/auth-repositories.js';
 import { appOrigin, normalizeEmail } from '../utils/auth-config.js';
 import { newToken, tokenHash, validToken } from '../utils/auth-crypto.js';
-import { AuthUserService } from './auth-user.service.js';
 
 export const oidcBrowserCookie = 'ep_oidc';
 export const oidcMaxAge = 10 * 60 * 1000;
@@ -18,7 +16,6 @@ export class AuthOidcService {
   constructor(
     @Inject(OIDC_ATTEMPT_REPOSITORY)
     private readonly attempts: OidcAttemptRepository,
-    private readonly users: AuthUserService,
   ) {}
 
   async start(): Promise<{ url: string; browser: string }> {
@@ -51,7 +48,7 @@ export class AuthOidcService {
     return { url: authorize.href, browser };
   }
 
-  async finish(requestUrl: string, browser?: string): Promise<User> {
+  async finish(requestUrl: string, browser?: string) {
     const callback = new URL(callbackPath, appOrigin());
     // Use only the query from the request. Never trust Host or X-Forwarded-Proto.
     callback.search = requestUrl.includes('?')
@@ -84,12 +81,12 @@ export class AuthOidcService {
       throw new UnauthorizedException();
     }
     const name = typeof claims.name === 'string' ? claims.name.trim() : '';
-    return this.users.forSso(
-      claims.iss,
-      claims.sub,
+    return {
+      issuer: claims.iss,
+      subject: claims.sub,
       email,
-      (name || email).slice(0, 200),
-    );
+      displayName: (name || email).slice(0, 200),
+    };
   }
 
   private config(): Promise<oidc.Configuration> {

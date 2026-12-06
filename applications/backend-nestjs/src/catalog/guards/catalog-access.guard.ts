@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { parseCookie } from 'cookie';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
+import { setAuditActor } from '../../audit/audit-access.js';
+import type { AuditRequest } from '../../audit/audit-access.js';
 import {
   AuthSessionService,
   sessionCookie,
@@ -15,13 +17,14 @@ export class CatalogAccessGuard implements CanActivate {
   constructor(private readonly sessions: AuthSessionService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<AuditRequest>();
     try {
       if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method))
         requireOrigin(request.headers.origin);
-      await this.sessions.current(
+      const user = await this.sessions.current(
         parseCookie(request.headers.cookie ?? '')[sessionCookie],
       );
+      setAuditActor(request, user.id);
       context
         .switchToHttp()
         .getResponse<Response>()

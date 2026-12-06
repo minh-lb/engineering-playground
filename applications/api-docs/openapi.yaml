@@ -19,6 +19,8 @@ tags:
     description: Đăng nhập, phiên ứng dụng và SSO Keycloak
   - name: Catalog
     description: Quản lý sản phẩm, danh mục và ảnh
+  - name: Audit Log
+    description: Tra cứu nhật ký hoạt động
 paths:
   /api/auth/login:
     $ref: "./components/auth/login.yaml"
@@ -48,6 +50,10 @@ paths:
     $ref: "./components/catalog/primary-image.yaml"
   /api/catalog/products/{id}/images/{imageId}/content:
     $ref: "./components/catalog/image-content.yaml"
+  /api/audit-logs:
+    $ref: "./components/audit/list.yaml"
+  /api/audit-logs/{id}:
+    $ref: "./components/audit/detail.yaml"
 components:
   securitySchemes:
     authSession:
@@ -77,6 +83,15 @@ components:
       schema:
         $ref: "#/components/schemas/AuthLocale"
   schemas:
+    AuditAction: {type: string, enum: [LOGIN, LOGOUT, CREATE, UPDATE, DELETE]}
+    AuditModule: {type: string, enum: [AUTH, CATALOG]}
+    AuditStatus: {type: string, enum: [SUCCESS, FAILURE]}
+    AuditSummary:
+      $ref: "./components/audit/schemas.yaml#/Summary"
+    AuditPage:
+      $ref: "./components/audit/schemas.yaml#/Page"
+    AuditDetail:
+      $ref: "./components/audit/schemas.yaml#/Detail"
     AuthLocale:
       type: string
       enum: [vi, en]
@@ -97,7 +112,7 @@ components:
           description: Mật khẩu dài từ 1 đến 128 byte UTF-8.
     AuthUser:
       type: object
-      required: [id, email, displayName, preferredLocale]
+      required: [id, email, displayName, preferredLocale, canViewAuditLogs]
       properties:
         id:
           type: string
@@ -107,6 +122,9 @@ components:
           format: email
         displayName:
           type: string
+        canViewAuditLogs:
+          type: boolean
+          description: Phiên có quyền tra cứu Audit Log.
         preferredLocale:
           $ref: "#/components/schemas/AuthLocale"
     AuthSession:

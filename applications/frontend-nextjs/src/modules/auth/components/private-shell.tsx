@@ -11,17 +11,18 @@ const { Header, Content, Footer } = Layout;
 
 type PrivateShellProps = {
   locale: Locale;
+  canViewAuditLogs: boolean;
   controls: ReactNode;
   children: ReactNode;
 };
 
-export function PrivateShell({ locale, controls, children }: PrivateShellProps) {
+export function PrivateShell({ locale, canViewAuditLogs, controls, children }: PrivateShellProps) {
   return (
     <Layout className="private-shell" lang={locale}>
       <Header className="private-header">
         <div className="private-width private-nav">
           <strong className="private-brand">Playground</strong>
-          <PrivateNavigation locale={locale} />
+          <PrivateNavigation locale={locale} canViewAuditLogs={canViewAuditLogs} />
           <Flex className="private-controls" align="center" gap="small">{controls}</Flex>
         </div>
       </Header>

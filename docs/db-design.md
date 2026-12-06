@@ -7,6 +7,7 @@ PostgreSQL của ứng dụng. Database nội bộ của Keycloak không nằm t
 | [`users`](db-design/users.md) | Tài khoản email/mật khẩu hoặc định danh Keycloak. |
 | [`auth_sessions`](db-design/auth_sessions.md) | Phiên đăng nhập ứng dụng, có hạn và có thể thu hồi. |
 | [`auth_oidc_attempts`](db-design/auth_oidc_attempts.md) | Giao dịch SSO ngắn hạn, dùng một lần. |
+| [`audit_logs`](db-design/audit-logs.md) | Nhật ký nghiệp vụ, lưu độc lập với đối tượng gốc. |
 | [`migrations`](db-design/migrations.md) | Lịch sử thay đổi schema do TypeORM quản lý. |
 | [`categories`](db-design/catalog.md#data-dictionary) | Danh mục để phân loại sản phẩm. |
 | [`products`](db-design/catalog.md#data-dictionary) | Thông tin sản phẩm, giá, SKU và trạng thái. |
@@ -40,6 +41,24 @@ erDiagram
         varchar(128) code_verifier
         varchar(128) nonce
         timestamptz expires_at
+    }
+    AUDIT_LOGS {
+        uuid id PK
+        uuid user_id "nullable; không FK"
+        varchar(255) actor_identifier
+        varchar(50) action
+        varchar(100) event_name "nullable cho lịch sử cũ"
+        varchar(100) module
+        varchar(100) resource_type
+        varchar(255) resource_id
+        jsonb old_values
+        jsonb new_values
+        varchar(20) status
+        text error_message "mã lỗi an toàn"
+        varchar(45) ip_address
+        text user_agent "nhóm trình duyệt"
+        varchar(100) request_id UK
+        timestamptz created_at
     }
     MIGRATIONS {
         integer id PK

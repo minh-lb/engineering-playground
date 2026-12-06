@@ -216,6 +216,7 @@ describe('Authentication language preferences', () => {
         email: user.email,
         displayName: user.displayName,
         preferredLocale: 'en',
+        canViewAuditLogs: false,
       },
     });
     expect(updatePreferredLocale.mock.calls).toEqual([[user.id, 'en']]);

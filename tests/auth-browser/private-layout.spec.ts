@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from '../catalog-browser/catalog-test';
 
-test('Trang riêng tư có đầu trang, nội dung và chân trang trên desktop và điện thoại', async ({ page, context, browser, baseURL }) => {
+test('Trang riêng tư có đầu trang, nội dung và chân trang trên desktop và điện thoại', async ({ page, context, browser, baseURL, catalogSession }) => {
   // Bước 1: Mở cài đặt khi chưa đăng nhập.
   // Mong đợi: Chuyển về trang đăng nhập, không thấy email tài khoản.
   await test.step('1. Mở cài đặt khi chưa đăng nhập: bị chuyển về trang đăng nhập', async () => {
@@ -9,13 +10,11 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
     await expect(page.getByText('local@playground.local', { exact: true })).toHaveCount(0);
   });
 
-  // Bước 2: Đăng nhập và mở bảng điều khiển.
+  // Bước 2: Mở bảng điều khiển với phiên đăng nhập thật đã chuẩn bị.
   // Mong đợi: Có icon tài khoản và cờ + VI; email và mục Đăng xuất không lộ ra ngoài menu.
-  await test.step('2. Đăng nhập: thấy đủ đầu trang, nội dung và chân trang', async () => {
-    await page.goto('/login');
-    await page.getByLabel('Email', { exact: true }).fill('local@playground.local');
-    await page.getByLabel('Mật khẩu', { exact: true }).fill('Playground-local-2026!');
-    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+  await test.step('2. Mở bảng điều khiển với phiên hợp lệ: thấy đầu trang, nội dung và chân trang', async () => {
+    await context.addCookies(catalogSession.cookies);
+    await page.goto('/dashboard');
     await expect(page).toHaveURL(/\/dashboard$/);
     const header = page.getByRole('banner');
     const account = header.getByRole('button', { name: 'Tài khoản' });

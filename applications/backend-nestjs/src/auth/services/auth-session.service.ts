@@ -1,3 +1,5 @@
+import { AuditWriter } from '../../audit/audit-writer.js';
+import type { EntityManager } from 'typeorm';
 import { AuthError } from '../utils/auth-error.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { publicUser } from '../dtos/auth.dto.js';
@@ -12,9 +14,14 @@ export const sessionMaxAge = 8 * 60 * 60 * 1000;
 export class AuthSessionService {
   constructor(
     @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
+    private readonly audit: AuditWriter,
   ) {}
 
-  async issue(userId: string, previous?: string): Promise<string> {
+  async issue(
+    userId: string,
+    previous?: string,
+    manager?: EntityManager,
+  ): Promise<string> {
     const token = newToken();
     const createdAt = new Date();
     await this.sessions.rotate(
@@ -25,6 +32,7 @@ export class AuthSessionService {
         expiresAt: new Date(createdAt.getTime() + sessionMaxAge),
       },
       validToken(previous) ? tokenHash(previous) : undefined,
+      manager,
     );
     return token;
   }
@@ -36,11 +44,11 @@ export class AuthSessionService {
       new Date(),
     );
     if (!user) throw new AuthError('UNAUTHENTICATED');
+    this.audit.identify(user.id);
     return publicUser(user);
   }
 
   async revoke(token?: string): Promise<void> {
-    if (!validToken(token)) return;
-    await this.sessions.revoke(tokenHash(token));
+    if (validToken(token)) await this.sessions.revoke(tokenHash(token));
   }
 }

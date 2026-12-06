@@ -11,6 +11,7 @@ const user: LoginResponse["user"] = {
   email: "mock@playground.local",
   displayName: "Mock Learner",
   preferredLocale: "vi",
+  canViewAuditLogs: false,
 };
 
 export async function mockSignIn(body: LoginData["body"]) {
