@@ -8,8 +8,9 @@ import { backendOrigin } from "@/config/backend-origin";
 import { createClient } from "@/lib/api/generated/client";
 import { getSession } from "@/lib/api/generated/sdk.gen";
 import type { GetSessionResponse } from "@/lib/api/generated/types.gen";
-import { isLocale } from "@/lib/i18n/locale";
 import { readGuestLocale } from "@/lib/i18n/server";
+
+import { parseAuthUser } from "./parse-auth-session";
 
 const sessionCookie = "ep_session";
 type Session =
@@ -38,15 +39,8 @@ export const readSession = cache(async (): Promise<Session> => {
     });
 
     if (response?.status === 401) return { kind: "unauthenticated" };
-    if (
-      response?.ok &&
-      typeof data?.user?.id === "string" &&
-      typeof data.user.email === "string" &&
-      typeof data.user.displayName === "string" &&
-      isLocale(data.user.preferredLocale)
-    ) {
-      return { kind: "authenticated", user: data.user };
-    }
+    const user = parseAuthUser(data);
+    if (response?.ok && user) return { kind: "authenticated", user };
   } catch {
     // Do not treat a failed session check as an invalid session.
   }
