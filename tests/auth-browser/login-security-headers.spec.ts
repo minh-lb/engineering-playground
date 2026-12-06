@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('Trang đăng nhập bật chính sách bảo vệ của trình duyệt', async ({ page }) => {
-  await test.step('Xác nhận các header bảo vệ và không cache trang đăng nhập', async () => {
+  await test.step('1. Mở trang đăng nhập và kiểm tra chính sách bảo vệ. Mong đợi: trang tải được, có header bảo vệ và không lưu đệm', async () => {
     const response = await page.goto('/login');
     expect(response?.ok()).toBe(true);
     const headers = response?.headers();
