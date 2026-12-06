@@ -32,7 +32,7 @@ test('Chỉ quản trị viên đọc được nhật ký; đăng nhập, lỗi 
         break;
       }
       expect(row).toMatchObject({ userId: null, actorIdentifier: null, errorMessage: 'INVALID_CREDENTIALS',
-        oldValues: null, newValues: null, userAgent: 'Other' });
+        oldValues: null, newValues: null, userAgent: 'Other', eventName: 'PasswordLogin' });
     });
 
     // Bước 2. Đăng nhập bằng tài khoản Keycloak không có quyền Audit Log.
@@ -51,7 +51,7 @@ test('Chỉ quản trị viên đọc được nhật ký; đăng nhập, lỗi 
       expect((await page.request.get('/api/audit-logs')).status()).toBe(403);
       const list = await admin.get('/api/audit-logs', { params: { userId: ssoId, action: 'LOGIN', status: 'SUCCESS' } });
       const [event] = (await list.json()).items;
-      expect(event).toMatchObject({ action: 'LOGIN', status: 'SUCCESS', userId: ssoId });
+      expect(event).toMatchObject({ action: 'LOGIN', status: 'SUCCESS', userId: ssoId, eventName: 'CompleteSso' });
       expect((await page.request.get(`/api/audit-logs/${event.id}`)).status()).toBe(403);
       await page.goto('/audit-logs');
       await expect(page).toHaveURL(/\/dashboard$/);

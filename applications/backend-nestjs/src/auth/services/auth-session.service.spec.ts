@@ -1,3 +1,5 @@
+import { AuditWriter } from '../../audit/audit-writer.js';
+import { DatabaseService } from '../../database/services/database.service.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionRepository } from '../repositories/auth-repositories.js';
 import { newToken, tokenHash } from '../utils/auth-crypto.js';
@@ -9,7 +11,13 @@ function setup() {
     findActiveUser: vi.fn<SessionRepository['findActiveUser']>(),
     revoke: vi.fn<SessionRepository['revoke']>(),
   };
-  return { repository, service: new AuthSessionService(repository) };
+  return {
+    repository,
+    service: new AuthSessionService(
+      repository,
+      new AuditWriter(new DatabaseService()),
+    ),
+  };
 }
 
 describe('AuthSessionService', () => {

@@ -1,44 +1,52 @@
-import { Injectable, SetMetadata } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type {
   CallHandler,
   ExecutionContext,
   NestInterceptor,
 } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
-import { from, lastValueFrom } from 'rxjs';
+import { defer, lastValueFrom } from 'rxjs';
 import type { AuditRequest } from './audit-access.js';
-import type { AuditAction, AuditResource } from './audit-record.js';
+import { auditPolicy } from './audit-policy.js';
 import { AuditWriter } from './audit-writer.js';
-
-const eventKey = Symbol('catalogAudit');
-export const AuditCatalog = (
-  action: AuditAction,
-  resourceType: AuditResource,
-) => SetMetadata(eventKey, { action, resourceType });
 
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
-  constructor(
-    private readonly reflector: Reflector,
-    private readonly writer: AuditWriter,
-  ) {}
+  private readonly logger = new Logger(AuditInterceptor.name);
+
+  constructor(private readonly writer: AuditWriter) {}
 
   intercept(context: ExecutionContext, next: CallHandler) {
-    const event = this.reflector.get<
-      { action: AuditAction; resourceType: AuditResource } | undefined
-    >(eventKey, context.getHandler());
-    if (!event) return next.handle();
+    if (context.getType() !== 'http') return next.handle();
     const http = context.switchToHttp();
     const request = http.getRequest<AuditRequest>();
-    const resourceId = request.params.imageId ?? request.params.id;
-    return from(
+    const route = request.route as { path?: unknown } | undefined;
+    const path = typeof route?.path === 'string' ? route.path : undefined;
+    const decision = auditPolicy(request.method, path);
+    if (decision.kind === 'skip') return next.handle();
+    if (decision.kind === 'unclassified') {
+      // Reject before the controller can mutate data. Only the framework route is logged.
+      this.logger.error(
+        `Unclassified audit route ${request.method} ${path ?? '(unknown)'}`,
+      );
+      throw new ServiceUnavailableException(
+        'Audit policy is not configured for this operation',
+      );
+    }
+    const resourceId =
+      request.params.imageId ??
+      request.params.id ??
+      Object.values(request.params)[0];
+    return defer(() =>
       this.writer.attempt(
         request,
         http.getResponse<Response>(),
         {
-          ...event,
-          module: 'CATALOG',
+          ...decision.event,
           resourceId: typeof resourceId === 'string' ? resourceId : undefined,
         },
         () => lastValueFrom(next.handle()),

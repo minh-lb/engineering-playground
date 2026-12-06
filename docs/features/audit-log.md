@@ -1,6 +1,6 @@
 # Nhật ký hoạt động
 
-Quản trị viên mở **Nhật ký hoạt động** để biết ai đã thao tác, lúc nào, trên đối tượng nào và kết quả ra sao. Trang hỗ trợ tìm theo mã người dùng, bí danh hoặc mã đối tượng; lọc theo thao tác, module, trạng thái và thời gian; phân trang phía máy chủ. Mở chi tiết để xem mã truy vết và các trường được phép ghi trước/sau.
+Quản trị viên mở **Nhật ký hoạt động** để biết ai đã thao tác, lúc nào, trên đối tượng nào và kết quả ra sao. Trang hỗ trợ tìm theo mã người dùng, bí danh hoặc mã đối tượng; lọc theo tên sự kiện, thao tác, module, trạng thái và thời gian; phân trang phía máy chủ. Mở chi tiết để xem mã truy vết và các trường được phép ghi trước/sau.
 
 - Phạm vi: đăng nhập mật khẩu và SSO, đăng xuất, đổi ngôn ngữ, tạo/sửa/xóa sản phẩm và danh mục, tải/xóa/đổi ảnh đại diện.
 - Đăng nhập lỗi khi chưa xác minh danh tính không ghi email nhập vào. Lượt xem trang và yêu cầu đọc không được ghi.

@@ -12,6 +12,7 @@ export function auditSummary(row: AuditRow) {
     userId,
     actorIdentifier,
     action,
+    eventName,
     module,
     resourceType,
     resourceId,
@@ -27,6 +28,8 @@ export function auditSummary(row: AuditRow) {
     resourceType,
     resourceId,
     status,
+    eventName,
+    eventSource: row.module.toLowerCase(),
   };
 }
 
@@ -48,6 +51,10 @@ export class AuditReader {
           );
         if (input.userId)
           query.andWhere('log.userId = :userId', { userId: input.userId });
+        if (input.eventName)
+          query.andWhere('log.eventName = :eventName', {
+            eventName: input.eventName,
+          });
         if (input.action)
           query.andWhere('log.action = :action', { action: input.action });
         if (input.module)
@@ -74,7 +81,10 @@ export class AuditReader {
     );
   }
 
-  detail(id: string) {
-    return this.database.data.getRepository(auditLogs).findOneBy({ id });
+  async detail(id: string) {
+    const row = await this.database.data
+      .getRepository(auditLogs)
+      .findOneBy({ id });
+    return row ? { ...row, eventSource: row.module.toLowerCase() } : null;
   }
 }

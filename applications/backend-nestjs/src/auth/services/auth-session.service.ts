@@ -1,3 +1,4 @@
+import { AuditWriter } from '../../audit/audit-writer.js';
 import type { EntityManager } from 'typeorm';
 import { AuthError } from '../utils/auth-error.js';
 import { Inject, Injectable } from '@nestjs/common';
@@ -13,6 +14,7 @@ export const sessionMaxAge = 8 * 60 * 60 * 1000;
 export class AuthSessionService {
   constructor(
     @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
+    private readonly audit: AuditWriter,
   ) {}
 
   async issue(
@@ -42,6 +44,7 @@ export class AuthSessionService {
       new Date(),
     );
     if (!user) throw new AuthError('UNAUTHENTICATED');
+    this.audit.identify(user.id);
     return publicUser(user);
   }
 

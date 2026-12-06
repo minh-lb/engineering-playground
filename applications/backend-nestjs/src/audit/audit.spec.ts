@@ -104,6 +104,7 @@ describe('audit safety', () => {
       data: { getRepository: () => ({ insert: failure }) },
     } as unknown as DatabaseService;
     const manager = {
+      queryRunner: { isTransactionActive: true },
       getRepository: () => ({ insert: success }),
     } as unknown as EntityManager;
     const writer = new AuditWriter(database);
@@ -120,6 +121,7 @@ describe('audit safety', () => {
         response,
         {
           action: 'UPDATE',
+          eventName: 'UpdateProduct',
           module: 'CATALOG',
           resourceType: 'PRODUCT',
           resourceId: userId,
@@ -143,5 +145,63 @@ describe('audit safety', () => {
       }),
     );
     expect(JSON.stringify(failure.mock.calls)).not.toContain('private marker');
+  });
+
+  it('keeps concurrent requests separate and does not write success outside a transaction', async () => {
+    const insert = vi.fn().mockResolvedValue({});
+    const writeFailure = vi.fn().mockResolvedValue({});
+    const database = {
+      data: { getRepository: () => ({ insert: writeFailure }) },
+    } as unknown as DatabaseService;
+    const writer = new AuditWriter(database);
+    const tx = {
+      queryRunner: { isTransactionActive: true },
+      getRepository: () => ({ insert }),
+    } as unknown as EntityManager;
+    const response = () => ({ setHeader: vi.fn() }) as unknown as Response;
+    const request = () => ({ get: () => undefined }) as unknown as AuditRequest;
+    const event = {
+      action: 'UPDATE',
+      module: 'CATALOG',
+      eventName: 'UpdateProduct',
+      resourceType: 'PRODUCT',
+    } as const;
+    const otherUser = 'e473e226-6ca9-4dcb-8521-8a9b96d02821';
+    const firstHeader = vi.fn();
+    const secondHeader = vi.fn();
+    const r1 = { setHeader: firstHeader } as unknown as Response;
+    const r2 = { setHeader: secondHeader } as unknown as Response;
+    await Promise.all([
+      writer.attempt(request(), r1, event, async () => {
+        writer.identify(userId);
+        // Give the second request a chance to set its own user before this one writes.
+        await new Promise<void>((resolve) => {
+          setImmediate(resolve);
+        });
+        await writer.success(tx);
+      }),
+      writer.attempt(request(), r2, event, async () => {
+        writer.identify(otherUser);
+        await writer.success(tx);
+      }),
+    ]);
+    const firstId = firstHeader.mock.calls[0][1];
+    const secondId = secondHeader.mock.calls[0][1];
+    expect(firstId).not.toBe(secondId);
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ userId, requestId: firstId }),
+    );
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: otherUser, requestId: secondId }),
+    );
+    const nonTransactional = {
+      getRepository: () => ({ insert }),
+    } as unknown as EntityManager;
+    await expect(
+      writer.attempt(request(), response(), event, () =>
+        writer.success(nonTransactional),
+      ),
+    ).rejects.toThrow('Audit success must use an active transaction');
+    expect(insert).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,12 +1,20 @@
 Summary:
   type: object
-  required: [id, createdAt, userId, actorIdentifier, action, module, resourceType, resourceId, status]
+  required: [id, createdAt, userId, actorIdentifier, action, eventName, eventSource, module, resourceType, resourceId, status]
   properties:
     id: {type: string, format: uuid}
     createdAt: {type: string, format: date-time}
     userId: {type: [string, "null"], format: uuid}
     actorIdentifier: {type: [string, "null"]}
     action: {$ref: "../../openapi.yaml#/components/schemas/AuditAction"}
+    eventName:
+      type: [string, "null"]
+      description: Mã thao tác ổn định; null cho lịch sử trước khi có trường này.
+      example: UpdateProduct
+    eventSource:
+      type: string
+      enum: [auth, catalog]
+      description: Module phía máy chủ phát sinh sự kiện.
     module: {$ref: "../../openapi.yaml#/components/schemas/AuditModule"}
     resourceType:
       type: string

@@ -176,6 +176,14 @@ export type Summary = {
     userId: string | null;
     actorIdentifier: string | null;
     action: AuditAction;
+    /**
+     * Mã thao tác ổn định; null cho lịch sử trước khi có trường này.
+     */
+    eventName: string | null;
+    /**
+     * Module phía máy chủ phát sinh sự kiện.
+     */
+    eventSource: 'auth' | 'catalog';
     module: AuditModule;
     resourceType: 'SESSION' | 'USER' | 'CATEGORY' | 'PRODUCT' | 'PRODUCT_IMAGE';
     resourceId: string | null;
@@ -1113,6 +1121,10 @@ export type ListAuditLogsData = {
          */
         q?: string;
         userId?: string;
+        /**
+         * So khớp chính xác mã thao tác, ví dụ UpdateProduct; phân biệt hoa/thường.
+         */
+        eventName?: string;
         action?: AuditAction;
         module?: AuditModule;
         status?: AuditStatus;

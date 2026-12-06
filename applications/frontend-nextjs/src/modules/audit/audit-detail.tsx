@@ -38,6 +38,8 @@ export function AuditDetail({ id, close }: { id: string; close: () => void }) {
           { key: "time", label: t.time, children: formatTime(row.createdAt, locale) },
           { key: "actor", label: t.actor, children: row.actorIdentifier ?? t.unknown },
           { key: "event", label: t.action, children: `${t.modules[row.module]} / ${t.actions[row.action]}` },
+          { key: "event-name", label: t.eventName, children: row.eventName ?? "–" },
+          { key: "event-source", label: t.eventSource, children: row.eventSource },
           { key: "status", label: t.status, children: t.statuses[row.status] },
           { key: "resource", label: t.resource, children: [t.resources[row.resourceType], row.resourceId].filter(Boolean).join(" · ") },
           { key: "request", label: t.requestId, children: row.requestId },

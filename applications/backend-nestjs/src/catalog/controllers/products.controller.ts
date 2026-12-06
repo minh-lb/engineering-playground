@@ -17,10 +17,6 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import {
-  AuditCatalog,
-  AuditInterceptor,
-} from '../../audit/audit-interceptor.js';
 import { CatalogErrorFilter } from '../filters/catalog-error.filter.js';
 import { CatalogAccessGuard } from '../guards/catalog-access.guard.js';
 import { CatalogService } from '../services/catalog.service.js';
@@ -35,7 +31,6 @@ import {
 @Controller('api/catalog/products')
 @UseGuards(CatalogAccessGuard)
 @UseFilters(CatalogErrorFilter)
-@UseInterceptors(AuditInterceptor)
 export class ProductsController {
   constructor(private readonly catalog: CatalogService) {}
 
@@ -49,26 +44,22 @@ export class ProductsController {
     return this.catalog.product(uuid(id));
   }
 
-  @AuditCatalog('CREATE', 'PRODUCT')
   @Post()
   create(@Body() body: unknown) {
     return this.catalog.addProduct(createProductInput(body));
   }
 
-  @AuditCatalog('UPDATE', 'PRODUCT')
   @Patch(':id')
   update(@Param('id') id: string, @Body() body: unknown) {
     return this.catalog.changeProduct(uuid(id), updateProductInput(body));
   }
 
-  @AuditCatalog('DELETE', 'PRODUCT')
   @Delete(':id')
   @HttpCode(204)
   async remove(@Param('id') id: string): Promise<void> {
     await this.catalog.removeProduct(uuid(id));
   }
 
-  @AuditCatalog('CREATE', 'PRODUCT_IMAGE')
   @Post(':id/images')
   @UseInterceptors(
     FilesInterceptor('images', productImageLimit, {
@@ -84,13 +75,11 @@ export class ProductsController {
     return this.catalog.upload(uuid(id), files);
   }
 
-  @AuditCatalog('UPDATE', 'PRODUCT_IMAGE')
   @Patch(':id/images/:imageId/primary')
   primary(@Param('id') id: string, @Param('imageId') imageId: string) {
     return this.catalog.setPrimary(uuid(id), uuid(imageId));
   }
 
-  @AuditCatalog('DELETE', 'PRODUCT_IMAGE')
   @Delete(':id/images/:imageId')
   removeImage(@Param('id') id: string, @Param('imageId') imageId: string) {
     return this.catalog.removeImage(uuid(id), uuid(imageId));

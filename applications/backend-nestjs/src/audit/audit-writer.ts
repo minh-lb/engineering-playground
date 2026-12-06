@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import type { Response } from 'express';
 import type { EntityManager } from 'typeorm';
+import { SsoRedirectError } from '../auth/filters/sso-redirect.filter.js';
 import { AuthError } from '../auth/utils/auth-error.js';
 import { CatalogError } from '../catalog/utils/catalog-error.js';
 import { DatabaseService } from '../database/services/database.service.js';
@@ -30,6 +31,7 @@ export function safeId(value?: string): string | null {
 }
 
 export function safeFailure(error: unknown): string {
+  if (error instanceof SsoRedirectError) return safeFailure(error.cause);
   if (error instanceof AuthError || error instanceof CatalogError)
     return error.code;
   if (error instanceof HttpException) {
@@ -85,6 +87,14 @@ export class AuditWriter {
         return await operation();
       } catch (error) {
         const code = safeFailure(error);
+        // Unadmitted auth traffic is not a business event. Do not amplify it into DB writes.
+        if (
+          scope.module === 'AUTH' &&
+          (code === 'INVALID_ORIGIN' ||
+            code === 'TOO_MANY_REQUESTS' ||
+            (scope.resourceType === 'USER' && !scope.userId))
+        )
+          throw error;
         try {
           await this.database.data.getRepository(auditLogs).insert({
             ...this.row(scope, { resourceId: scope.resourceId }),
@@ -109,6 +119,8 @@ export class AuditWriter {
   async success(manager: EntityManager, change: Change = {}): Promise<void> {
     const scope = this.context.getStore();
     if (!scope) return;
+    if (!manager.queryRunner?.isTransactionActive)
+      throw new Error('Audit success must use an active transaction');
     try {
       await manager.getRepository(auditLogs).insert(this.row(scope, change));
     } catch (error) {
@@ -126,6 +138,7 @@ export class AuditWriter {
       userId,
       actorIdentifier: userId ? `user:${userId}` : null,
       action: scope.action,
+      eventName: scope.eventName,
       module: scope.module,
       resourceType: scope.resourceType,
       resourceId: safeId(change.resourceId ?? scope.resourceId),

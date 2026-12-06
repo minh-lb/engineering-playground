@@ -47,6 +47,7 @@ erDiagram
         uuid user_id "nullable; không FK"
         varchar(255) actor_identifier
         varchar(50) action
+        varchar(100) event_name "nullable cho lịch sử cũ"
         varchar(100) module
         varchar(100) resource_type
         varchar(255) resource_id

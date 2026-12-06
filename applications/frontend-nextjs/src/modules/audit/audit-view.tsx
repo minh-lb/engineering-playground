@@ -26,7 +26,9 @@ export function AuditView({ userId }: { userId: string }) {
     { title: t.time, key: "time", width: 185, render: (_, row) => formatTime(row.createdAt, locale) },
     { title: t.actor, key: "actor", render: (_, row) => row.actorIdentifier ?? t.unknown },
     { title: t.module, key: "module", width: 135, render: (_, row) => t.modules[row.module] },
-    { title: t.action, key: "action", width: 115, render: (_, row) => t.actions[row.action] },
+    { title: t.action, key: "action", width: 165, render: (_, row) => <>
+      {t.actions[row.action]}{row.eventName && <><br /><small>{row.eventName}</small></>}
+    </> },
     { title: t.resource, key: "resource", render: (_, row) => [t.resources[row.resourceType], row.resourceId].filter(Boolean).join(" · ") },
     { title: t.status, key: "status", width: 110, render: (_, row) =>
       <Tag color={row.status === "SUCCESS" ? "green" : "red"}>{t.statuses[row.status]}</Tag> },

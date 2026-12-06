@@ -98,10 +98,10 @@ docker compose exec localstack-s3 awslocal s3 ls s3://playground-product-images/
 
 ### Nhật ký hoạt động
 
-Đăng nhập bằng tài khoản demo email/mật khẩu và chọn **Nhật ký hoạt động**. Dùng ID người thực hiện hoặc ID đối tượng để tìm, lọc theo kết quả/thời gian, rồi mở **Chi tiết** để xem thay đổi trước/sau. Tài khoản Keycloak demo không có quyền xem. Để thay danh sách người được xem, đặt `AUDIT_READER_EMAILS` (phân cách bằng dấu phẩy); giá trị rỗng tắt quyền đọc cho mọi tài khoản.
+Đăng nhập bằng tài khoản demo email/mật khẩu và chọn **Nhật ký hoạt động**. Dùng ID người thực hiện hoặc ID đối tượng để tìm, lọc theo tên sự kiện (ví dụ `UpdateProduct`), kết quả hoặc thời gian, rồi mở **Chi tiết** để xem thay đổi trước/sau. Tài khoản Keycloak demo không có quyền xem. Để thay danh sách người được xem, đặt `AUDIT_READER_EMAILS` (phân cách bằng dấu phẩy); giá trị rỗng tắt quyền đọc cho mọi tài khoản.
 
 - [Nghiệp vụ](docs/features/audit-log.md) · [Thiết kế](docs/system-design/audit-log.md) · [Kịch bản Playwright](tests/audit-browser/README.md)
-- [Video demo sửa giá và tra cứu thay đổi (MP4)](docs/demo/issue-13-audit-log.mp4)
+- [Video demo lọc UpdateProduct và xem giá trước/sau (MP4)](docs/demo/issue-13-audit-log.mp4)
 
 ### Ngôn ngữ và mock frontend
 

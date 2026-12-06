@@ -46,6 +46,9 @@ test('Quản trị viên lọc, phân trang và xem so sánh trước/sau; khôn
       expect(latest.items[0].requestId).toBeUndefined();
       const second = await api.get('/api/audit-logs', { params: { ...params, page: 2, userId: latest.items[0].userId } });
       expect(await second.json()).toMatchObject({ total: 2, page: 2, items: [{ action: 'CREATE' }] });
+      const byEvent = await api.get('/api/audit-logs', { params: { ...params, eventName: 'UpdateProduct' } });
+      expect(await byEvent.json()).toMatchObject({ total: 1, items: [{ eventName: 'UpdateProduct', eventSource: 'catalog' }] });
+      expect((await api.get('/api/audit-logs', { params: { eventName: 'not valid' } })).status()).toBe(400);
       const third = await api.get('/api/audit-logs', { params: { ...params, page: 3 } });
       expect(await third.json()).toMatchObject({ total: 2, page: 3, items: [] });
       const empty = await api.get('/api/audit-logs', { params: { ...params, q: '%' } });
@@ -66,10 +69,14 @@ test('Quản trị viên lọc, phân trang và xem so sánh trước/sau; khôn
       await page.getByRole('link', { name: 'Nhật ký hoạt động' }).click();
       await expect(page.getByRole('heading', { name: 'Nhật ký hoạt động' })).toBeVisible();
       await page.getByLabel('Mã người dùng hoặc đối tượng').fill(productId!);
+      await page.getByLabel('Tên sự kiện').fill('UpdateProduct');
       await page.getByRole('button', { name: 'Áp dụng' }).click();
       const update = page.getByRole('row').filter({ hasText: 'Cập nhật' }).filter({ hasText: productId! });
+      await expect(page.getByText('CreateProduct', { exact: true })).toHaveCount(0);
       await update.getByRole('button', { name: 'Chi tiết' }).click();
       const dialog = page.getByRole('dialog', { name: 'Chi tiết' });
+      await expect(dialog.getByText('UpdateProduct', { exact: true })).toBeVisible();
+      await expect(dialog.getByText('catalog', { exact: true })).toBeVisible();
       await expect(dialog.getByText(updateRequestId!, { exact: true })).toBeVisible();
       await expect(dialog.getByRole('columnheader', { name: 'Trước thay đổi' })).toBeVisible();
       await expect(dialog.getByRole('cell', { name: '10.00', exact: true })).toBeVisible();

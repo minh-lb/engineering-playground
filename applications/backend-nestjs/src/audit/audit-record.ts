@@ -21,14 +21,18 @@ export type Snapshot = Record<
 
 export interface AuditEvent {
   action: AuditAction;
+  eventName: string;
   module: AuditModuleName;
   resourceType: AuditResource;
   resourceId?: string;
 }
 
-export interface AuditRow extends Required<Omit<AuditEvent, 'resourceId'>> {
+export interface AuditRow extends Required<
+  Omit<AuditEvent, 'resourceId' | 'eventName'>
+> {
   id: string;
   resourceId: string | null;
+  eventName: string | null;
   userId: string | null;
   actorIdentifier: string | null;
   oldValues: Snapshot | null;
@@ -54,6 +58,12 @@ export const auditLogs = new EntitySchema<AuditRow>({
       nullable: true,
     },
     action: { type: 'varchar', length: 50 },
+    eventName: {
+      name: 'event_name',
+      type: 'varchar',
+      length: 100,
+      nullable: true,
+    },
     module: { type: 'varchar', length: 100 },
     resourceType: { name: 'resource_type', type: 'varchar', length: 100 },
     resourceId: {

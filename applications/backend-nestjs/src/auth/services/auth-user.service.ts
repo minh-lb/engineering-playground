@@ -1,3 +1,4 @@
+import { AuditWriter } from '../../audit/audit-writer.js';
 import { defaultLocale } from '../../i18n/locale.js';
 import type { EntityManager } from 'typeorm';
 import type { Locale } from '../../i18n/locale.js';
@@ -15,6 +16,7 @@ import { hashPassword, verifyPassword } from '../utils/auth-crypto.js';
 export class AuthUserService implements OnApplicationBootstrap {
   constructor(
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
+    private readonly audit: AuditWriter,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -48,6 +50,7 @@ export class AuthUserService implements OnApplicationBootstrap {
     const user = await this.users.findByEmail(email);
     const valid = await verifyPassword(password, user?.passwordHash);
     if (!valid || !user) throw new AuthError('INVALID_CREDENTIALS');
+    this.audit.identify(user.id);
     return user;
   }
 

@@ -2,6 +2,7 @@ export const auditText = {
   vi: {
     title: "Nhật ký hoạt động", time: "Thời gian", actor: "Người thực hiện",
     module: "Module", action: "Thao tác", resource: "Đối tượng",
+    eventName: "Tên sự kiện", eventSource: "Nguồn sự kiện",
     status: "Trạng thái", unknown: "Chưa xác định", all: "Tất cả",
     search: "Mã người dùng hoặc đối tượng", userId: "ID người dùng",
     apply: "Áp dụng", clear: "Xóa bộ lọc", from: "Từ thời điểm", to: "Đến thời điểm",
@@ -11,6 +12,7 @@ export const auditText = {
     old: "Trước thay đổi", next: "Sau thay đổi",
     invalidRange: "Thời điểm kết thúc phải bằng hoặc sau thời điểm bắt đầu.",
     invalidUser: "ID người dùng phải có dạng UUID.",
+    invalidEventName: "Dùng tên sự kiện như UpdateProduct (phân biệt hoa/thường).",
     actions: { LOGIN: "Đăng nhập", LOGOUT: "Đăng xuất", CREATE: "Tạo", UPDATE: "Cập nhật", DELETE: "Xóa" },
     modules: { AUTH: "Xác thực", CATALOG: "Danh mục hàng hóa" },
     statuses: { SUCCESS: "Thành công", FAILURE: "Thất bại" },
@@ -23,6 +25,7 @@ export const auditText = {
   en: {
     title: "Activity log", time: "Time", actor: "Actor",
     module: "Module", action: "Action", resource: "Resource",
+    eventName: "Event name", eventSource: "Event source",
     status: "Status", unknown: "Unknown", all: "All",
     search: "User or resource ID", userId: "User ID",
     apply: "Apply", clear: "Clear filters", from: "From", to: "To",
@@ -32,6 +35,7 @@ export const auditText = {
     old: "Before", next: "After",
     invalidRange: "The end time must not be before the start time.",
     invalidUser: "User ID must be a UUID.",
+    invalidEventName: "Use an event name like UpdateProduct (case sensitive).",
     actions: { LOGIN: "Sign in", LOGOUT: "Sign out", CREATE: "Create", UPDATE: "Update", DELETE: "Delete" },
     modules: { AUTH: "Authentication", CATALOG: "Catalog" },
     statuses: { SUCCESS: "Success", FAILURE: "Failure" },

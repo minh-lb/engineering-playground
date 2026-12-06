@@ -11,6 +11,7 @@ export interface AuditQuery {
   pageSize: number;
   q?: string;
   userId?: string;
+  eventName?: string;
   action?: AuditAction;
   module?: AuditModuleName;
   status?: AuditStatus;
@@ -60,6 +61,9 @@ export function parseAuditQuery(query: Record<string, unknown>): AuditQuery {
   const user = value(query, 'userId');
   const userId = safeId(user);
   const q = value(query, 'q')?.trim();
+  const eventName = value(query, 'eventName')?.trim() || undefined;
+  if (eventName && !/^[A-Z][a-zA-Z0-9]{0,99}$/.test(eventName))
+    throw new InvalidAuditQuery();
   const from = date(value(query, 'from'));
   const to = date(value(query, 'to'));
   if (
@@ -72,6 +76,7 @@ export function parseAuditQuery(query: Record<string, unknown>): AuditQuery {
     page: integer(value(query, 'page'), 1_000_000, 1),
     pageSize: integer(value(query, 'pageSize'), 50, 10),
     q: q || undefined,
+    eventName,
     userId: userId ?? undefined,
     action: choice(value(query, 'action'), actions),
     module: choice(value(query, 'module'), modules),
