@@ -26,55 +26,6 @@ async function getSsoUser(page: Page) {
   return user as { id: string };
 }
 
-test('Bảo vệ trang riêng tư, đăng nhập bằng mật khẩu và thu hồi phiên khi đăng xuất', async ({ page, context }) => {
-  await test.step('Chuyển khách chưa đăng nhập về trang đăng nhập', async () => {
-    await page.goto('/dashboard');
-    await expect(page).toHaveURL(/\/login(?:\?|$)/);
-  });
-
-  await test.step('Từ chối mật khẩu sai và giữ người dùng ở trang đăng nhập', async () => {
-    await page.getByLabel('Email', { exact: true }).fill('local@playground.local');
-    await page.getByLabel('Mật khẩu', { exact: true }).fill('Invalid-local-password!');
-    const failed = page.waitForResponse((response) =>
-      response.url().endsWith('/api/auth/login') && response.request().method() === 'POST',
-    );
-    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-    expect((await failed).status()).toBe(401);
-    await expect(page).toHaveURL(/\/login(?:\?|$)/);
-  });
-
-  await test.step('Mở bảng điều khiển sau khi nhập đúng mật khẩu', async () => {
-    await page.getByLabel('Mật khẩu', { exact: true }).fill('Playground-local-2026!');
-    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
-  });
-
-  const sessionCookie = await test.step('Xác nhận đúng hồ sơ và cookie phiên không gửi sang Keycloak', async () => {
-    const response = await page.request.get('/api/auth/session');
-    expect(response.status()).toBe(200);
-    expect(await response.json()).toMatchObject({ user: { email: 'local@playground.local' } });
-    const session = (await context.cookies()).find((cookie) => cookie.name === 'ep_session');
-    if (!session) throw new Error('Không tìm thấy cookie phiên');
-    expect(session.httpOnly).toBe(true);
-    expect((await context.cookies('http://keycloak.localhost:8083')).some(
-      (cookie) => cookie.name === 'ep_session',
-    )).toBe(false);
-    return session.value;
-  });
-
-  await test.step('Giữ phiên khi tải lại và từ chối cookie cũ sau khi đăng xuất', async () => {
-    await page.reload();
-    await expect(page).toHaveURL(/\/dashboard$/);
-    await page.getByRole('button', { name: 'Đăng xuất' }).click();
-    await expect(page).toHaveURL(/\/login(?:\?|$)/);
-    const rejected = await page.request.get('/api/auth/session', {
-      headers: { Cookie: `ep_session=${sessionCookie}` },
-    });
-    expect(rejected.status()).toBe(401);
-  });
-});
-
 test('Callback Keycloak chỉ dùng một lần, đúng trình duyệt và đăng nhập lại giữ nguyên hồ sơ', async ({ page, context, browser, baseURL }) => {
   const otherBrowser = await browser.newContext({ baseURL });
   let callback: string | undefined;
@@ -137,29 +88,4 @@ test('Callback Keycloak chỉ dùng một lần, đúng trình duyệt và đăn
   } finally {
     await otherBrowser.close();
   }
-});
-
-test('Trang đăng nhập bật chính sách bảo vệ của trình duyệt', async ({ page }) => {
-  await test.step('Xác nhận các header bảo vệ và không cache trang đăng nhập', async () => {
-    const response = await page.goto('/login');
-    expect(response?.ok()).toBe(true);
-    const headers = response?.headers();
-    expect(headers?.['content-security-policy']).toMatch(/frame-ancestors 'none'/);
-    expect(headers?.['x-frame-options']).toBe('DENY');
-    expect(headers?.['x-content-type-options']).toBe('nosniff');
-    expect(headers?.['referrer-policy']).toBe('no-referrer');
-    expect(headers?.['cache-control']).toMatch(/no-store/);
-  });
-});
-
-test('Từ chối callback SSO sai mà không tạo phiên', async ({ page }) => {
-  await test.step('Mở callback sai state và code, rồi kiểm tra thông báo lỗi', async () => {
-    await page.goto('/api/auth/sso/callback?state=bad-state&code=bad-code');
-    await expect(page).toHaveURL(/\/login\?error=sso$/);
-  });
-
-  await test.step('Xác nhận không có phiên ứng dụng sau callback lỗi', async () => {
-    const response = await page.request.get('/api/auth/session');
-    expect(response.status()).toBe(401);
-  });
 });

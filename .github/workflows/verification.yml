@@ -78,9 +78,9 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: tests/auth-browser/package-lock.json
+          cache-dependency-path: tests/package-lock.json
       - name: Install browser-test dependencies
-        working-directory: tests/auth-browser
+        working-directory: tests
         run: |
           npm ci
           google-chrome --version
@@ -92,7 +92,7 @@ jobs:
             -U playground -d playground -c "SELECT count(*) FROM users WHERE email = 'sso@playground.local'")
           test "$count" = 0
       - name: Verify login, sessions, and Keycloak in Chrome
-        working-directory: tests/auth-browser
+        working-directory: tests
         env:
           PLAYWRIGHT_CHROME_CHANNEL: chrome
         run: npm test
