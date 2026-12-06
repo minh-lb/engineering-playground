@@ -1,13 +1,12 @@
-import { Alert } from "antd";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { messages } from "@/lib/i18n/messages";
 import { readGuestLocale } from "@/lib/i18n/server";
 import { LocaleProvider } from "@/providers/locale-provider";
 import { AccountMenu } from "../components/account-menu";
 import { LanguageSelector } from "../components/language-selector";
 import { PrivateShell } from "../components/private-shell";
+import { SessionUnavailableAlert } from "../components/session-unavailable-alert";
 import { readSession } from "../services/session";
 import { authRoutes } from "../utils/auth-routes";
 
@@ -20,7 +19,7 @@ export async function PrivateView({ children }: { children: ReactNode }) {
     return (
       <LocaleProvider locale={locale}>
         <main className="page-shell" lang={locale}>
-          <Alert type="error" showIcon title={messages[locale].common.sessionUnavailable} />
+          <SessionUnavailableAlert locale={locale} />
         </main>
       </LocaleProvider>
     );

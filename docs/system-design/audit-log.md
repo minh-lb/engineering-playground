@@ -46,7 +46,10 @@ sequenceDiagram
     participant DB as PostgreSQL
     Admin->>Web: Mở Nhật ký hoạt động
     Web->>API: Kiểm tra phiên trên server
-    alt Không có quyền đọc
+    alt Không kiểm tra được phiên do backend tạm ngừng
+        API-->>Web: Kiểm tra phiên không khả dụng
+        Web-->>Admin: Báo tải lại và ẩn dữ liệu, không chuyển về đăng nhập
+    else Không có quyền đọc
         API-->>Web: Phiên không có quyền hoặc không hợp lệ
         Web-->>Admin: Ẩn menu và chuyển hướng nếu vào URL trực tiếp
     else Có quyền đọc
