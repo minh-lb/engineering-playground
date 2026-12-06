@@ -37,10 +37,12 @@ test('Ngôn ngữ đã lưu theo tài khoản và không ảnh hưởng tài kho
       if (response.ok()) updated = true;
       expect(response.status()).toBe(200);
       expect(response.headers()['content-language']).toBe('en');
-      expect(await response.json()).toMatchObject({ user: { preferredLocale: 'en' } });
       await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
       await page.reload();
       await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+      const session = await page.request.get('/api/auth/session');
+      expect(session.status()).toBe(200);
+      expect(await session.json()).toMatchObject({ user: { preferredLocale: 'en' } });
     });
 
     // Bước 3: Đăng nhập lại cùng tài khoản trên trình duyệt không có cookie cũ.
