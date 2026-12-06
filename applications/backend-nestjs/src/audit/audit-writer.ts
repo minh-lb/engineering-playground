@@ -5,6 +5,7 @@ import type { Response } from 'express';
 import type { EntityManager } from 'typeorm';
 import { SsoRedirectError } from '../auth/filters/sso-redirect.filter.js';
 import { AuthError } from '../auth/utils/auth-error.js';
+import { normalizeUuid } from '../common/uuid.js';
 import { CatalogError } from '../catalog/utils/catalog-error.js';
 import { DatabaseService } from '../database/services/database.service.js';
 import { getAuditActor } from './audit-access.js';
@@ -24,11 +25,6 @@ type Scope = AuditEvent & {
   userId?: string;
   userAgent: string | null;
 };
-
-const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-export function safeId(value?: string): string | null {
-  return value && uuid.test(value) ? value.toLowerCase() : null;
-}
 
 export function safeFailure(error: unknown): string {
   if (error instanceof SsoRedirectError) return safeFailure(error.cause);
@@ -132,7 +128,7 @@ export class AuditWriter {
   }
 
   private row(scope: Scope, change: Change): AuditRow {
-    const userId = safeId(change.userId ?? scope.userId);
+    const userId = normalizeUuid(change.userId ?? scope.userId);
     return {
       id: randomUUID(),
       userId,
@@ -141,7 +137,7 @@ export class AuditWriter {
       eventName: scope.eventName,
       module: scope.module,
       resourceType: scope.resourceType,
-      resourceId: safeId(change.resourceId ?? scope.resourceId),
+      resourceId: normalizeUuid(change.resourceId ?? scope.resourceId),
       oldValues: allowedSnapshot(scope.resourceType, change.oldValues),
       newValues: allowedSnapshot(scope.resourceType, change.newValues),
       status: 'SUCCESS',

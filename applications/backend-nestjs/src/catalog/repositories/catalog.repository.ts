@@ -7,6 +7,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { In, LessThanOrEqual, QueryFailedError } from 'typeorm';
 import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
+import { literalContains } from '../../database/utils/literal-like.js';
 import { DatabaseService } from '../../database/services/database.service.js';
 import type {
   CatalogPage,
@@ -32,9 +33,6 @@ import type {
 import { CatalogError } from '../utils/catalog-error.js';
 
 const imageOrder = { createdAt: 'ASC', id: 'ASC' } as const;
-function literalContains(q: string): string {
-  return `%${q.replace(/[!%_]/g, '!$&')}%`;
-}
 
 async function readPage<T extends ObjectLiteral>(
   query: SelectQueryBuilder<T>,

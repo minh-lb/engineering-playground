@@ -1,6 +1,6 @@
+import { isUuid } from '../common/uuid.js';
 import type { AuditResource, Snapshot } from './audit-record.js';
 
-const ids = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const allowedTextFields = ['name', 'sku', 'description'];
 const keys = {
   SESSION: [],
@@ -22,15 +22,11 @@ function allowed(key: string, value: unknown): boolean {
   switch (key) {
     case 'categoryId':
     case 'productId':
-      return typeof value === 'string' && ids.test(value);
+      return isUuid(value);
     case 'primaryImageId':
-      return value === null || (typeof value === 'string' && ids.test(value));
+      return value === null || isUuid(value);
     case 'imageIds':
-      return (
-        Array.isArray(value) &&
-        value.length <= 5 &&
-        value.every((id: unknown) => typeof id === 'string' && ids.test(id))
-      );
+      return Array.isArray(value) && value.length <= 5 && value.every(isUuid);
     case 'price':
       return typeof value === 'string' && /^\d{1,17}\.\d{2}$/.test(value);
     case 'status':

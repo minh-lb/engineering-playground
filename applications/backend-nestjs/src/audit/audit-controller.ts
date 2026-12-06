@@ -18,7 +18,7 @@ import { AuthError } from '../auth/utils/auth-error.js';
 import { acceptLanguage } from '../i18n/accept-language.js';
 import { InvalidAuditQuery, parseAuditQuery } from './audit-query.js';
 import { AuditReader } from './audit-reader.js';
-import { safeId } from './audit-writer.js';
+import { normalizeUuid } from '../common/uuid.js';
 
 const errors = {
   INVALID_QUERY: [
@@ -68,7 +68,7 @@ export class AuditController {
     @Param('id') raw: string,
   ) {
     return this.read(request, response, async (fail) => {
-      const id = safeId(raw);
+      const id = normalizeUuid(raw);
       if (!id) return fail('INVALID_QUERY');
       return (await this.reader.detail(id)) ?? fail('LOG_NOT_FOUND');
     });

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/services/database.service.js';
-import { literalContains } from './audit-query.js';
+import { literalContains } from '../database/utils/literal-like.js';
 import type { AuditQuery } from './audit-query.js';
 import { auditLogs } from './audit-record.js';
 import type { AuditRow } from './audit-record.js';
