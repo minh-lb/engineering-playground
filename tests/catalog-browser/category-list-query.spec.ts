@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './catalog-test';
 import { catalogFixture, searchCatalog } from './catalog-list-fixture';
 
-test('Bảng danh mục phân trang, tìm theo mô tả và lọc theo sản phẩm tham chiếu', async ({ page, baseURL }) => {
+test('Bảng danh mục phân trang, tìm theo mô tả và lọc theo sản phẩm tham chiếu', async ({ page, baseURL, catalogSession }) => {
   test.setTimeout(90_000);
-  const fixture = await catalogFixture(page, baseURL!);
+  const fixture = await catalogFixture(page, baseURL!, catalogSession);
   const { prefix } = fixture;
   const referenced = `${prefix} Danh mục 2`;
   try {

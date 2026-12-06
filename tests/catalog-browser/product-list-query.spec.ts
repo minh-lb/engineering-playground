@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './catalog-test';
 import { catalogFixture, searchCatalog } from './catalog-list-fixture';
 
 const demo = process.env.CATALOG_DEMO === '1';
@@ -11,9 +12,9 @@ if (demo) {
   });
 }
 
-test('Bảng sản phẩm phân trang, tìm theo tên hoặc SKU và kết hợp bộ lọc', async ({ page, baseURL }) => {
+test('Bảng sản phẩm phân trang, tìm theo tên hoặc SKU và kết hợp bộ lọc', async ({ page, baseURL, catalogSession }) => {
   test.setTimeout(90_000);
-  const fixture = await catalogFixture(page, baseURL!);
+  const fixture = await catalogFixture(page, baseURL!, catalogSession);
   const { prefix } = fixture;
   const hold = async () => { if (demo) await page.waitForTimeout(1400); };
   const nameA = `${prefix} Danh mục A`;

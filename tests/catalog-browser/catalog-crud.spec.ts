@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './catalog-test';
 
 const demo = process.env.CATALOG_DEMO === '1';
 

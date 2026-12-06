@@ -1,16 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import type { CatalogSession } from './catalog-test';
 
-export async function catalogFixture(page: Page, baseURL: string) {
+export async function catalogFixture(page: Page, baseURL: string, session: CatalogSession) {
   const headers = { Origin: baseURL };
   const prefix = `E2E-${Date.now().toString(36).toUpperCase()}`;
   const categoryIds: string[] = [];
   const productIds: string[] = [];
-  const loggedIn = await page.request.post('/api/auth/login', {
-    headers,
-    data: { email: 'local@playground.local', password: 'Playground-local-2026!' },
-  });
-  expect(loggedIn.status()).toBe(200);
+  await page.context().addCookies(session.cookies);
 
   async function create(path: 'categories' | 'products', data: object, ids: string[]) {
     const response = await page.request.post(`/api/catalog/${path}`, { headers, data });

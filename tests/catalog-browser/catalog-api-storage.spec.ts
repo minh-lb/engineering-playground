@@ -2,7 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './catalog-test';
 
 const catalog = '/api/catalog';
 const fixtures = resolve(__dirname, 'fixtures');
@@ -24,9 +25,9 @@ function listedKeys(prefix: string): string[] {
   return (result.Contents ?? []).map(({ Key }) => Key);
 }
 
-test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa object khỏi S3', async ({ playwright, baseURL }) => {
+test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa object khỏi S3', async ({ playwright, baseURL, catalogSession }) => {
   const guest = await playwright.request.newContext({ baseURL });
-  const api = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL!, 'Accept-Language': 'en' } });
+  const api = await playwright.request.newContext({ baseURL, storageState: catalogSession, extraHTTPHeaders: { Origin: baseURL!, 'Accept-Language': 'en' } });
   let categoryId: string | undefined;
   let productId: string | undefined;
   const sku = `E2E-S3-${randomUUID()}`;
@@ -34,10 +35,6 @@ test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa ob
     // Bước 1. Đăng nhập và tạo dữ liệu riêng cho test.
     // Mong đợi: Phiên hợp lệ mới tạo được danh mục và sản phẩm.
     await test.step('1. Đăng nhập và tạo danh mục, sản phẩm trống ảnh', async () => {
-      const login = await api.post('/api/auth/login', {
-        data: { email: 'local@playground.local', password: 'Playground-local-2026!' },
-      });
-      expect(login.ok()).toBe(true);
       const category = await api.post(`${catalog}/categories`, { data: { name: sku, description: '' } });
       expect(category.status()).toBe(201);
       categoryId = (await category.json()).id;
