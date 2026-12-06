@@ -31,7 +31,7 @@ export function PrivateShell({ locale, email, controls, children }: PrivateShell
       </Header>
       <Content className="private-width private-content">{children}</Content>
       <Footer className="private-footer">
-        Engineering Playground · {messages[locale].privateFooter}
+        Engineering Playground · {messages[locale].common.privateFooter}
       </Footer>
     </Layout>
   );

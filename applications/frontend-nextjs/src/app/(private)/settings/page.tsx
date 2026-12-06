@@ -11,7 +11,7 @@ export const instant = false;
 export async function generateMetadata() {
   const session = await readSession();
   const locale = session.kind === "authenticated" ? session.user.preferredLocale : await readGuestLocale();
-  return { title: `${messages[locale].settingsTitle} | Engineering Playground` };
+  return { title: `${messages[locale].settings.settingsTitle} | Engineering Playground` };
 }
 
 export default async function SettingsPage() {
@@ -20,16 +20,16 @@ export default async function SettingsPage() {
   if (session.kind !== "authenticated") return null;
 
   const { email, preferredLocale } = session.user;
-  const t = messages[preferredLocale];
+  const { common: tCommon, settings: tSettings } = messages[preferredLocale];
   return (
     <section aria-labelledby="settings-title">
       <Card>
-        <h1 id="settings-title">{t.settingsTitle}</h1>
+        <h1 id="settings-title">{tSettings.settingsTitle}</h1>
         <Descriptions column={1} items={[
-          { key: "email", label: t.email, children: email },
-          { key: "language", label: t.language, children: preferredLocale === "vi" ? "Tiếng Việt" : "English" },
+          { key: "email", label: tCommon.email, children: email },
+          { key: "language", label: tCommon.language, children: preferredLocale === "vi" ? "Tiếng Việt" : "English" },
         ]} />
-        <p>{t.settingsLanguageHelp}</p>
+        <p>{tSettings.settingsLanguageHelp}</p>
       </Card>
     </section>
   );

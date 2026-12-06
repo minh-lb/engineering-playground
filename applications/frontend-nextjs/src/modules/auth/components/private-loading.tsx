@@ -7,7 +7,7 @@ export function PrivateLoading() {
     <main className="private-loading" lang="vi">
       <div role="status" aria-live="polite">
         <span aria-hidden="true"><Spin size="large" /></span>
-        <p>{messages.vi.privateLoading}</p>
+        <p>{messages.vi.common.privateLoading}</p>
       </div>
     </main>
   );

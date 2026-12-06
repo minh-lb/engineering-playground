@@ -10,7 +10,7 @@ import { signOut } from "../services/auth-client";
 import { authRoutes } from "../utils/auth-routes";
 
 export function LogoutButton({ locale }: { locale: Locale }) {
-  const t = messages[locale];
+  const { common: tCommon } = messages[locale];
   const hydrated = useHydrated();
   const queryClient = useQueryClient();
   const logout = useMutation({
@@ -25,9 +25,9 @@ export function LogoutButton({ locale }: { locale: Locale }) {
 
   return (
     <Flex vertical align="flex-start" gap="small">
-      <Tooltip title={t.logout}>
+      <Tooltip title={tCommon.logout}>
         <Button
-          aria-label={t.logout}
+          aria-label={tCommon.logout}
           onClick={() => logout.mutate()}
           loading={logout.isPending}
           disabled={!hydrated}
@@ -38,7 +38,7 @@ export function LogoutButton({ locale }: { locale: Locale }) {
           )}
         />
       </Tooltip>
-      {logout.isError && <Alert type="error" title={t.logoutError} showIcon />}
+      {logout.isError && <Alert type="error" title={tCommon.logoutError} showIcon />}
     </Flex>
   );
 }

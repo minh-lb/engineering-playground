@@ -11,7 +11,7 @@ import { signIn, type Credentials } from "../services/auth-client";
 import { authRoutes } from "../utils/auth-routes";
 
 export function LoginForm({ locale }: { locale: Locale }) {
-  const t = messages[locale];
+  const { common: tCommon, login: tLogin } = messages[locale];
   const submitting = useRef(false);
   const input = useRef<Credentials | null>(null);
   // Disable SSR controls until React is attached, to avoid losing early typing.
@@ -34,14 +34,14 @@ export function LoginForm({ locale }: { locale: Locale }) {
     },
   });
   const loginErrors: Record<number, string> = {
-    400: t.loginMalformed,
-    401: t.loginInvalid,
-    403: t.requestRejected,
-    429: t.tooManyAttempts,
+    400: tLogin.loginMalformed,
+    401: tLogin.loginInvalid,
+    403: tLogin.requestRejected,
+    429: tLogin.tooManyAttempts,
   };
   const error =
-    login.isError ? t.loginUnavailable :
-    login.data && login.data.status !== 200 ? loginErrors[login.data.status ?? 0] ?? t.loginUnavailable :
+    login.isError ? tLogin.loginUnavailable :
+    login.data && login.data.status !== 200 ? loginErrors[login.data.status ?? 0] ?? tLogin.loginUnavailable :
     null;
   const jumpInProgress = login.data?.status === 200 && !login.data.preview;
   const pending = login.isPending || jumpInProgress;
@@ -49,7 +49,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
   return (
     <Flex vertical gap="small">
       {error && <Alert type="error" title={error} showIcon />}
-      {login.data?.status === 200 && login.data.preview && <Alert type="success" title={t.mockSuccess} showIcon />}
+      {login.data?.status === 200 && login.data.preview && <Alert type="success" title={tLogin.mockSuccess} showIcon />}
       <Form<Credentials>
         layout="vertical"
         onFinish={(credentials) => {
@@ -63,21 +63,21 @@ export function LoginForm({ locale }: { locale: Locale }) {
       >
         <Form.Item
           name="email"
-          label={t.email}
+          label={tCommon.email}
           rules={[
-            { required: true, message: t.emailRequired },
-            { type: "email", message: t.emailInvalid, transform: (value: string) => value?.trim() },
+            { required: true, message: tLogin.emailRequired },
+            { type: "email", message: tLogin.emailInvalid, transform: (value: string) => value?.trim() },
           ]}
         >
           <Input autoComplete="username" inputMode="email" maxLength={254} />
         </Form.Item>
-        <Form.Item name="password" label={t.password} rules={[{ required: true, message: t.passwordRequired }]}>
+        <Form.Item name="password" label={tLogin.password} rules={[{ required: true, message: tLogin.passwordRequired }]}>
           <Input.Password autoComplete="current-password" />
         </Form.Item>
-        <Button type="primary" htmlType="submit" loading={pending} block>{t.login}</Button>
+        <Button type="primary" htmlType="submit" loading={pending} block>{tLogin.login}</Button>
       </Form>
-      <Divider plain style={{ marginBlock: 4 }}>{t.or}</Divider>
-      <Button href={authRoutes.ssoStart} disabled={pending} block>{t.keycloak}</Button>
+      <Divider plain style={{ marginBlock: 4 }}>{tLogin.or}</Divider>
+      <Button href={authRoutes.ssoStart} disabled={pending} block>{tLogin.keycloak}</Button>
     </Flex>
   );
 }

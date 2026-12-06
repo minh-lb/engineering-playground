@@ -9,14 +9,14 @@ import { authRoutes } from "../utils/auth-routes";
 
 export function PrivateNavigation({ locale }: { locale: Locale }) {
   const active = usePathname();
-  const t = messages[locale];
+  const { common: tCommon } = messages[locale];
   const routes = [
-    { href: authRoutes.dashboard, label: t.navOverview },
-    { href: authRoutes.settings, label: t.navSettings },
+    { href: authRoutes.dashboard, label: tCommon.navOverview },
+    { href: authRoutes.settings, label: tCommon.navSettings },
   ];
 
   return (
-    <nav className="private-menu" aria-label={t.privateNavigation}>
+    <nav className="private-menu" aria-label={tCommon.privateNavigation}>
       {routes.map(({ href, label }) => (
         <Link href={href} key={href} aria-current={active === href ? "page" : undefined}>
           {label}

@@ -12,7 +12,7 @@ import { saveLocale } from "../services/auth-client";
 import { LanguageFlag } from "./language-flag";
 
 export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedIn?: boolean }) {
-  const t = messages[locale];
+  const { common: tCommon } = messages[locale];
   const hydrated = useHydrated();
   const selectorId = useId();
   const change = useMutation({
@@ -31,7 +31,7 @@ export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedI
   return (
     <div className="language-control">
       <div className="language-field">
-        <label htmlFor={selectorId}>{t.language}</label>
+        <label htmlFor={selectorId}>{tCommon.language}</label>
         <span className="language-choice">
           <LanguageFlag locale={locale} />
           <select
@@ -48,7 +48,7 @@ export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedI
           </select>
         </span>
       </div>
-      {change.isError && <Alert type="error" title={t.preferenceError} showIcon />}
+      {change.isError && <Alert type="error" title={tCommon.preferenceError} showIcon />}
     </div>
   );
 }
