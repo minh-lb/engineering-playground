@@ -32,7 +32,9 @@ test('Callback Keycloak chỉ dùng một lần, đúng trình duyệt và đăn
   let oidcCookie: string | undefined;
   let wrongBrowserRedirect: string | undefined;
   try {
-    await test.step('1. Chuẩn bị giữ lượt chuyển hướng từ Keycloak. Mong đợi: giữ được lượt chuyển hướng để thử ở bước 2', async () => {
+// Bước 1: Chuẩn bị giữ lượt chuyển hướng từ Keycloak.
+// Mong đợi: Lượt chuyển hướng được giữ lại để trình duyệt khác thử trước; kết quả được kiểm tra ở bước 2.
+    await test.step('1. Chuẩn bị giữ lượt chuyển hướng từ Keycloak', async () => {
       await page.route(
         (url) => url.hostname === 'keycloak.localhost' && url.pathname.endsWith('/login-actions/authenticate'),
         async (route) => {
@@ -62,13 +64,17 @@ test('Callback Keycloak chỉ dùng một lần, đúng trình duyệt và đăn
       );
     });
 
-    const firstUser = await test.step('2. Đăng nhập Keycloak trong trình duyệt ban đầu. Mong đợi: chỉ trình duyệt ban đầu vào được và nhận đúng hồ sơ', async () => {
+// Bước 2: Đăng nhập Keycloak trong trình duyệt ban đầu.
+// Mong đợi: Trình duyệt khác bị chuyển về trang báo lỗi SSO. Trình duyệt ban đầu vào bảng điều khiển và nhận đúng hồ sơ SSO.
+    const firstUser = await test.step('2. Đăng nhập Keycloak trong trình duyệt ban đầu', async () => {
       await signInAtKeycloak(page);
       expect(wrongBrowserRedirect).toMatch(/\/login\?error=sso$/);
       return getSsoUser(page);
     });
 
-    await test.step('3. Dùng lại liên kết trả về từ Keycloak đã được xử lý. Mong đợi: bị từ chối và không tạo phiên', async () => {
+// Bước 3: Dùng lại liên kết trả về từ Keycloak đã được xử lý.
+// Mong đợi: Ứng dụng từ chối, kể cả khi có cookie tạm ban đầu. Trình duyệt khác vẫn chưa có phiên (HTTP 401).
+    await test.step('3. Dùng lại liên kết trả về từ Keycloak đã được xử lý', async () => {
       if (!callback || !oidcCookie) throw new Error('Không tìm thấy callback Keycloak hoặc cookie tạm');
       const replay = await otherBrowser.request.get(callback, {
         headers: { Cookie: `ep_oidc=${oidcCookie}` },
@@ -80,7 +86,9 @@ test('Callback Keycloak chỉ dùng một lần, đúng trình duyệt và đăn
       expect(otherSession.status()).toBe(401);
     });
 
-    await test.step('4. Đăng nhập Keycloak trong phiên trình duyệt khác. Mong đợi: nhận lại cùng ID người dùng', async () => {
+// Bước 4: Đăng nhập Keycloak trong phiên trình duyệt khác.
+// Mong đợi: Vào được bảng điều khiển và nhận lại cùng ID người dùng.
+    await test.step('4. Đăng nhập Keycloak trong phiên trình duyệt khác', async () => {
       const otherPage = await otherBrowser.newPage();
       await signInAtKeycloak(otherPage);
       expect((await getSsoUser(otherPage)).id).toBe(firstUser.id);

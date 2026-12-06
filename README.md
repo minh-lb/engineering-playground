@@ -61,7 +61,7 @@ npx playwright install chromium
 npm test
 ```
 
-Cấu hình chung ở `tests/playwright.config.ts`; mỗi kịch bản đăng nhập nằm trong một file `*.spec.ts` riêng. Xem [các bước và kết quả mong đợi](tests/auth-browser/README.md) mà không cần đọc mã test.
+Cấu hình chung ở `tests/playwright.config.ts`; mỗi kịch bản đăng nhập nằm trong một file `*.spec.ts` riêng ở `tests/auth-browser/`.
 
 ### Đăng nhập thử
 
