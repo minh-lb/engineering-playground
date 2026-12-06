@@ -1,3 +1,4 @@
+import type { EntityManager } from 'typeorm';
 import { AuthError } from '../utils/auth-error.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { publicUser } from '../dtos/auth.dto.js';
@@ -14,7 +15,11 @@ export class AuthSessionService {
     @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
   ) {}
 
-  async issue(userId: string, previous?: string): Promise<string> {
+  async issue(
+    userId: string,
+    previous?: string,
+    manager?: EntityManager,
+  ): Promise<string> {
     const token = newToken();
     const createdAt = new Date();
     await this.sessions.rotate(
@@ -25,6 +30,7 @@ export class AuthSessionService {
         expiresAt: new Date(createdAt.getTime() + sessionMaxAge),
       },
       validToken(previous) ? tokenHash(previous) : undefined,
+      manager,
     );
     return token;
   }
@@ -40,7 +46,6 @@ export class AuthSessionService {
   }
 
   async revoke(token?: string): Promise<void> {
-    if (!validToken(token)) return;
-    await this.sessions.revoke(tokenHash(token));
+    if (validToken(token)) await this.sessions.revoke(tokenHash(token));
   }
 }

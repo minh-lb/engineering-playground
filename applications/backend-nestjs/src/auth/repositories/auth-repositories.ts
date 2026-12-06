@@ -1,3 +1,4 @@
+import type { EntityManager } from 'typeorm';
 import type { Locale } from '../../i18n/locale.js';
 import type { OidcAttempt, Session, User } from '../entities/auth-records.js';
 
@@ -7,13 +8,21 @@ export const OIDC_ATTEMPT_REPOSITORY = Symbol('OidcAttemptRepository');
 
 export interface UserRepository {
   findByEmail(email: string): Promise<User | null>;
-  findByIdentity(issuer: string, subject: string): Promise<User | null>;
-  insertIfAbsent(user: User): Promise<void>;
+  findByIdentity(
+    issuer: string,
+    subject: string,
+    manager?: EntityManager,
+  ): Promise<User | null>;
+  insertIfAbsent(user: User, manager?: EntityManager): Promise<void>;
   updatePreferredLocale(userId: string, locale: Locale): Promise<boolean>;
 }
 
 export interface SessionRepository {
-  rotate(session: Session, previousTokenHash?: string): Promise<void>;
+  rotate(
+    session: Session,
+    previousTokenHash?: string,
+    manager?: EntityManager,
+  ): Promise<void>;
   findActiveUser(tokenHash: string, now: Date): Promise<User | null>;
   revoke(tokenHash: string): Promise<void>;
 }

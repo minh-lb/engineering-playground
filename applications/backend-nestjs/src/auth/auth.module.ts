@@ -1,3 +1,4 @@
+import { AuditWriterModule } from '../audit/audit-writer.module.js';
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { AuthErrorFilter } from './filters/auth-error.filter.js';
@@ -17,7 +18,7 @@ import { AuthSessionService } from './services/auth-session.service.js';
 import { AuthUserService } from './services/auth-user.service.js';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [AuditWriterModule, DatabaseModule],
   controllers: [AuthController],
   exports: [AuthSessionService],
   providers: [

@@ -4,6 +4,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import type { OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
+import { auditLogs } from '../../audit/audit-record.js';
+import { AuditLogs1796480000003 } from '../migrations/1796480000003-audit-logs.js';
 import { DataSource } from 'typeorm';
 import {
   categories,
@@ -56,11 +58,13 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
         products,
         productImages,
         objectCleanup,
+        auditLogs,
       ],
       migrations: [
         Authentication1796480000000,
         UserPreferredLocale1796480000001,
         Catalog1796480000002,
+        AuditLogs1796480000003,
       ],
       synchronize: false,
     });

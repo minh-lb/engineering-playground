@@ -72,6 +72,7 @@ services:
       KEYCLOAK_INTERNAL_ORIGIN: http://keycloak:8080
       KEYCLOAK_CLIENT_ID: engineering-playground-web
       AUTH_SEED_EMAIL: local@playground.local
+      AUDIT_READER_EMAILS: ${AUDIT_READER_EMAILS-local@playground.local}
       AUTH_SEED_PASSWORD: ${AUTH_SEED_PASSWORD:-Playground-local-2026!}
     volumes:
       - ./backend-nestjs/src:/app/src:ro

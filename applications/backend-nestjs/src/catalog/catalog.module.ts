@@ -1,3 +1,4 @@
+import { AuditWriterModule } from '../audit/audit-writer.module.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { DatabaseModule } from '../database/database.module.js';
@@ -11,7 +12,7 @@ import { CatalogObjectStore } from './services/catalog-object-store.service.js';
 import { CatalogService } from './services/catalog.service.js';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
+  imports: [AuditWriterModule, AuthModule, DatabaseModule],
   controllers: [CategoriesController, ProductsController],
   providers: [
     CatalogAccessGuard,

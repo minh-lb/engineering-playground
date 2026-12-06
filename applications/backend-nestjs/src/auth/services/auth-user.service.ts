@@ -1,4 +1,5 @@
 import { defaultLocale } from '../../i18n/locale.js';
+import type { EntityManager } from 'typeorm';
 import type { Locale } from '../../i18n/locale.js';
 import { AuthError } from '../utils/auth-error.js';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
@@ -60,23 +61,27 @@ export class AuthUserService implements OnApplicationBootstrap {
     subject: string,
     email: string,
     displayName: string,
+    manager: EntityManager,
   ): Promise<User> {
     const identity = { oidcIssuer: issuer, oidcSubject: subject };
-    const existing = await this.users.findByIdentity(issuer, subject);
+    const existing = await this.users.findByIdentity(issuer, subject, manager);
     if (existing) return existing;
 
-    await this.users.insertIfAbsent({
-      id: randomUUID(),
-      email,
-      displayName,
-      preferredLocale: defaultLocale,
-      passwordHash: null,
-      ...identity,
-      createdAt: new Date(),
-    });
+    await this.users.insertIfAbsent(
+      {
+        id: randomUUID(),
+        email,
+        displayName,
+        preferredLocale: defaultLocale,
+        passwordHash: null,
+        ...identity,
+        createdAt: new Date(),
+      },
+      manager,
+    );
 
     // A duplicate email may belong to another identity. Only an exact issuer+sub match can win.
-    const user = await this.users.findByIdentity(issuer, subject);
+    const user = await this.users.findByIdentity(issuer, subject, manager);
     if (!user) throw new UnauthorizedException('SSO account is unavailable');
     return user;
   }

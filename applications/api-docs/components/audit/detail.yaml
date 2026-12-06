@@ -1,0 +1,22 @@
+get:
+  operationId: getAuditLog
+  tags: [Audit Log]
+  summary: Đọc chi tiết nhật ký hoạt động (quản trị viên)
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - in: path
+      name: id
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    "200":
+      description: Chi tiết nhật ký đã loại dữ liệu nhạy cảm.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/AuditDetail"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

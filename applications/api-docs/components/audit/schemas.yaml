@@ -1,0 +1,42 @@
+Summary:
+  type: object
+  required: [id, createdAt, userId, actorIdentifier, action, module, resourceType, resourceId, status]
+  properties:
+    id: {type: string, format: uuid}
+    createdAt: {type: string, format: date-time}
+    userId: {type: [string, "null"], format: uuid}
+    actorIdentifier: {type: [string, "null"]}
+    action: {$ref: "../../openapi.yaml#/components/schemas/AuditAction"}
+    module: {$ref: "../../openapi.yaml#/components/schemas/AuditModule"}
+    resourceType:
+      type: string
+      enum: [SESSION, USER, CATEGORY, PRODUCT, PRODUCT_IMAGE]
+    resourceId: {type: [string, "null"]}
+    status: {$ref: "../../openapi.yaml#/components/schemas/AuditStatus"}
+Page:
+  type: object
+  required: [items, total, page, pageSize]
+  properties:
+    items:
+      type: array
+      items: {$ref: "../../openapi.yaml#/components/schemas/AuditSummary"}
+    total: {type: integer, minimum: 0}
+    page: {type: integer, minimum: 1}
+    pageSize: {type: integer, minimum: 1, maximum: 50}
+Detail:
+  allOf:
+    - $ref: "../../openapi.yaml#/components/schemas/AuditSummary"
+    - type: object
+      required: [oldValues, newValues, errorMessage, ipAddress, userAgent, requestId]
+      properties:
+        oldValues: {type: [object, "null"], additionalProperties: true}
+        newValues: {type: [object, "null"], additionalProperties: true}
+        errorMessage: {type: [string, "null"], description: Mã lỗi an toàn, không phải lỗi gốc.}
+        ipAddress: {type: [string, "null"]}
+        userAgent: {type: [string, "null"], description: Nhóm trình duyệt; không phải header nguyên gốc.}
+        requestId: {type: string, format: uuid}
+Error:
+  description: Yêu cầu không hợp lệ, không có quyền, không tồn tại hoặc dịch vụ tạm lỗi.
+  content:
+    application/json:
+      schema: {$ref: "../../openapi.yaml#/components/schemas/AuthError"}

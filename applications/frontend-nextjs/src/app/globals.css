@@ -221,3 +221,32 @@ body { margin: 0; min-height: 100vh; }
 .catalog-pagination-size, .catalog-pagination-controls { align-items: center; }
 .catalog-pagination-size select { min-height: 2rem; padding-inline: .375rem; font: inherit; }
 .catalog-pagination-status { white-space: nowrap; }
+
+.audit-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+
+.audit-filter-grid label {
+  display: grid;
+  gap: 4px;
+}
+
+.audit-comparison {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.audit-comparison table {
+  width: 100%;
+  text-align: start;
+  border-collapse: collapse;
+}
+
+.audit-comparison :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  text-align: start;
+  vertical-align: top;
+}

@@ -21,7 +21,7 @@ Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổ
 
 Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
 
-ReDoc và Swagger UI liệt kê các API xác thực, danh mục, sản phẩm và ảnh thực tế của ứng dụng.
+ReDoc và Swagger UI liệt kê các API xác thực, danh mục, sản phẩm, ảnh và nhật ký hoạt động thực tế của ứng dụng.
 
 ### Giới hạn tài nguyên local
 
@@ -52,7 +52,7 @@ Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `P
 
 ### Kiểm tra pull request
 
-GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 7 service, kiểm thử đăng nhập và quản lý sản phẩm trong Chromium, xác minh lưu/xóa ảnh trên LocalStack S3, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
+GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 7 service, kiểm thử đăng nhập, quản lý sản phẩm và Audit Log trong Chromium, xác minh lưu/xóa ảnh trên LocalStack S3, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
 
 Để chạy Playwright tại máy, khởi động Compose trước rồi chạy từ thư mục gốc:
 
@@ -95,6 +95,12 @@ docker compose exec localstack-s3 awslocal s3 ls s3://playground-product-images/
 - [Sơ đồ và cấu trúc database catalog](docs/db-design/catalog.md)
 - [Luồng ảnh, cấu hình LocalStack và các bước kiểm chứng](docs/system-design/catalog-images.md)
 - [Video CRUD và ảnh (MP4)](docs/demo/issue-10-catalog.mp4) · [Video phân trang, lọc và tìm kiếm (MP4)](docs/demo/issue-10-catalog-pagination.mp4) · [Kịch bản Playwright](tests/catalog-browser/README.md)
+
+### Nhật ký hoạt động
+
+Đăng nhập bằng tài khoản demo email/mật khẩu và chọn **Nhật ký hoạt động**. Dùng ID người thực hiện hoặc ID đối tượng để tìm, lọc theo kết quả/thời gian, rồi mở **Chi tiết** để xem thay đổi trước/sau. Tài khoản Keycloak demo không có quyền xem. Để thay danh sách người được xem, đặt `AUDIT_READER_EMAILS` (phân cách bằng dấu phẩy); giá trị rỗng tắt quyền đọc cho mọi tài khoản.
+
+- [Nghiệp vụ](docs/features/audit-log.md) · [Thiết kế](docs/system-design/audit-log.md) · [Kịch bản Playwright](tests/audit-browser/README.md)
 
 ### Ngôn ngữ và mock frontend
 

@@ -14,5 +14,5 @@ export function parseAuthUser(data: unknown): AuthUser | null {
     typeof displayName !== "string" ||
     !isLocale(preferredLocale)
   ) return null;
-  return { id, email, displayName, preferredLocale };
+  return { id, email, displayName, preferredLocale, canViewAuditLogs: data.user.canViewAuditLogs === true };
 }

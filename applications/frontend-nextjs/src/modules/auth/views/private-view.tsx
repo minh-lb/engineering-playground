@@ -32,6 +32,7 @@ export async function PrivateView({ children }: { children: ReactNode }) {
     <LocaleProvider locale={locale}>
       <PrivateShell
         locale={locale}
+        canViewAuditLogs={session.user.canViewAuditLogs}
         controls={(
           <>
             <LanguageSelector locale={locale} signedIn />

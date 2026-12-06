@@ -18,6 +18,7 @@ test("mock credentials yield a deterministic typed preview without a session", a
         email: body.email,
         displayName: "Mock Learner",
         preferredLocale: "vi",
+        canViewAuditLogs: false,
       },
     },
   });
