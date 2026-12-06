@@ -7,4 +7,7 @@ export const common = {
   preferenceError: "Không thể lưu ngôn ngữ. Vui lòng thử lại.",
   privateFooter: "Khu vực thực hành",
   privateLoading: "Đang tải trang…",
+  privateNavigation: "Điều hướng trang riêng tư",
+  navOverview: "Tổng quan",
+  navSettings: "Cài đặt",
 };

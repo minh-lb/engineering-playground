@@ -7,4 +7,7 @@ export const common = {
   preferenceError: "Couldn't save your language. Please try again.",
   privateFooter: "Practice area",
   privateLoading: "Loading page…",
+  privateNavigation: "Private navigation",
+  navOverview: "Overview",
+  navSettings: "Settings",
 };

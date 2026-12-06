@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import type { Locale } from "@/lib/i18n/locale";
 import { messages } from "@/lib/i18n/messages";
+import { PrivateNavigation } from "./private-navigation";
 
 const { Header, Content, Footer } = Layout;
 
@@ -20,13 +21,12 @@ export function PrivateShell({ locale, email, controls, children }: PrivateShell
     <Layout className="private-shell" lang={locale}>
       <Header className="private-header">
         <div className="private-width private-nav">
-          <Flex justify="space-between" align="center" wrap="wrap" gap="middle">
-            <div className="private-identity">
-              <strong>Engineering Playground</strong>
-              <p>{email}</p>
-            </div>
-            <Flex align="center" wrap="wrap" gap="middle">{controls}</Flex>
-          </Flex>
+          <div className="private-identity">
+            <strong>Engineering Playground</strong>
+            <p>{email}</p>
+          </div>
+          <PrivateNavigation locale={locale} />
+          <Flex className="private-controls" align="center" wrap="wrap" gap="middle">{controls}</Flex>
         </div>
       </Header>
       <Content className="private-width private-content">{children}</Content>
