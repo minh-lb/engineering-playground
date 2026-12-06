@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { CatalogCategoryInput, CatalogProduct, CatalogProductInput } from "@/lib/api/generated/types.gen";
 import { messages } from "@/lib/i18n/messages";
 import { useLocale } from "@/providers/locale-provider";
-import { catalogApi } from "../services/catalog-api";
+import { catalogApi, type CategoryListQuery, type ProductListQuery } from "../services/catalog-api";
 
 export function useCatalogText() {
   const locale = useLocale();
@@ -13,32 +13,45 @@ export function useCatalogText() {
 const categoryKey = ["catalog", "categories"] as const;
 const productKey = ["catalog", "products"] as const;
 
-export function useCategories(enabled = true) {
+export function useCategories(query: CategoryListQuery) {
   const locale = useLocale();
   return useQuery({
-    queryKey: [...categoryKey, "list", locale],
-    queryFn: () => catalogApi.listCategories(locale),
+    queryKey: [...categoryKey, "list", locale, query],
+    queryFn: ({ signal }) => catalogApi.listCategories(locale, query, signal),
+    retry: false,
+    networkMode: "always",
+  });
+}
+
+export function useCategoryOptions(q: string, enabled: boolean) {
+  const locale = useLocale();
+  return useInfiniteQuery({
+    queryKey: [...categoryKey, "options", locale, q],
+    queryFn: ({ signal, pageParam }) => catalogApi.listCategories(locale, { q: q || undefined, page: pageParam, pageSize: 10 }, signal),
+    initialPageParam: 1,
+    getNextPageParam: ({ page, pageSize, total }) => page * pageSize < total ? page + 1 : undefined,
     enabled,
     retry: false,
     networkMode: "always",
   });
 }
 
-export function useCategory(id: string) {
+export function useCategory(id: string, enabled = true) {
   const locale = useLocale();
   return useQuery({
     queryKey: [...categoryKey, "detail", id, locale],
     queryFn: () => catalogApi.readCategory(locale, id),
+    enabled,
     retry: false,
     networkMode: "always",
   });
 }
 
-export function useProducts() {
+export function useProducts(query: ProductListQuery) {
   const locale = useLocale();
   return useQuery({
-    queryKey: [...productKey, "list", locale],
-    queryFn: () => catalogApi.listProducts(locale),
+    queryKey: [...productKey, "list", locale, query],
+    queryFn: ({ signal }) => catalogApi.listProducts(locale, query, signal),
     retry: false,
     networkMode: "always",
   });
@@ -78,7 +91,10 @@ export function useProductEditor(id?: string) {
       id ? catalogApi.updateProduct(locale, id, body) : catalogApi.createProduct(locale, body),
     onSuccess: async (product) => {
       cache.setQueryData([...productKey, "detail", product.id, locale], product);
-      await cache.invalidateQueries({ queryKey: productKey });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: productKey }),
+        cache.invalidateQueries({ queryKey: [...categoryKey, "list"] }),
+      ]);
     },
     networkMode: "always",
   });
@@ -94,6 +110,7 @@ export function useCatalogDeletion(type: "category" | "product", id: string) {
       await Promise.all([
         cache.invalidateQueries({ queryKey: [...prefix, "list"] }),
         cache.invalidateQueries({ queryKey: [...prefix, "detail", id], refetchType: "none" }),
+        cache.invalidateQueries({ queryKey: [...categoryKey, type === "category" ? "options" : "list"] }),
       ]);
     },
     networkMode: "always",

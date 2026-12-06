@@ -1,4 +1,7 @@
 import type {
+  CatalogPageInput,
+  CategoryListInput,
+  ProductListInput,
   CreateCategory,
   CreateProduct,
   UpdateCategory,
@@ -14,12 +17,16 @@ function invalid(): never {
 function object(
   body: unknown,
   keys: readonly string[],
+  allowEmpty = false,
 ): Record<string, unknown> {
   if (!body || typeof body !== 'object' || Array.isArray(body))
     return invalid();
   const input = body as Record<string, unknown>;
   const fields = Object.keys(input);
-  if (!fields.length || fields.some((key) => !keys.includes(key)))
+  if (
+    (!allowEmpty && !fields.length) ||
+    fields.some((key) => !keys.includes(key))
+  )
     return invalid();
   return input;
 }
@@ -126,5 +133,49 @@ export function updateProductInput(body: unknown): UpdateProduct {
       : {}),
     ...(Object.hasOwn(value, 'price') ? { price: price(value.price) } : {}),
     ...(Object.hasOwn(value, 'status') ? { status: status(value.status) } : {}),
+  };
+}
+
+const listKeys = ['page', 'pageSize', 'q'];
+
+function integer(input: unknown, fallback: number, maximum: number): number {
+  if (input === undefined) return fallback;
+  if (typeof input !== 'string' || !/^[0-9]+$/.test(input)) return invalid();
+  const value = Number(input);
+  if (value < 1 || value > maximum) return invalid();
+  return value;
+}
+
+function pageInput(input: Record<string, unknown>): CatalogPageInput {
+  const q = input.q === undefined ? '' : string(input.q, 200, false);
+  let length = 0;
+  for (const _character of q) if (++length > 100) return invalid();
+  return {
+    page: integer(input.page, 1, 1_000_000),
+    pageSize: integer(input.pageSize, 10, 50),
+    ...(q ? { q } : {}),
+  };
+}
+
+export function categoryListInput(query: unknown): CategoryListInput {
+  const input = object(query, [...listKeys, 'usage'], true);
+  const { usage } = input;
+  if (
+    usage !== undefined &&
+    usage !== 'WITH_PRODUCTS' &&
+    usage !== 'WITHOUT_PRODUCTS'
+  )
+    return invalid();
+  return { ...pageInput(input), ...(usage ? { usage } : {}) };
+}
+
+export function productListInput(query: unknown): ProductListInput {
+  const input = object(query, [...listKeys, 'categoryId', 'status'], true);
+  return {
+    ...pageInput(input),
+    ...(input.categoryId === undefined
+      ? {}
+      : { categoryId: uuid(input.categoryId) }),
+    ...(input.status === undefined ? {} : { status: status(input.status) }),
   };
 }

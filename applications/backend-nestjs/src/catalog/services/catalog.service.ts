@@ -2,7 +2,9 @@ import type { IncomingImage } from '../utils/catalog-images.js';
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type {
+  CategoryListInput,
   CreateCategory,
+  ProductListInput,
   CreateProduct,
   UpdateCategory,
   UpdateProduct,
@@ -28,8 +30,8 @@ export class CatalogService {
     private readonly cleanup: CatalogCleanupService,
   ) {}
 
-  listCategories() {
-    return this.repo.listCategories();
+  listCategories(input: CategoryListInput) {
+    return this.repo.listCategories(input);
   }
 
   category(id: string) {
@@ -54,8 +56,8 @@ export class CatalogService {
     return this.repo.removeCategory(id);
   }
 
-  listProducts() {
-    return this.repo.listProducts();
+  listProducts(input: ProductListInput) {
+    return this.repo.listProducts(input);
   }
 
   product(id: string) {

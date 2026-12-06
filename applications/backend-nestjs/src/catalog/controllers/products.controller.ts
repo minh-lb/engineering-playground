@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   StreamableFile,
   UploadedFiles,
   UseFilters,
@@ -21,6 +22,7 @@ import { CatalogAccessGuard } from '../guards/catalog-access.guard.js';
 import { CatalogService } from '../services/catalog.service.js';
 import { imageMaxBytes, productImageLimit } from '../utils/catalog-images.js';
 import {
+  productListInput,
   createProductInput,
   updateProductInput,
   uuid,
@@ -33,8 +35,8 @@ export class ProductsController {
   constructor(private readonly catalog: CatalogService) {}
 
   @Get()
-  list() {
-    return this.catalog.listProducts();
+  list(@Query() query: unknown) {
+    return this.catalog.listProducts(productListInput(query));
   }
 
   @Get(':id')

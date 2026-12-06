@@ -63,6 +63,14 @@ components:
       schema:
         type: string
       example: en
+    CatalogPageNumber:
+      in: query
+      name: page
+      schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+    CatalogPageSize:
+      in: query
+      name: pageSize
+      schema: {type: integer, minimum: 1, maximum: 50, default: 10}
   headers:
     AuthContentLanguage:
       description: Ngôn ngữ của phản hồi xác thực.
@@ -124,6 +132,9 @@ components:
         code:
           type: string
           description: Mã lỗi ổn định để ứng dụng xử lý, không phụ thuộc ngôn ngữ.
+    CatalogCategoryUsage:
+      type: string
+      enum: [WITH_PRODUCTS, WITHOUT_PRODUCTS]
     CatalogStatus:
       type: string
       enum: [ACTIVE, INACTIVE]
@@ -205,3 +216,23 @@ components:
         statusCode: {type: integer}
         code: {type: string}
         message: {type: string}
+    CatalogCategoryPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/CatalogCategory"}
+        page: {type: integer, minimum: 1, maximum: 1000000}
+        pageSize: {type: integer, minimum: 1, maximum: 50}
+        total: {type: integer, minimum: 0, description: Số kết quả thỏa các bộ lọc trước khi phân trang.}
+    CatalogProductPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/CatalogProduct"}
+        page: {type: integer, minimum: 1, maximum: 1000000}
+        pageSize: {type: integer, minimum: 1, maximum: 50}
+        total: {type: integer, minimum: 0, description: Số kết quả thỏa các bộ lọc trước khi phân trang.}

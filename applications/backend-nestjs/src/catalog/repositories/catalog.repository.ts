@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { In, LessThanOrEqual, QueryFailedError } from 'typeorm';
-import type { EntityManager } from 'typeorm';
+import type { EntityManager, ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 import { DatabaseService } from '../../database/services/database.service.js';
 import type {
+  CatalogPage,
+  CatalogPageInput,
+  CategoryListInput,
+  ProductListInput,
   ProductView,
   UpdateCategory,
   UpdateProduct,
@@ -22,7 +26,28 @@ import type {
 import { CatalogError } from '../utils/catalog-error.js';
 
 const imageOrder = { createdAt: 'ASC', id: 'ASC' } as const;
-const newestFirst = { createdAt: 'DESC', id: 'ASC' } as const;
+function literalContains(q: string): string {
+  return `%${q.replace(/[!%_]/g, '!$&')}%`;
+}
+
+async function readPage<T extends ObjectLiteral>(
+  query: SelectQueryBuilder<T>,
+  { page, pageSize }: CatalogPageInput,
+): Promise<CatalogPage<T>> {
+  // Its caller runs this and subsequent metadata reads on one PostgreSQL snapshot.
+  const total = await query.getCount();
+  const offset = (page - 1) * pageSize;
+  const items =
+    offset < total
+      ? await query
+          .orderBy(`${query.alias}.createdAt`, 'DESC')
+          .addOrderBy(`${query.alias}.id`, 'ASC')
+          .offset(offset)
+          .limit(pageSize)
+          .getMany()
+      : [];
+  return { items, page, pageSize, total };
+}
 
 function fail(error: unknown): never {
   if (error instanceof CatalogError) throw error;
@@ -77,9 +102,31 @@ export class CatalogRepository {
     }
   }
 
-  listCategories(): Promise<Category[]> {
+  listCategories(input: CategoryListInput): Promise<CatalogPage<Category>> {
     return this.run(() =>
-      this.database.data.getRepository(categories).find({ order: newestFirst }),
+      this.database.data.transaction('REPEATABLE READ', async (manager) => {
+        const query = manager
+          .getRepository(categories)
+          .createQueryBuilder('category');
+        if (input.q) {
+          query.andWhere(
+            "(category.name ILIKE :q ESCAPE '!' OR category.description ILIKE :q ESCAPE '!')",
+            { q: literalContains(input.q) },
+          );
+        }
+        if (input.usage) {
+          const relatedProducts = query
+            .subQuery()
+            .select('1')
+            .from(products, 'related')
+            .where('related.categoryId = category.id')
+            .getQuery();
+          const exists =
+            input.usage === 'WITH_PRODUCTS' ? 'EXISTS' : 'NOT EXISTS';
+          query.andWhere(`${exists} ${relatedProducts}`);
+        }
+        return readPage(query, input);
+      }),
     );
   }
 
@@ -136,14 +183,27 @@ export class CatalogRepository {
     });
   }
 
-  listProducts(): Promise<ProductView[]> {
+  listProducts(input: ProductListInput): Promise<CatalogPage<ProductView>> {
     return this.run(() =>
-      this.database.data.transaction('REPEATABLE READ', async (manager) =>
-        this.views(
-          manager,
-          await manager.getRepository(products).find({ order: newestFirst }),
-        ),
-      ),
+      this.database.data.transaction('REPEATABLE READ', async (manager) => {
+        const query = manager
+          .getRepository(products)
+          .createQueryBuilder('product');
+        if (input.categoryId)
+          query.andWhere('product.categoryId = :categoryId', {
+            categoryId: input.categoryId,
+          });
+        if (input.status)
+          query.andWhere('product.status = :status', { status: input.status });
+        if (input.q) {
+          query.andWhere(
+            "(product.name ILIKE :q ESCAPE '!' OR product.sku ILIKE :q ESCAPE '!')",
+            { q: literalContains(input.q) },
+          );
+        }
+        const page = await readPage(query, input);
+        return { ...page, items: await this.views(manager, page.items) };
+      }),
     );
   }
 

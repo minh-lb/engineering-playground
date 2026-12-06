@@ -11,7 +11,18 @@ import { CatalogService } from '../src/catalog/services/catalog.service.js';
 
 const origin = 'http://localhost:3000';
 const id = '00000000-0000-4000-a000-000000000000';
-const listCategories = vi.fn(() => []);
+const listCategories = vi.fn(() => ({
+  items: [],
+  page: 1,
+  pageSize: 10,
+  total: 0,
+}));
+const listProducts = vi.fn(() => ({
+  items: [],
+  page: 2,
+  pageSize: 3,
+  total: 1,
+}));
 const addProduct = vi.fn((body: object) => ({ id, ...body }));
 const upload = vi.fn((_productId: string, files?: IncomingImage[]) => ({
   id,
@@ -43,7 +54,7 @@ describe('catalog HTTP boundary', () => {
         },
       })
       .overrideProvider(CatalogService)
-      .useValue({ listCategories, addProduct, upload })
+      .useValue({ listCategories, listProducts, addProduct, upload })
       .compile();
     app = module.createNestApplication();
     await app.init();
@@ -62,8 +73,35 @@ describe('catalog HTTP boundary', () => {
     await request(app.getHttpServer())
       .get('/api/catalog/categories')
       .set('Cookie', 'ep_session=sample')
-      .expect(200, [])
+      .expect(200, { items: [], page: 1, pageSize: 10, total: 0 })
       .expect('Cache-Control', 'private, no-store');
+  });
+
+  it('routes valid list queries and rejects invalid or repeated parameters', async () => {
+    const get = (path: string) =>
+      request(app.getHttpServer()).get(path).set('Cookie', 'ep_session=sample');
+    await get(
+      `/api/catalog/products?q=%20sku%25%20&page=2&pageSize=3&status=ACTIVE&categoryId=${id}`,
+    ).expect(200, { items: [], page: 2, pageSize: 3, total: 1 });
+    expect(listProducts).toHaveBeenCalledWith({
+      page: 2,
+      pageSize: 3,
+      q: 'sku%',
+      status: 'ACTIVE',
+      categoryId: id,
+    });
+    await get('/api/catalog/categories?q=demo&usage=WITH_PRODUCTS').expect(200);
+    expect(listCategories).toHaveBeenCalledWith({
+      page: 1,
+      pageSize: 10,
+      q: 'demo',
+      usage: 'WITH_PRODUCTS',
+    });
+    const invalid = await get('/api/catalog/products?page=1&page=2').expect(
+      400,
+    );
+    expect(invalid.body.code).toBe('INVALID_INPUT');
+    expect(listProducts).toHaveBeenCalledTimes(1);
   });
 
   it('rejects wrong Origin before parsing the mutation', async () => {

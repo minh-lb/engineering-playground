@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseFilters,
   UseGuards,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import { CatalogErrorFilter } from '../filters/catalog-error.filter.js';
 import { CatalogAccessGuard } from '../guards/catalog-access.guard.js';
 import { CatalogService } from '../services/catalog.service.js';
 import {
+  categoryListInput,
   createCategoryInput,
   updateCategoryInput,
   uuid,
@@ -26,8 +28,8 @@ export class CategoriesController {
   constructor(private readonly catalog: CatalogService) {}
 
   @Get()
-  list() {
-    return this.catalog.listCategories();
+  list(@Query() query: unknown) {
+    return this.catalog.listCategories(categoryListInput(query));
   }
 
   @Get(':id')

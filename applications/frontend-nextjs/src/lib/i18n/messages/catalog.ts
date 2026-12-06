@@ -1,4 +1,10 @@
 export const catalogVi = {
+  search: "Tìm kiếm", searchSubmit: "Tìm", productSearch: "Tên hoặc SKU", categorySearch: "Tên hoặc mô tả", clearFilters: "Xóa bộ lọc", all: "Tất cả",
+  usage: "Sử dụng", withProducts: "Có sản phẩm", withoutProducts: "Chưa có sản phẩm",
+  pagination: "Phân trang", pageSize: "Số dòng mỗi trang", previousPage: "Trang trước", nextPage: "Trang sau",
+  pageLoading: (page: number) => `Trang ${page}`,
+  pageSummary: (page: number, last: number, total: number) => `Trang ${page} / ${last} · ${total} kết quả`,
+  noMatches: "Không có kết quả phù hợp.", moreCategories: "Tải thêm danh mục",
   detail: "Chi tiết", productDetail: "Chi tiết sản phẩm", categoryDetail: "Chi tiết danh mục", actions: "Thao tác", close: "Đóng", productTable: "Bảng sản phẩm", categoryTable: "Bảng danh mục",
   products: "Sản phẩm", categories: "Danh mục", addProduct: "Thêm sản phẩm", addCategory: "Thêm danh mục",
   editProduct: "Sửa sản phẩm", editCategory: "Sửa danh mục", edit: "Sửa", remove: "Xóa",
@@ -18,6 +24,12 @@ export const catalogVi = {
 };
 
 export const catalogEn: typeof catalogVi = {
+  search: "Search", searchSubmit: "Search", productSearch: "Name or SKU", categorySearch: "Name or description", clearFilters: "Clear filters", all: "All",
+  usage: "Usage", withProducts: "With products", withoutProducts: "Without products",
+  pagination: "Pagination", pageSize: "Rows per page", previousPage: "Previous page", nextPage: "Next page",
+  pageLoading: (page: number) => `Page ${page}`,
+  pageSummary: (page: number, last: number, total: number) => `Page ${page} / ${last} · ${total} results`,
+  noMatches: "No matching results.", moreCategories: "Load more categories",
   detail: "Details", productDetail: "Product details", categoryDetail: "Category details", actions: "Actions", close: "Close", productTable: "Product table", categoryTable: "Category table",
   products: "Products", categories: "Categories", addProduct: "Add product", addCategory: "Add category",
   editProduct: "Edit product", editCategory: "Edit category", edit: "Edit", remove: "Delete",

@@ -64,20 +64,24 @@ Danh sách hiển thị ảnh đại diện; hộp thoại chi tiết hiển th�
 
 ## Hợp đồng API
 
-Các đường dẫn bên dưới có tiền tố `/api/catalog`. Danh sách trả về mảng JSON trực tiếp. Giá là chuỗi thập phân không âm, tối đa 17 chữ số phần nguyên và 2 phần lẻ; phản hồi có 2 chữ số phần lẻ. Sản phẩm trả thêm `categoryName` và `images`.
+Các đường dẫn bên dưới có tiền tố `/api/catalog`. Danh sách trả về `{ items, page, pageSize, total }`, trong đó `total` là số dòng thỏa bộ lọc trước khi phân trang. Mặc định trang 1 và 10 dòng, tối đa 50 dòng/trang. Trang vượt phạm vi trả `items: []` nhưng vẫn giữ `total` để client điều chỉnh. PostgreSQL đếm và lấy dữ liệu từ cùng một snapshot; thứ tự mới nhất trước với ID làm khóa phụ. Giá là chuỗi thập phân không âm, tối đa 17 chữ số phần nguyên và 2 phần lẻ; phản hồi có 2 chữ số phần lẻ. Sản phẩm trả thêm `categoryName` và `images`.
 
 | API | Yêu cầu / phản hồi thành công |
 | --- | --- |
-| `GET /categories`, `GET /categories/{id}` | Danh sách hoặc chi tiết danh mục. |
+| `GET /categories` | `page`, `pageSize`, `q` tìm theo tên/mô tả, `usage=WITH_PRODUCTS\|WITHOUT_PRODUCTS`. |
+| `GET /categories/{id}` | Chi tiết danh mục. |
 | `POST /categories`, `PATCH /categories/{id}` | Nhận tên và mô tả; trả danh mục đã lưu (`POST 201`, `PATCH 200`). |
 | `DELETE /categories/{id}` | Xóa danh mục nếu không có sản phẩm tham chiếu (`204`). |
-| `GET /products`, `GET /products/{id}` | Danh sách hoặc chi tiết sản phẩm. |
+| `GET /products` | `page`, `pageSize`, `q` tìm theo tên/SKU, `categoryId`, `status=ACTIVE\|INACTIVE`. |
+| `GET /products/{id}` | Chi tiết sản phẩm. |
 | `POST /products`, `PATCH /products/{id}` | Nhận danh mục, tên, SKU, mô tả, chuỗi giá thập phân và trạng thái; trả sản phẩm đã lưu (`POST 201`, `PATCH 200`). |
 | `DELETE /products/{id}` | Xóa sản phẩm và ảnh liên quan (`204`). |
 | `POST /products/{id}/images` | `multipart/form-data`, trường `images` lặp lại; trả sản phẩm đã cập nhật (`201`). |
 | `PATCH /products/{id}/images/{imageId}/primary` | Đặt ảnh đại diện; trả sản phẩm đã cập nhật. |
 | `DELETE /products/{id}/images/{imageId}` | Xóa ảnh; trả sản phẩm đã cập nhật. |
 | `GET /products/{id}/images/{imageId}/content` | Luồng byte ảnh; `Content-Type` đúng loại đã xác minh, kèm `X-Content-Type-Options: nosniff`. |
+
+Tìm kiếm tối đa 100 ký tự, không phân biệt hoa thường nhưng giữ nguyên dấu. Các bộ lọc được kết hợp với điều kiện AND; `%` và `_` trong từ khóa là ký tự thường. Tham số sai định dạng trả `400 INVALID_INPUT`.
 
 Xem schema yêu cầu, phản hồi và mã lỗi ở [OpenAPI](../../applications/api-docs/openapi.yaml).
 

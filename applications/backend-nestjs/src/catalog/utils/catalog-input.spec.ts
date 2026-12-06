@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  categoryListInput,
+  productListInput,
   createProductInput,
   price,
   updateCategoryInput,
@@ -51,5 +53,61 @@ describe('catalog payloads', () => {
       updateProductInput({ price: '2', id: 'not-editable' }),
     ).toThrow('Invalid input');
     expect(() => updateCategoryInput({})).toThrow('Invalid input');
+  });
+});
+
+describe('catalog list parameters', () => {
+  const defaults = { page: 1, pageSize: 10 };
+
+  it('defaults, trims search, and preserves supported filters', () => {
+    expect(categoryListInput({})).toEqual(defaults);
+    expect(categoryListInput({ q: '   ', usage: 'WITHOUT_PRODUCTS' })).toEqual({
+      ...defaults,
+      usage: 'WITHOUT_PRODUCTS',
+    });
+    expect(
+      productListInput({
+        page: '1000000',
+        pageSize: '50',
+        q: '   P_%!   ',
+        categoryId: 'ABCDEFAB-0000-4000-A000-000000000000',
+        status: 'INACTIVE',
+      }),
+    ).toEqual({
+      page: 1000000,
+      pageSize: 50,
+      q: 'P_%!',
+      categoryId: 'abcdefab-0000-4000-a000-000000000000',
+      status: 'INACTIVE',
+    });
+    expect(productListInput({ q: '😀'.repeat(100) }).q).toBe('😀'.repeat(100));
+  });
+
+  it.each([
+    { page: '0' },
+    { page: '1000001' },
+    { pageSize: '51' },
+    { page: '1e1' },
+    { pageSize: '1.2' },
+    { page: ['1', '2'] },
+    { q: '😀'.repeat(101) },
+    { q: '\0' },
+    { q: ['a', 'b'] },
+  ])('refuses invalid pagination/search query %j', (query) => {
+    expect(() => productListInput(query)).toThrow('Invalid input');
+    expect(() => categoryListInput(query)).toThrow('Invalid input');
+  });
+
+  it('refuses invalid filters or filters for a different list', () => {
+    expect(() => categoryListInput({ usage: 'any' })).toThrow('Invalid input');
+    expect(() => categoryListInput({ status: 'ACTIVE' })).toThrow(
+      'Invalid input',
+    );
+    expect(() => productListInput({ status: 'active' })).toThrow(
+      'Invalid input',
+    );
+    expect(() => productListInput({ categoryId: 'foo' })).toThrow(
+      'Invalid input',
+    );
   });
 });

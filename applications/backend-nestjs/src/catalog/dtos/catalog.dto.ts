@@ -16,3 +16,25 @@ export type ProductView = Product & {
   categoryName: string;
   images: ImageView[];
 };
+
+export type CatalogPageInput = {
+  page: number;
+  pageSize: number;
+  q?: string;
+};
+
+export type CategoryListInput = CatalogPageInput & {
+  usage?: 'WITH_PRODUCTS' | 'WITHOUT_PRODUCTS';
+};
+
+export type ProductListInput = CatalogPageInput & {
+  categoryId?: Product['categoryId'];
+  status?: Product['status'];
+};
+
+export type CatalogPage<T> = {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+};

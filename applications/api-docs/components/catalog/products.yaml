@@ -6,14 +6,29 @@ get:
     - authSession: []
   parameters:
     - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/CatalogPageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/CatalogPageSize"
+    - in: query
+      name: q
+      description: Tìm chuỗi con trong tên hoặc SKU, không phân biệt thường hoa.
+      schema: {type: string, maxLength: 100}
+    - in: query
+      name: categoryId
+      schema: {type: string, format: uuid}
+    - in: query
+      name: status
+      schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogStatus"}
   responses:
     "200":
       description: Thao tác thành công.
       content:
         application/json:
-          schema:
-            type: array
-            items: {$ref: "../../openapi.yaml#/components/schemas/CatalogProduct"}
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogProductPage"}
+    "400":
+      description: Tham số phân trang, tìm kiếm hoặc lọc không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
     "401":
       description: Phiên đăng nhập không hợp lệ.
       content:

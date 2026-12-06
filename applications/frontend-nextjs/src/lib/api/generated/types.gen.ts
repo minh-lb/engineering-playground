@@ -31,6 +31,8 @@ export type AuthError = {
     code?: string;
 };
 
+export type CatalogCategoryUsage = 'WITH_PRODUCTS' | 'WITHOUT_PRODUCTS';
+
 export type CatalogStatus = 'ACTIVE' | 'INACTIVE';
 
 export type CatalogCategoryInput = {
@@ -97,6 +99,26 @@ export type CatalogError = {
     message: string;
 };
 
+export type CatalogCategoryPage = {
+    items: Array<CatalogCategory>;
+    page: number;
+    pageSize: number;
+    /**
+     * Số kết quả thỏa các bộ lọc trước khi phân trang.
+     */
+    total: number;
+};
+
+export type CatalogProductPage = {
+    items: Array<CatalogProduct>;
+    page: number;
+    pageSize: number;
+    /**
+     * Số kết quả thỏa các bộ lọc trước khi phân trang.
+     */
+    total: number;
+};
+
 export type Login = unknown;
 
 export type Logout = unknown;
@@ -139,6 +161,10 @@ export type LoginWritable = unknown;
  * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
  */
 export type AuthAcceptLanguage = string;
+
+export type CatalogPageNumber = number;
+
+export type CatalogPageSize = number;
 
 export type LoginData = {
     body: AuthCredentialsWritable;
@@ -329,11 +355,26 @@ export type ListCategoriesData = {
         'Accept-Language'?: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        /**
+         * Tìm chuỗi con trong tên hoặc mô tả, không phân biệt thường hoa.
+         */
+        q?: string;
+        /**
+         * Lọc danh mục có hoặc chưa có sản phẩm.
+         */
+        usage?: CatalogCategoryUsage;
+    };
     url: '/api/catalog/categories';
 };
 
 export type ListCategoriesErrors = {
+    /**
+     * Tham số phân trang, tìm kiếm hoặc lọc không hợp lệ.
+     */
+    400: CatalogError;
     /**
      * Phiên đăng nhập không hợp lệ.
      */
@@ -350,7 +391,7 @@ export type ListCategoriesResponses = {
     /**
      * Thao tác thành công.
      */
-    200: Array<CatalogCategory>;
+    200: CatalogCategoryPage;
 };
 
 export type ListCategoriesResponse = ListCategoriesResponses[keyof ListCategoriesResponses];
@@ -554,11 +595,24 @@ export type ListProductsData = {
         'Accept-Language'?: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        /**
+         * Tìm chuỗi con trong tên hoặc SKU, không phân biệt thường hoa.
+         */
+        q?: string;
+        categoryId?: string;
+        status?: CatalogStatus;
+    };
     url: '/api/catalog/products';
 };
 
 export type ListProductsErrors = {
+    /**
+     * Tham số phân trang, tìm kiếm hoặc lọc không hợp lệ.
+     */
+    400: CatalogError;
     /**
      * Phiên đăng nhập không hợp lệ.
      */
@@ -575,7 +629,7 @@ export type ListProductsResponses = {
     /**
      * Thao tác thành công.
      */
-    200: Array<CatalogProduct>;
+    200: CatalogProductPage;
 };
 
 export type ListProductsResponse = ListProductsResponses[keyof ListProductsResponses];

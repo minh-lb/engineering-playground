@@ -1,19 +1,14 @@
 import { Alert, App, Button, Form, Input, Modal, Select, Space } from "antd";
-import Link from "next/link";
-
 import type { CatalogProduct, CatalogProductInput } from "@/lib/api/generated/types.gen";
-import { useCatalogText, useCategories, useProductEditor } from "../hooks/use-catalog";
-import { catalogRoutes } from "../utils/catalog-routes";
+import { useCatalogText, useProductEditor } from "../hooks/use-catalog";
 import { describeError } from "../utils/errors";
 import { isPrice, isSku } from "../utils/validation";
-import { CatalogLoadState } from "./catalog-load-state";
+import { CategorySelect } from "./category-select";
 
 export function ProductEditor({ product, onClose }: { product?: CatalogProduct; onClose: () => void }) {
   const { t } = useCatalogText();
   const { message } = App.useApp();
-  const categories = useCategories();
   const save = useProductEditor(product?.id);
-  const canSave = Boolean(categories.data?.length) && !categories.isError;
 
   return (
     <Modal
@@ -25,11 +20,6 @@ export function ProductEditor({ product, onClose }: { product?: CatalogProduct; 
       keyboard={!save.isPending}
       mask={{ closable: !save.isPending }}
     >
-      {!categories.data || categories.isError ? (
-        <CatalogLoadState error={categories.error} retry={() => void categories.refetch()} />
-      ) : !canSave ? (
-        <Alert type="warning" showIcon title={t.noCategoryForProduct} action={<Link href={catalogRoutes.categories}>{t.categories}</Link>} />
-      ) : null}
       <Form<CatalogProductInput>
         layout="vertical"
         autoComplete="off"
@@ -40,7 +30,7 @@ export function ProductEditor({ product, onClose }: { product?: CatalogProduct; 
         }}
         scrollToFirstError={{ focus: true }}
         onFinish={(fields) => {
-          if (save.isPending || !canSave) return;
+          if (save.isPending) return;
           save.mutate({
             name: fields.name.trim(), sku: fields.sku.trim(), description: fields.description?.trim() ?? "",
             categoryId: fields.categoryId, price: fields.price.trim(), status: fields.status,
@@ -62,11 +52,7 @@ export function ProductEditor({ product, onClose }: { product?: CatalogProduct; 
           <Input maxLength={100} />
         </Form.Item>
         <Form.Item name="categoryId" label={t.category} rules={[{ required: true, message: t.required }]}>
-          <Select
-            virtual={false}
-            loading={categories.isPending}
-            options={categories.data?.map((category) => ({ value: category.id, label: category.name }))}
-          />
+          <CategorySelect label={t.category} initialName={product?.categoryName} />
         </Form.Item>
         <Form.Item name="description" label={t.description}>
           <Input.TextArea rows={3} maxLength={10_000} />
@@ -83,7 +69,7 @@ export function ProductEditor({ product, onClose }: { product?: CatalogProduct; 
         {save.isError && <Alert type="error" showIcon title={describeError(save.error, t.saveError, t)} />}
         <Space className="catalog-form-actions" wrap>
           <Button onClick={onClose}>{t.cancel}</Button>
-          <Button type="primary" htmlType="submit" disabled={!canSave} loading={save.isPending}>{t.save}</Button>
+          <Button type="primary" htmlType="submit" loading={save.isPending}>{t.save}</Button>
         </Space>
       </Form>
     </Modal>
