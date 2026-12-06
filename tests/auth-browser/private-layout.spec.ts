@@ -24,6 +24,8 @@ test('Trang riêng tư có đầu trang, nội dung và chân trang trên deskto
     await expect(page.getByRole('banner').getByRole('button', { name: 'Đăng xuất' })).toBeVisible();
     await expect(page.getByRole('main').getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
+    const brand = await page.getByRole('banner').getByText('Engineering Playground').boundingBox();
+    expect(brand?.x).toBeGreaterThanOrEqual(16);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 });

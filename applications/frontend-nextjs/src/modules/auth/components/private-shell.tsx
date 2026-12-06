@@ -19,13 +19,15 @@ export function PrivateShell({ locale, email, controls, children }: PrivateShell
   return (
     <Layout className="private-shell" lang={locale}>
       <Header className="private-header">
-        <Flex className="private-width private-nav" justify="space-between" align="center" wrap="wrap" gap="middle">
-          <div className="private-identity">
-            <strong>Engineering Playground</strong>
-            <p>{email}</p>
-          </div>
-          <Flex align="center" wrap="wrap" gap="middle">{controls}</Flex>
-        </Flex>
+        <div className="private-width private-nav">
+          <Flex justify="space-between" align="center" wrap="wrap" gap="middle">
+            <div className="private-identity">
+              <strong>Engineering Playground</strong>
+              <p>{email}</p>
+            </div>
+            <Flex align="center" wrap="wrap" gap="middle">{controls}</Flex>
+          </Flex>
+        </div>
       </Header>
       <Content className="private-width private-content">{children}</Content>
       <Footer className="private-footer">
