@@ -1,0 +1,17 @@
+export const login = {
+  login: "Đăng nhập",
+  intro: "Đăng nhập để vào khu vực thực hành.",
+  password: "Mật khẩu",
+  emailRequired: "Nhập email của bạn.",
+  emailInvalid: "Nhập địa chỉ email hợp lệ.",
+  passwordRequired: "Nhập mật khẩu của bạn.",
+  loginInvalid: "Email hoặc mật khẩu không đúng.",
+  loginMalformed: "Email hoặc mật khẩu không đúng định dạng.",
+  requestRejected: "Không thể gửi yêu cầu. Hãy mở lại trang đăng nhập rồi thử lại.",
+  tooManyAttempts: "Bạn đã thử quá nhiều lần. Vui lòng đợi rồi thử lại.",
+  loginUnavailable: "Dịch vụ đăng nhập tạm thời không khả dụng. Vui lòng thử lại.",
+  mockSuccess: "Đăng nhập thử thành công. Chế độ mô phỏng không tạo phiên đăng nhập.",
+  or: "hoặc",
+  keycloak: "Đăng nhập bằng Keycloak",
+  ssoError: "Không thể đăng nhập bằng Keycloak. Vui lòng thử lại.",
+};
