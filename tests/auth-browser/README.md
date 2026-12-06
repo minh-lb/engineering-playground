@@ -1,0 +1,43 @@
+# Kịch bản E2E đăng nhập
+
+Chạy trên stack Docker Compose với tài khoản demo trong [README](../../README.md#đăng-nhập-thử). Mỗi hàng ghi điều cần làm và kết quả mà Playwright kiểm tra. HTTP 401 nghĩa là yêu cầu không được xác thực.
+
+## Email, mật khẩu và đăng xuất
+
+[Test Playwright](./password-login.spec.ts)
+
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở bảng điều khiển khi chưa đăng nhập | Chuyển về trang đăng nhập (`/login`). |
+| 2 | Nhập sai mật khẩu rồi bấm Đăng nhập | Ứng dụng từ chối (HTTP 401) và vẫn ở trang đăng nhập. |
+| 3 | Nhập đúng mật khẩu rồi bấm Đăng nhập | Mở `/dashboard` và thấy tiêu đề **Bảng điều khiển**. |
+| 4 | Kiểm tra hồ sơ và cookie của phiên vừa tạo | API trả đúng email. Cookie không đọc được bằng JavaScript và không được gửi sang Keycloak. |
+| 5 | Tải lại bảng điều khiển rồi đăng xuất | Tải lại vẫn vào được bảng điều khiển. Đăng xuất đưa về `/login`; cookie phiên cũ bị từ chối (HTTP 401). |
+
+## Đăng nhập Keycloak và dùng lại hồ sơ
+
+[Test Playwright](./keycloak-session.spec.ts)
+
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Chuẩn bị giữ lượt chuyển hướng từ Keycloak | Lượt chuyển hướng được giữ lại để trình duyệt khác thử trước; kết quả được kiểm tra ở bước 2. |
+| 2 | Đăng nhập Keycloak trong trình duyệt ban đầu | Trình duyệt khác bị chuyển về trang báo lỗi SSO. Trình duyệt ban đầu vào bảng điều khiển và nhận đúng hồ sơ SSO. |
+| 3 | Dùng lại liên kết trả về từ Keycloak đã được xử lý | Ứng dụng từ chối, kể cả khi có cookie tạm ban đầu. Trình duyệt khác vẫn chưa có phiên (HTTP 401). |
+| 4 | Đăng nhập Keycloak trong phiên trình duyệt khác | Vào được bảng điều khiển và nhận lại cùng ID người dùng. |
+
+## Bảo vệ trang đăng nhập
+
+[Test Playwright](./login-security-headers.spec.ts)
+
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở trang đăng nhập và kiểm tra chính sách bảo vệ | Trang tải thành công, không cho nhúng, không tự đoán loại nội dung, không gửi địa chỉ trang nguồn và không được lưu trong bộ nhớ đệm. |
+
+## Từ chối lượt quay về từ Keycloak không hợp lệ
+
+[Test Playwright](./invalid-sso-callback.spec.ts)
+
+| Bước | Thao tác | Kết quả mong đợi |
+| --- | --- | --- |
+| 1 | Mở đường dẫn trả về từ Keycloak với dữ liệu không hợp lệ | Chuyển về trang đăng nhập với dấu hiệu lỗi SSO (`/login?error=sso`). |
+| 2 | Kiểm tra phiên sau khi SSO thất bại | Ứng dụng báo chưa đăng nhập (HTTP 401). |
