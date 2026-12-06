@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Table, Tag, type TableColumnsType } from "antd";
+import { Alert, Button, Table, Typography, type TableColumnsType } from "antd";
 import { useState } from "react";
 
 import type { AuditSummary } from "@/lib/api/generated/types.gen";
@@ -10,6 +10,7 @@ import { readAuditPage, type AuditFilters as Query } from "./audit-api";
 import { AuditDetail } from "./audit-detail";
 import { AuditFilters } from "./audit-filters";
 import { formatTime } from "./audit-helpers";
+import { auditMessage } from "./audit-message";
 import { auditText } from "./audit-text";
 
 export function AuditView({ userId }: { userId: string }) {
@@ -23,17 +24,17 @@ export function AuditView({ userId }: { userId: string }) {
     retry: false,
   });
   const columns: TableColumnsType<AuditSummary> = [
-    { title: t.time, key: "time", width: 185, render: (_, row) => formatTime(row.createdAt, locale) },
-    { title: t.actor, key: "actor", render: (_, row) => row.actorIdentifier ?? t.unknown },
-    { title: t.module, key: "module", width: 135, render: (_, row) => t.modules[row.module] },
-    { title: t.action, key: "action", width: 165, render: (_, row) => <>
-      {t.actions[row.action]}{row.eventName && <><br /><small>{row.eventName}</small></>}
-    </> },
-    { title: t.resource, key: "resource", render: (_, row) => [t.resources[row.resourceType], row.resourceId].filter(Boolean).join(" · ") },
-    { title: t.status, key: "status", width: 110, render: (_, row) =>
-      <Tag color={row.status === "SUCCESS" ? "green" : "red"}>{t.statuses[row.status]}</Tag> },
-    { key: "details", width: 90, render: (_, row) =>
-      <Button type="link" onClick={() => select(row.id)}>{t.details}</Button> },
+    { title: t.time, key: "time", width: 180, render: (_, row) => formatTime(row.createdAt, locale) },
+    { title: t.actor, key: "actor", width: 200, render: (_, row) =>
+      <span style={{ overflowWrap: "anywhere" }}>{row.actorIdentifier ?? t.unknown}</span> },
+    { title: t.content, key: "message", render: (_, row) => (
+      <div style={{ overflowWrap: "anywhere" }}>
+        <div>{auditMessage(row, locale)}</div>
+        {row.resourceId && <Typography.Text type="secondary">{row.resourceId}</Typography.Text>}
+      </div>
+    ) },
+    { title: t.actionsColumn, key: "details", width: 100, render: (_, row) =>
+      <Button type="link" aria-haspopup="dialog" onClick={() => select(row.id)}>{t.details}</Button> },
   ];
   return (
     <section aria-labelledby="audit-title">
@@ -44,7 +45,7 @@ export function AuditView({ userId }: { userId: string }) {
         <>
           {list.isPending && <div role="status">{t.loading}</div>}
           <Table<AuditSummary> columns={columns} dataSource={list.data?.items ?? []} size="small"
-            rowKey="id" loading={list.isFetching} scroll={{ x: 1050 }}
+            rowKey="id" loading={list.isFetching} scroll={{ x: 680 }}
             locale={{ emptyText: list.isPending ? " " : t.empty }}
             pagination={{ current: query.page, pageSize: query.pageSize, total: list.data?.total ?? 0,
               showSizeChanger: true, pageSizeOptions: [10, 20, 50],

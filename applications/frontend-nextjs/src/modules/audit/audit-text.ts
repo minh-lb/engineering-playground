@@ -2,6 +2,7 @@ export const auditText = {
   vi: {
     title: "Nhật ký hoạt động", time: "Thời gian", actor: "Người thực hiện",
     module: "Module", action: "Thao tác", resource: "Đối tượng",
+    content: "Nội dung", actionsColumn: "Hành động",
     eventName: "Tên sự kiện", eventSource: "Nguồn sự kiện",
     status: "Trạng thái", unknown: "Chưa xác định", all: "Tất cả",
     search: "Mã người dùng hoặc đối tượng", userId: "ID người dùng",
@@ -13,6 +14,12 @@ export const auditText = {
     invalidRange: "Thời điểm kết thúc phải bằng hoặc sau thời điểm bắt đầu.",
     invalidUser: "ID người dùng phải có dạng UUID.",
     invalidEventName: "Dùng tên sự kiện như UpdateProduct (phân biệt hoa/thường).",
+    eventMessages: {
+      PasswordLogin: "Đăng nhập bằng mật khẩu", StartSso: "Bắt đầu đăng nhập SSO",
+      CompleteSso: "Hoàn tất đăng nhập SSO", UpdateUserPreferences: "Cập nhật tùy chọn tài khoản",
+      UploadProductImages: "Tải ảnh sản phẩm", SetPrimaryProductImage: "Đổi ảnh đại diện",
+      DeleteProductImage: "Xóa ảnh sản phẩm",
+    },
     actions: { LOGIN: "Đăng nhập", LOGOUT: "Đăng xuất", CREATE: "Tạo", UPDATE: "Cập nhật", DELETE: "Xóa" },
     modules: { AUTH: "Xác thực", CATALOG: "Danh mục hàng hóa" },
     statuses: { SUCCESS: "Thành công", FAILURE: "Thất bại" },
@@ -25,6 +32,7 @@ export const auditText = {
   en: {
     title: "Activity log", time: "Time", actor: "Actor",
     module: "Module", action: "Action", resource: "Resource",
+    content: "Message", actionsColumn: "Actions",
     eventName: "Event name", eventSource: "Event source",
     status: "Status", unknown: "Unknown", all: "All",
     search: "User or resource ID", userId: "User ID",
@@ -36,6 +44,12 @@ export const auditText = {
     invalidRange: "The end time must not be before the start time.",
     invalidUser: "User ID must be a UUID.",
     invalidEventName: "Use an event name like UpdateProduct (case sensitive).",
+    eventMessages: {
+      PasswordLogin: "Sign in with password", StartSso: "Start SSO sign-in",
+      CompleteSso: "Complete SSO sign-in", UpdateUserPreferences: "Update account preferences",
+      UploadProductImages: "Upload product images", SetPrimaryProductImage: "Set primary product image",
+      DeleteProductImage: "Delete product image",
+    },
     actions: { LOGIN: "Sign in", LOGOUT: "Sign out", CREATE: "Create", UPDATE: "Update", DELETE: "Delete" },
     modules: { AUTH: "Authentication", CATALOG: "Catalog" },
     statuses: { SUCCESS: "Success", FAILURE: "Failure" },

@@ -64,7 +64,7 @@ test('Quản trị viên lọc, phân trang và xem so sánh trước/sau; khôn
 
     // Bước 3. Mở trang, tìm ID và mở chi tiết cập nhật.
     // Mong đợi: Giá 10.00 → 12.50, có mã truy vết nhưng không lưu mô tả thô.
-    await test.step('3. Xem bảng và so sánh trước/sau trên trình duyệt', async () => {
+    await test.step('3. Đọc thông báo thành công/thất bại và mở chi tiết so sánh', async () => {
       await page.goto('/dashboard');
       await page.getByRole('link', { name: 'Nhật ký hoạt động' }).click();
       await expect(page.getByRole('heading', { name: 'Nhật ký hoạt động' })).toBeVisible();
@@ -72,7 +72,9 @@ test('Quản trị viên lọc, phân trang và xem so sánh trước/sau; khôn
       await page.getByLabel('Tên sự kiện').fill('UpdateProduct');
       await page.getByRole('button', { name: 'Áp dụng' }).click();
       const update = page.getByRole('row').filter({ hasText: 'Cập nhật' }).filter({ hasText: productId! });
-      await expect(page.getByText('CreateProduct', { exact: true })).toHaveCount(0);
+      await expect(page.getByRole('columnheader')).toHaveText(['Thời gian', 'Người thực hiện', 'Nội dung', 'Hành động']);
+      await expect(update.getByText('Cập nhật sản phẩm: Thành công', { exact: true })).toBeVisible();
+      await expect(page.getByText('Tạo sản phẩm: Thành công', { exact: true })).toHaveCount(0);
       await update.getByRole('button', { name: 'Chi tiết' }).click();
       const dialog = page.getByRole('dialog', { name: 'Chi tiết' });
       await expect(dialog.getByText('UpdateProduct', { exact: true })).toBeVisible();
@@ -86,6 +88,12 @@ test('Quản trị viên lọc, phân trang và xem so sánh trước/sau; khôn
       const { id } = (await matching.json()).items[0];
       const detail = await api.get(`/api/audit-logs/${id}`);
       expect(await detail.text()).not.toContain(privateText);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await page.getByRole('button', { name: 'Xóa bộ lọc' }).click();
+      await page.getByLabel('Mã người dùng hoặc đối tượng').fill(categoryId!);
+      await page.getByRole('button', { name: 'Áp dụng' }).click();
+      await expect(page.getByText('Xóa danh mục: Thất bại', { exact: true })).toBeVisible();
     });
 
     // Bước 4. Xóa sản phẩm và đọc lại lịch sử. Mong đợi: CREATE, UPDATE và DELETE còn đầy đủ.

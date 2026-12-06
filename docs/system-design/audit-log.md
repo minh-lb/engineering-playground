@@ -66,7 +66,7 @@ sequenceDiagram
     end
 ```
 
-Frontend hỗ trợ lọc theo **Tên sự kiện** chính xác (ví dụ `UpdateProduct`), module, thao tác, trạng thái, ID người dùng, khoảng thời gian và tìm theo mã đối tượng/người dùng. Các điều kiện kết hợp theo AND. Khi áp dụng/xóa bộ lọc, trang quay về 1; bộ lọc được xử lý tại server. Backend vẫn trả 401/403 nếu gọi API trực tiếp mà thiếu phiên/quyền.
+Bảng dùng ba cột thông tin (Thời gian, Người thực hiện, Nội dung) và cột Hành động mở chi tiết. Nội dung được dịch từ trường sự kiện và kết quả, không hiển thị payload của request. Frontend hỗ trợ lọc theo **Tên sự kiện** chính xác (ví dụ `UpdateProduct`), module, thao tác, trạng thái, ID người dùng, khoảng thời gian và tìm theo mã đối tượng/người dùng. Các điều kiện kết hợp theo AND. Khi áp dụng/xóa bộ lọc, trang quay về 1; bộ lọc được xử lý tại server. Backend vẫn trả 401/403 nếu gọi API trực tiếp mà thiếu phiên/quyền.
 
 ## Dữ liệu, phân quyền và vận hành
 
