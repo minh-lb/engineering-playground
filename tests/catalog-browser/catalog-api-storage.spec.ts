@@ -16,6 +16,14 @@ function compose(service: string, args: string[]) {
   }).trim();
 }
 
+function listedKeys(prefix: string): string[] {
+  // The pinned LocalStack may omit KeyCount for an empty listing. Check actual keys.
+  const result: { Contents?: Array<{ Key: string }> } = JSON.parse(compose('localstack-s3', [
+    'awslocal', 's3api', 'list-objects-v2', '--bucket', bucket, '--prefix', prefix, '--output', 'json',
+  ]));
+  return (result.Contents ?? []).map(({ Key }) => Key);
+}
+
 test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa object khỏi S3', async ({ playwright, baseURL }) => {
   const guest = await playwright.request.newContext({ baseURL });
   const api = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL!, 'Accept-Language': 'en' } });
@@ -102,6 +110,7 @@ test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa ob
         const size = compose('localstack-s3', ['awslocal', 's3api', 'head-object', '--bucket', bucket, '--key', objectKey,
           '--query', 'ContentLength', '--output', 'text']);
         expect(Number(size)).toBe(bytes.length);
+        expect(listedKeys(objectKey)).toContain(objectKey);
       }
     });
 
@@ -113,8 +122,7 @@ test('API bảo vệ ảnh, lưu đúng dữ liệu trong PostgreSQL và xóa ob
       expect((await removed.json()).images).toEqual([expect.objectContaining({ id: secondImageId, isPrimary: true })]);
       expect((await api.get(`${imagesPath}/${firstImageId}/content`)).status()).toBe(404);
       if (useCompose) {
-        await expect.poll(() => compose('localstack-s3', ['awslocal', 's3api', 'list-objects-v2', '--bucket', bucket,
-          '--prefix', objectKey!, '--query', 'KeyCount', '--output', 'text']), { timeout: 20_000 }).toBe('0');
+        await expect.poll(() => listedKeys(objectKey!), { timeout: 20_000 }).not.toContain(objectKey);
       }
       expect((await api.delete(productPath)).status()).toBe(204);
       expect((await api.get(productPath)).status()).toBe(404);

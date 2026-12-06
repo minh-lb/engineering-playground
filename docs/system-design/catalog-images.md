@@ -1,5 +1,7 @@
 # Lưu và hiển thị ảnh sản phẩm
 
+Xem thêm [thiết kế dữ liệu danh mục và sản phẩm](../db-design/catalog.md).
+
 ## Kiến trúc
 
 ```mermaid
@@ -58,7 +60,7 @@ sequenceDiagram
     end
 ```
 
-Danh sách hiển thị ảnh đại diện; trang chi tiết hiển thị các ảnh của sản phẩm. Frontend dựng đường dẫn nội dung từ hai ID; không nhận object key hay URL S3. URL của ứng dụng không cấp quyền riêng và không có thời hạn như presigned URL: backend yêu cầu phiên hợp lệ ở lần tải. Backend trả `Cache-Control: private, no-store` cho catalog và nội dung ảnh để trình duyệt hoặc proxy không tái sử dụng bản sao đã tải.
+Danh sách hiển thị ảnh đại diện; hộp thoại chi tiết hiển thị các ảnh của sản phẩm. Mở hộp thoại bằng biểu tượng con mắt (**Chi tiết**) trong cột **Thao tác** của dòng sản phẩm. Frontend dựng đường dẫn nội dung từ hai ID; không nhận object key hay URL S3. URL của ứng dụng không cấp quyền riêng và không có thời hạn như presigned URL: backend yêu cầu phiên hợp lệ ở lần tải. Backend trả `Cache-Control: private, no-store` cho catalog và nội dung ảnh để trình duyệt hoặc proxy không tái sử dụng bản sao đã tải.
 
 ## Hợp đồng API
 
@@ -97,12 +99,12 @@ Xem schema yêu cầu, phản hồi và mã lỗi ở [OpenAPI](../../applicatio
 | `S3_ENDPOINT` | `http://localstack-s3:4566` |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | `test` / `test`, chỉ dùng local. |
 
-Compose dùng LocalStack Community `4.14.0` chỉ để phát triển; không cần token LocalStack hay tài khoản AWS. Bucket được tạo tự động khi service sẵn sàng. Không công bố cổng S3 ra máy host. Bản Community không giữ bucket hoặc ảnh qua lần khởi động lại emulator; bucket trống được tạo lại, còn metadata trong PostgreSQL vẫn tồn tại. Khi đó trang hiển thị ảnh không khả dụng: xóa ảnh cũ từ trang chi tiết và tải lại. Không dùng phiên bản emulator này hoặc giá trị giả trên môi trường triển khai thật.
+Compose dùng LocalStack Community `4.14.0` chỉ để phát triển; không cần token LocalStack hay tài khoản AWS. Bucket được tạo tự động khi service sẵn sàng. Không công bố cổng S3 ra máy host. Bản Community không giữ bucket hoặc ảnh qua lần khởi động lại emulator; bucket trống được tạo lại, còn metadata trong PostgreSQL vẫn tồn tại. Khi đó trang hiển thị ảnh không khả dụng: xóa ảnh cũ trong hộp thoại chi tiết và tải lại. Không dùng phiên bản emulator này hoặc giá trị giả trên môi trường triển khai thật.
 
 ## Kiểm chứng local
 
 1. Chạy `docker compose up -d --build --wait` từ `applications/`. Mở `http://localhost:3000/login` và đăng nhập bằng [tài khoản demo](../../README.md#đăng-nhập-thử).
-2. Tạo danh mục và sản phẩm, tải ít nhất hai ảnh hợp lệ. Cả hai hiển thị trên chi tiết; chọn một ảnh đại diện rồi kiểm tra trên danh sách.
+2. Tạo danh mục và sản phẩm. Ở dòng sản phẩm, bấm biểu tượng con mắt (**Chi tiết**), tải ít nhất hai ảnh hợp lệ và xác nhận cả hai hiện trong hộp thoại. Chọn một ảnh đại diện rồi kiểm tra ảnh đó trên danh sách.
 3. Đối chiếu object trong bucket với metadata:
 
    ```sh

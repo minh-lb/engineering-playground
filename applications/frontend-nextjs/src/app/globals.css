@@ -173,8 +173,6 @@ body { margin: 0; min-height: 100vh; }
 }
 
 .catalog-grid li { min-width: 0; overflow-wrap: anywhere; }
-.catalog-grid h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; white-space: normal; }
-.catalog-grid .ant-card-head-title { white-space: normal; }
 
 .catalog-image-frame {
   display: grid;
@@ -193,3 +191,17 @@ body { margin: 0; min-height: 100vh; }
 .catalog-image-actions, .catalog-form-actions, .catalog-previews { margin-top: .75rem; }
 .catalog-upload { margin-bottom: .75rem; }
 .catalog-upload input { min-width: 0; max-width: 100%; font: inherit; }
+
+.catalog-table-scroll {
+  overflow-x: auto;
+  border-radius: .5rem;
+}
+
+.catalog-table-scroll .ant-table-wrapper {
+  min-width: 31rem;
+  overflow-wrap: anywhere;
+}
+
+.catalog-table-scroll--products .ant-table-wrapper { min-width: 52rem; }
+.catalog-image-frame--compact { min-height: 3rem; margin: 0; font-size: .75rem; }
+.catalog-image-frame--compact img { height: 3rem; }

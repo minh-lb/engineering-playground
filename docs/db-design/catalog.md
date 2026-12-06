@@ -1,5 +1,7 @@
 # Cơ sở dữ liệu danh mục và sản phẩm
 
+[← Tổng quan cơ sở dữ liệu](../db-design.md)
+
 PostgreSQL là nguồn chính cho sản phẩm, danh mục và metadata ảnh. Nội dung ảnh được lưu riêng tại S3.
 
 ```mermaid
@@ -73,7 +75,7 @@ erDiagram
 
 - Khóa chính và unique tạo index cho các định danh, SKU và object key. Index `products(category_id)` hỗ trợ lọc theo danh mục; `product_images(product_id, created_at, id)` hỗ trợ đọc ảnh theo thứ tự ổn định. Index trên `catalog_object_cleanup(available_at)` hỗ trợ lấy tác vụ đến hạn.
 - Index unique một phần theo `product_id` khi `is_primary` đúng bảo đảm tối đa một ảnh đại diện ở mức cơ sở dữ liệu.
-- Khóa ngoại từ sản phẩm dùng `ON DELETE RESTRICT`: không được xóa danh mục đang được tham chiếu. Khóa ngoại từ ảnh dùng `ON DELETE CASCADE`: xóa sản phẩm loại bỏ metadata ảnh liên quan. Backend ghi việc xóa object vào hàng đợi trong cùng giao dịch; xem [thiết kế lưu trữ ảnh](images.md#xử-lý-lỗi-và-nhất-quán).
+- Khóa ngoại từ sản phẩm dùng `ON DELETE RESTRICT`: không được xóa danh mục đang được tham chiếu. Khóa ngoại từ ảnh dùng `ON DELETE CASCADE`: xóa sản phẩm loại bỏ metadata ảnh liên quan. Backend ghi việc xóa object vào hàng đợi trong cùng giao dịch; xem [thiết kế lưu trữ ảnh](../system-design/catalog-images.md#xử-lý-lỗi-và-nhất-quán).
 - Backend giới hạn 5 ảnh mỗi sản phẩm và khóa sản phẩm khi kiểm tra số lượng để không vượt giới hạn khi upload đồng thời.
 - TypeORM chạy [migration catalog](../../applications/backend-nestjs/src/database/migrations/1796480000002-catalog.ts) khi backend khởi động. Khi rollback, migration xóa bảng theo thứ tự hàng đợi, metadata ảnh, sản phẩm, danh mục; không dùng rollback để dọn object S3. PostgreSQL dùng `timestamptz` để các mốc thời gian không phụ thuộc múi giờ máy chạy; các bảng nghiệp vụ giữ các kiểu dữ liệu và độ dài quy định trong issue.
 

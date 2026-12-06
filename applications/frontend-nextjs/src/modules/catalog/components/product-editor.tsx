@@ -63,6 +63,7 @@ export function ProductEditor({ product, onClose }: { product?: CatalogProduct; 
         </Form.Item>
         <Form.Item name="categoryId" label={t.category} rules={[{ required: true, message: t.required }]}>
           <Select
+            virtual={false}
             loading={categories.isPending}
             options={categories.data?.map((category) => ({ value: category.id, label: category.name }))}
           />
@@ -77,7 +78,7 @@ export function ProductEditor({ product, onClose }: { product?: CatalogProduct; 
           <Input inputMode="decimal" maxLength={20} />
         </Form.Item>
         <Form.Item name="status" label={t.status} rules={[{ required: true, message: t.required }]}>
-          <Select options={[{ value: "ACTIVE", label: t.active }, { value: "INACTIVE", label: t.inactive }]} />
+          <Select virtual={false} options={[{ value: "ACTIVE", label: t.active }, { value: "INACTIVE", label: t.inactive }]} />
         </Form.Item>
         {save.isError && <Alert type="error" showIcon title={describeError(save.error, t.saveError, t)} />}
         <Space className="catalog-form-actions" wrap>

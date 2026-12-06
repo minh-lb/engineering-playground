@@ -1,4 +1,5 @@
 export const catalogVi = {
+  detail: "Chi tiết", productDetail: "Chi tiết sản phẩm", categoryDetail: "Chi tiết danh mục", actions: "Thao tác", close: "Đóng", productTable: "Bảng sản phẩm", categoryTable: "Bảng danh mục",
   products: "Sản phẩm", categories: "Danh mục", addProduct: "Thêm sản phẩm", addCategory: "Thêm danh mục",
   editProduct: "Sửa sản phẩm", editCategory: "Sửa danh mục", edit: "Sửa", remove: "Xóa",
   deleteProduct: "Xóa sản phẩm", deleteCategory: "Xóa danh mục", save: "Lưu", cancel: "Hủy",
@@ -17,6 +18,7 @@ export const catalogVi = {
 };
 
 export const catalogEn: typeof catalogVi = {
+  detail: "Details", productDetail: "Product details", categoryDetail: "Category details", actions: "Actions", close: "Close", productTable: "Product table", categoryTable: "Category table",
   products: "Products", categories: "Categories", addProduct: "Add product", addCategory: "Add category",
   editProduct: "Edit product", editCategory: "Edit category", edit: "Edit", remove: "Delete",
   deleteProduct: "Delete product", deleteCategory: "Delete category", save: "Save", cancel: "Cancel",

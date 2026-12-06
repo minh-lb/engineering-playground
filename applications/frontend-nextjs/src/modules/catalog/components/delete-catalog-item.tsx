@@ -1,12 +1,15 @@
 import { Alert, App, Modal } from "antd";
-import { useRouter } from "next/navigation";
 
 import { useCatalogDeletion, useCatalogText } from "../hooks/use-catalog";
-import { catalogRoutes } from "../utils/catalog-routes";
 import { describeError } from "../utils/errors";
 
-export function DeleteCatalogItem({ type, id, onClose }: { type: "category" | "product"; id: string; onClose: () => void }) {
-  const router = useRouter();
+export function DeleteCatalogItem({ type, id, name, onClose, onDeleted = onClose }: {
+  type: "category" | "product";
+  id: string;
+  name: string;
+  onClose: () => void;
+  onDeleted?: () => void;
+}) {
   const { message } = App.useApp();
   const { t } = useCatalogText();
   const remove = useCatalogDeletion(type, id);
@@ -28,11 +31,11 @@ export function DeleteCatalogItem({ type, id, onClose }: { type: "category" | "p
         if (remove.isPending) return;
         remove.mutate(undefined, { onSuccess: () => {
           void message.success(t.deleted);
-          onClose();
-          router.replace(category ? catalogRoutes.categories : catalogRoutes.products);
+          onDeleted();
         } });
       }}
     >
+      <p><strong>{name}</strong></p>
       <p>{t.deletePrompt}</p>
       {remove.isError && <Alert type="error" showIcon title={describeError(remove.error, t.deleteError, t)} />}
     </Modal>

@@ -1,9 +1,11 @@
 "use client";
 
-import { Button, Card, Descriptions, Space } from "antd";
+import { Button, Card, Space } from "antd";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { CategoryDetails } from "../components/category-details";
 import { CatalogLoadState } from "../components/catalog-load-state";
 import { CategoryEditor } from "../components/category-editor";
 import { DeleteCatalogItem } from "../components/delete-catalog-item";
@@ -11,10 +13,10 @@ import { useCatalogText, useCategory } from "../hooks/use-catalog";
 import { catalogRoutes } from "../utils/catalog-routes";
 
 export function CategoryPage({ id }: { id: string }) {
-  const { locale, t } = useCatalogText();
+  const { t } = useCatalogText();
+  const router = useRouter();
   const detail = useCategory(id);
   const [dialog, setDialog] = useState<"edit" | "delete">();
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
   const category = detail.data;
 
   return (
@@ -32,14 +34,15 @@ export function CategoryPage({ id }: { id: string }) {
             </Space>
           </div>
           <Card>
-            <Descriptions column={1} items={[
-              { key: "description", label: t.description, children: category.description || "–" },
-              { key: "created", label: t.created, children: dates.format(new Date(category.createdAt)) },
-              { key: "updated", label: t.updated, children: dates.format(new Date(category.updatedAt)) },
-            ]} />
+            <CategoryDetails category={category} />
           </Card>
           {dialog === "edit" && <CategoryEditor category={category} onClose={() => setDialog(undefined)} />}
-          {dialog === "delete" && <DeleteCatalogItem type="category" id={id} onClose={() => setDialog(undefined)} />}
+          {dialog === "delete" && <DeleteCatalogItem type="category" id={id} name={category.name}
+            onClose={() => setDialog(undefined)}
+            onDeleted={() => {
+              setDialog(undefined);
+              router.replace(catalogRoutes.categories);
+            }} />}
         </>
       )}
     </section>
