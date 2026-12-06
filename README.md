@@ -15,12 +15,13 @@ docker compose up -d --build --wait
 | Swagger UI | http://localhost:8082 |
 | Keycloak (dev) | http://keycloak.localhost:8083 |
 | PostgreSQL | `db-postgresql:5432` trên mạng Compose, không mở cổng ra host |
+| LocalStack S3 | `localstack-s3:4566` trên mạng Compose, không mở cổng ra host |
 
 Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổng lên loopback của máy host. Sửa `frontend-nextjs/src/`, `frontend-nextjs/public/` hoặc `backend-nestjs/src/` không cần build lại image. Khi sửa dependency, cấu hình hoặc các file không được mount, chạy lại `docker compose up -d --build --wait`.
 
 Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
 
-ReDoc và Swagger UI chỉ liệt kê các API xác thực thật của ứng dụng.
+ReDoc và Swagger UI liệt kê các API xác thực, danh mục, sản phẩm và ảnh thực tế của ứng dụng.
 
 ### Giới hạn tài nguyên local
 
@@ -32,6 +33,7 @@ ReDoc và Swagger UI chỉ liệt kê các API xác thực thật của ứng d�
 | `api-docs` | 0,25 | 64 MiB |
 | `swagger-ui` | 0,25 | 128 MiB |
 | `keycloak` | 1 | 1.280 MiB |
+| `localstack-s3` | 1 | 768 MiB |
 
 Đây là mức trần cho từng container dev, không phải mức dành riêng. Mỗi service mặc định giới hạn tối đa 1 CPU để Docker daemon có 1 CPU vẫn tạo được container; khi chạy cùng lúc, các service chia sẻ CPU đó. Kiểm tra mức dùng thực tế với `docker stats`; nếu frontend bị dừng vì hết RAM khi biên dịch, tăng `mem_limit` của riêng service đó.
 
@@ -50,7 +52,7 @@ Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `P
 
 ### Kiểm tra pull request
 
-GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 6 service, kiểm thử đăng nhập trong Chromium, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
+GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 7 service, kiểm thử đăng nhập và quản lý sản phẩm trong Chromium, xác minh lưu/xóa ảnh trên LocalStack S3, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
 
 Để chạy Playwright tại máy, khởi động Compose trước rồi chạy từ thư mục gốc:
 
@@ -61,7 +63,7 @@ npx playwright install chromium
 npm test
 ```
 
-Cấu hình chung ở `tests/playwright.config.ts`; mỗi kịch bản đăng nhập nằm trong một file `*.spec.ts` riêng. Xem [các bước và kết quả mong đợi](tests/auth-browser/README.md) mà không cần đọc mã test.
+Cấu hình chung ở `tests/playwright.config.ts`; các kịch bản được nhóm theo tính năng trong các file `*.spec.ts`. Xem [các bước và kết quả mong đợi](tests/auth-browser/README.md) mà không cần đọc mã test.
 
 ### Đăng nhập thử
 
@@ -77,6 +79,22 @@ Mở `http://localhost:3000/login` (không đổi `localhost` thành `127.0.0.1`
 - [Nghiệp vụ đăng nhập](docs/features/1-authentication.md)
 - [Thiết kế đăng nhập](docs/system-design/1-authentication.md)
 - [Sơ đồ database](docs/db-design.md)
+
+### Quản lý danh mục và sản phẩm
+
+Sau khi đăng nhập, mở [danh mục](http://localhost:3000/categories) để tạo danh mục trước, sau đó mở [sản phẩm](http://localhost:3000/products) để tạo sản phẩm. Trong cột **Thao tác**, bấm biểu tượng con mắt (**Chi tiết**) để mở hộp thoại và quản lý ảnh ngay tại danh sách. Mỗi sản phẩm có tối đa 5 ảnh JPEG, PNG hoặc WebP tĩnh, mỗi ảnh tối đa 5 MiB và 16 triệu điểm ảnh.
+
+Hai bảng phân trang từ server, mặc định 10 dòng. Sản phẩm tìm theo tên hoặc SKU và lọc theo danh mục/trạng thái; danh mục tìm theo tên hoặc mô tả và lọc theo việc đã có sản phẩm.
+
+Compose tự tạo bucket ảnh trên LocalStack S3, không cần tài khoản AWS hoặc token LocalStack. PostgreSQL giữ metadata; LocalStack Community chỉ dùng để thử nghiệm, ảnh mất khi khởi động lại emulator. Có thể xóa metadata ảnh cũ từ giao diện rồi tải lại ảnh. Khi cần xem các object đã lưu, từ `applications/`:
+
+```sh
+docker compose exec localstack-s3 awslocal s3 ls s3://playground-product-images/products/ --recursive
+```
+
+- [Sơ đồ và cấu trúc database catalog](docs/db-design/catalog.md)
+- [Luồng ảnh, cấu hình LocalStack và các bước kiểm chứng](docs/system-design/catalog-images.md)
+- [Video CRUD và ảnh (MP4)](docs/demo/issue-10-catalog.mp4) · [Video phân trang, lọc và tìm kiếm (MP4)](docs/demo/issue-10-catalog-pagination.mp4) · [Kịch bản Playwright](tests/catalog-browser/README.md)
 
 ### Ngôn ngữ và mock frontend
 

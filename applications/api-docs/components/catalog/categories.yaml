@@ -1,0 +1,79 @@
+get:
+  tags: [Catalog]
+  operationId: listCategories
+  summary: Liệt kê danh mục
+  security:
+    - authSession: []
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/CatalogPageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/CatalogPageSize"
+    - in: query
+      name: q
+      description: Tìm chuỗi con trong tên hoặc mô tả, không phân biệt thường hoa.
+      schema: {type: string, maxLength: 100}
+    - in: query
+      name: usage
+      description: Lọc danh mục có hoặc chưa có sản phẩm.
+      schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogCategoryUsage"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogCategoryPage"}
+    "400":
+      description: Tham số phân trang, tìm kiếm hoặc lọc không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "401":
+      description: Phiên đăng nhập không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "503":
+      description: Dịch vụ tạm thời không khả dụng.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+post:
+  tags: [Catalog]
+  operationId: createCategory
+  summary: Tạo danh mục
+  security:
+    - authSession: []
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: "../../openapi.yaml#/components/schemas/CatalogCategoryInput"
+  responses:
+    "201":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogCategory"}
+    "400":
+      description: Dữ liệu không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "401":
+      description: Phiên đăng nhập không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "403":
+      description: Yêu cầu không đến từ origin ứng dụng.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "503":
+      description: Dịch vụ tạm thời không khả dụng.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}

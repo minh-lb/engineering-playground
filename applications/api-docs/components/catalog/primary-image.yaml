@@ -1,0 +1,47 @@
+patch:
+  tags: [Catalog]
+  operationId: setPrimaryProductImage
+  summary: Chọn ảnh đại diện
+  security:
+    - authSession: []
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    - name: imageId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogProduct"}
+    "400":
+      description: Dữ liệu không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "401":
+      description: Phiên đăng nhập không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "403":
+      description: Yêu cầu không đến từ origin ứng dụng.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "404":
+      description: Không tìm thấy tài nguyên.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "503":
+      description: Dịch vụ tạm thời không khả dụng.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}

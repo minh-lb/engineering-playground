@@ -5,7 +5,7 @@ info:
   description: |
     API thực tế của Engineering Playground: đăng nhập bằng email/mật khẩu,
     kiểm tra và kết thúc phiên ứng dụng, đăng nhập SSO với Keycloak và
-    lưu ngôn ngữ theo tài khoản. Lỗi API xác thực hỗ trợ tiếng Việt (mặc định)
+    lưu ngôn ngữ theo tài khoản, quản lý danh mục, sản phẩm và ảnh. Lỗi API xác thực hỗ trợ tiếng Việt (mặc định)
     và tiếng Anh; client nên dựa vào mã lỗi thay vì nội dung đã dịch.
 
     NestJS công bố API tại cổng 8080. Trình duyệt dùng cùng đường dẫn qua
@@ -17,6 +17,8 @@ servers:
 tags:
   - name: Authentication
     description: Đăng nhập, phiên ứng dụng và SSO Keycloak
+  - name: Catalog
+    description: Quản lý sản phẩm, danh mục và ảnh
 paths:
   /api/auth/login:
     $ref: "./components/auth/login.yaml"
@@ -30,6 +32,22 @@ paths:
     $ref: "./components/auth/sso-start.yaml"
   /api/auth/sso/callback:
     $ref: "./components/auth/sso-callback.yaml"
+  /api/catalog/categories:
+    $ref: "./components/catalog/categories.yaml"
+  /api/catalog/categories/{id}:
+    $ref: "./components/catalog/category.yaml"
+  /api/catalog/products:
+    $ref: "./components/catalog/products.yaml"
+  /api/catalog/products/{id}:
+    $ref: "./components/catalog/product.yaml"
+  /api/catalog/products/{id}/images:
+    $ref: "./components/catalog/upload-images.yaml"
+  /api/catalog/products/{id}/images/{imageId}:
+    $ref: "./components/catalog/image.yaml"
+  /api/catalog/products/{id}/images/{imageId}/primary:
+    $ref: "./components/catalog/primary-image.yaml"
+  /api/catalog/products/{id}/images/{imageId}/content:
+    $ref: "./components/catalog/image-content.yaml"
 components:
   securitySchemes:
     authSession:
@@ -45,6 +63,14 @@ components:
       schema:
         type: string
       example: en
+    CatalogPageNumber:
+      in: query
+      name: page
+      schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+    CatalogPageSize:
+      in: query
+      name: pageSize
+      schema: {type: integer, minimum: 1, maximum: 50, default: 10}
   headers:
     AuthContentLanguage:
       description: Ngôn ngữ của phản hồi xác thực.
@@ -106,3 +132,107 @@ components:
         code:
           type: string
           description: Mã lỗi ổn định để ứng dụng xử lý, không phụ thuộc ngôn ngữ.
+    CatalogCategoryUsage:
+      type: string
+      enum: [WITH_PRODUCTS, WITHOUT_PRODUCTS]
+    CatalogStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE]
+    CatalogCategoryInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 255}
+        description: {type: string, maxLength: 10000}
+    CatalogCategoryPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 1, maxLength: 255}
+        description: {type: string, maxLength: 10000}
+    CatalogCategory:
+      type: object
+      required: [id, name, description, createdAt, updatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    CatalogProductInput:
+      type: object
+      additionalProperties: false
+      required: [categoryId, name, sku, price]
+      properties:
+        categoryId: {type: string, format: uuid}
+        name: {type: string, minLength: 1, maxLength: 255}
+        sku: {type: string, minLength: 1, maxLength: 100, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"}
+        description: {type: string, maxLength: 10000}
+        price: {type: string, pattern: '^(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?$'}
+        status: {$ref: "#/components/schemas/CatalogStatus"}
+    CatalogProductPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        categoryId: {type: string, format: uuid}
+        name: {type: string, minLength: 1, maxLength: 255}
+        sku: {type: string, minLength: 1, maxLength: 100, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"}
+        description: {type: string, maxLength: 10000}
+        price: {type: string, pattern: '^(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?$'}
+        status: {$ref: "#/components/schemas/CatalogStatus"}
+    CatalogProduct:
+      type: object
+      required: [id, categoryId, categoryName, name, sku, description, price, status, createdAt, updatedAt, images]
+      properties:
+        categoryId: {type: string, format: uuid}
+        name: {type: string, minLength: 1, maxLength: 255}
+        sku: {type: string, minLength: 1, maxLength: 100, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"}
+        description: {type: string, maxLength: 10000}
+        price: {type: string, pattern: '^(0|[1-9][0-9]{0,16})(\.[0-9]{1,2})?$'}
+        status: {$ref: "#/components/schemas/CatalogStatus"}
+        id: {type: string, format: uuid}
+        categoryName: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        images:
+          type: array
+          items: {$ref: "#/components/schemas/CatalogProductImage"}
+    CatalogProductImage:
+      type: object
+      required: [id, contentType, sizeBytes, isPrimary, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        contentType: {type: string, enum: [image/png, image/jpeg, image/webp]}
+        sizeBytes: {type: integer, minimum: 1, maximum: 5242880}
+        isPrimary: {type: boolean}
+        createdAt: {type: string, format: date-time}
+    CatalogError:
+      type: object
+      required: [statusCode, message]
+      properties:
+        statusCode: {type: integer}
+        code: {type: string}
+        message: {type: string}
+    CatalogCategoryPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/CatalogCategory"}
+        page: {type: integer, minimum: 1, maximum: 1000000}
+        pageSize: {type: integer, minimum: 1, maximum: 50}
+        total: {type: integer, minimum: 0, description: Số kết quả thỏa các bộ lọc trước khi phân trang.}
+    CatalogProductPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/CatalogProduct"}
+        page: {type: integer, minimum: 1, maximum: 1000000}
+        pageSize: {type: integer, minimum: 1, maximum: 50}
+        total: {type: integer, minimum: 0, description: Số kết quả thỏa các bộ lọc trước khi phân trang.}

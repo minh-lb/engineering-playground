@@ -51,6 +51,8 @@ services:
     depends_on:
       db-postgresql:
         condition: service_healthy
+      localstack-s3:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8080:3000"
     environment:
@@ -60,6 +62,11 @@ services:
       PGDATABASE: playground
       PGUSER: playground
       PGPASSWORD: ${POSTGRES_PASSWORD:-playground_local}
+      S3_BUCKET: playground-product-images
+      S3_REGION: us-east-1
+      S3_ENDPOINT: http://localstack-s3:4566
+      S3_ACCESS_KEY_ID: test
+      S3_SECRET_ACCESS_KEY: test
       APP_ORIGIN: http://localhost:3000
       KEYCLOAK_ISSUER: http://keycloak.localhost:8083/realms/engineering-playground
       KEYCLOAK_INTERNAL_ORIGIN: http://keycloak:8080
@@ -91,6 +98,25 @@ services:
       timeout: 3s
       retries: 10
       start_period: 15s
+
+  localstack-s3:
+    # Last-generation Community emulator; local/CI only, no auth token.
+    image: localstack/localstack:4.14.0@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
+    cpus: "1.0"
+    mem_limit: 768m
+    environment:
+      SERVICES: s3
+      DISABLE_EVENTS: "1"
+      SKIP_SSL_CERT_DOWNLOAD: "1"
+      S3_BUCKET: playground-product-images
+    volumes:
+      - ./localstack/10-product-images.sh:/etc/localstack/init/ready.d/10-product-images.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'awslocal s3api head-bucket --bucket "$$S3_BUCKET"']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2

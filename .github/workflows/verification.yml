@@ -93,11 +93,21 @@ jobs:
           count=$(docker compose exec -T db-postgresql psql -XAt -v ON_ERROR_STOP=1 \
             -U playground -d playground -c "SELECT count(*) FROM users WHERE email = 'sso@playground.local'")
           test "$count" = 0
-      - name: Verify login, sessions, and Keycloak in Chrome
+      - name: Verify auth and catalog in Chrome
+        id: browser_tests
         working-directory: tests
         env:
           PLAYWRIGHT_CHROME_CHANNEL: chrome
-        run: npm test
+          CATALOG_ASSERT_COMPOSE: "1"
+        run: npm test -- --reporter=line
+      - name: Upload browser failure diagnostics
+        if: failure() && steps.browser_tests.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-failure
+          path: tests/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Verify first SSO login created exactly one stored user
         run: |
           docker compose exec -T db-postgresql psql -XAt -v ON_ERROR_STOP=1 \

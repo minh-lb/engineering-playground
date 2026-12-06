@@ -6,6 +6,13 @@ import {
 import type { OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import {
+  categories,
+  products,
+  productImages,
+  objectCleanup,
+} from '../../catalog/entities/catalog-entities.js';
+import { Catalog1796480000002 } from '../migrations/1796480000002-catalog.js';
+import {
   oidcAttempts,
   sessions,
   users,
@@ -41,10 +48,19 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
       poolErrorHandler: () =>
         this.logger.warn('An idle PostgreSQL connection closed unexpectedly'),
       extra: { statement_timeout: 5000, query_timeout: 6000 },
-      entities: [users, sessions, oidcAttempts],
+      entities: [
+        users,
+        sessions,
+        oidcAttempts,
+        categories,
+        products,
+        productImages,
+        objectCleanup,
+      ],
       migrations: [
         Authentication1796480000000,
         UserPreferredLocale1796480000001,
+        Catalog1796480000002,
       ],
       synchronize: false,
     });

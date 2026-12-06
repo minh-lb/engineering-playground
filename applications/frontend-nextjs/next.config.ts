@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 import { backendOrigin } from "./src/config/backend-origin";
 
 const nextConfig: NextConfig = {
-  experimental: { agentFeedback: true },
+  experimental: { agentFeedback: true, proxyClientMaxBodySize: "26mb" },
   cacheComponents: true,
   poweredByHeader: false,
   async headers() {
@@ -22,10 +22,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async rewrites() {
     return [
-      {
-        source: "/api/auth/:path*",
-        destination: `${backendOrigin()}/api/auth/:path*`,
-      },
+      ...["auth", "catalog"].map((namespace) => ({
+        source: `/api/${namespace}/:path*`,
+        destination: `${backendOrigin()}/api/${namespace}/:path*`,
+      })),
     ];
   },
 };
