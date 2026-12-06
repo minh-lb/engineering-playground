@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { messages } from "@/lib/i18n/messages";
 import { readGuestLocale } from "@/lib/i18n/server";
 import { LocaleProvider } from "@/providers/locale-provider";
+import { AccountMenu } from "../components/account-menu";
 import { LanguageSelector } from "../components/language-selector";
-import { LogoutButton } from "../components/logout-button";
 import { PrivateShell } from "../components/private-shell";
 import { readSession } from "../services/session";
 import { authRoutes } from "../utils/auth-routes";
@@ -32,11 +32,10 @@ export async function PrivateView({ children }: { children: ReactNode }) {
     <LocaleProvider locale={locale}>
       <PrivateShell
         locale={locale}
-        email={session.user.email}
         controls={(
           <>
             <LanguageSelector locale={locale} signedIn />
-            <LogoutButton locale={locale} />
+            <AccountMenu locale={locale} name={session.user.displayName} email={session.user.email} />
           </>
         )}
       >

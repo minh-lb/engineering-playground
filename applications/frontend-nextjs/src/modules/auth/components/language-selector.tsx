@@ -30,10 +30,11 @@ export function LanguageSelector({ locale, signedIn }: { locale: Locale; signedI
 
   return (
     <div className="language-control">
-      <div className="language-field">
+      <div className={signedIn ? "language-field language-field--compact" : "language-field"}>
         <label htmlFor={selectorId}>{tCommon.language}</label>
         <span className="language-choice">
           <LanguageFlag locale={locale} />
+          {signedIn && <span className="language-code" aria-hidden="true">{locale.toUpperCase()}</span>}
           <select
             id={selectorId}
             value={locale}

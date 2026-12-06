@@ -10,4 +10,5 @@ export const common = {
   privateNavigation: "Điều hướng trang riêng tư",
   navOverview: "Tổng quan",
   navSettings: "Cài đặt",
+  accountMenu: "Tài khoản",
 };

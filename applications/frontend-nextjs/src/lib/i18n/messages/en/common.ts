@@ -10,4 +10,5 @@ export const common = {
   privateNavigation: "Private navigation",
   navOverview: "Overview",
   navSettings: "Settings",
+  accountMenu: "Account",
 };
