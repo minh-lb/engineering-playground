@@ -9,7 +9,7 @@ import { parseAuthUser } from "./parse-auth-session";
 export type Credentials = LoginData["body"];
 
 export async function signIn(body: Credentials, locale: Locale) {
-  if (isMockApiEnabled(process.env.NEXT_PUBLIC_AUTH_MOCK)) {
+  if (isMockApiEnabled()) {
     const { mockSignIn } = await import("./mocks/auth");
     return mockSignIn(body);
   }

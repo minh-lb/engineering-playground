@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createAuthMock, mockSignIn } from "../src/modules/auth/services/mocks/auth.ts";
+import { isMockApiEnabled } from "../src/utils/is-mock-api-enabled.ts";
 
 test("mock credentials yield a deterministic typed preview without a session", async () => {
   const body = { email: "mock@playground.local", password: "Playground-mock-2026!" };
@@ -48,4 +49,23 @@ test("each mock scenario isolates session and saved language, and invalidates on
 
   assert.deepEqual(await first.signOut(), { status: 204 });
   assert.deepEqual(await first.getSession(), { status: 401 });
+});
+
+test("mock mode requires an explicit opt-in and never runs in production", () => {
+  const environment = process.env.NODE_ENV;
+  const flag = process.env.NEXT_PUBLIC_AUTH_MOCK;
+  try {
+    process.env.NODE_ENV = "development";
+    delete process.env.NEXT_PUBLIC_AUTH_MOCK;
+    assert.equal(isMockApiEnabled(), false);
+    process.env.NEXT_PUBLIC_AUTH_MOCK = "true";
+    assert.equal(isMockApiEnabled(), true);
+    process.env.NODE_ENV = "production";
+    assert.equal(isMockApiEnabled(), false);
+  } finally {
+    if (environment === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = environment;
+    if (flag === undefined) delete process.env.NEXT_PUBLIC_AUTH_MOCK;
+    else process.env.NEXT_PUBLIC_AUTH_MOCK = flag;
+  }
 });
