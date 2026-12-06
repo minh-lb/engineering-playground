@@ -12,7 +12,8 @@ Chạy trên stack Docker Compose với tài khoản demo trong [README](../../R
 | 2 | Nhập sai mật khẩu rồi bấm Đăng nhập | Ứng dụng từ chối (HTTP 401) và vẫn ở trang đăng nhập. |
 | 3 | Nhập đúng mật khẩu rồi bấm Đăng nhập | Mở `/dashboard` và thấy tiêu đề **Bảng điều khiển**. |
 | 4 | Kiểm tra hồ sơ và cookie của phiên vừa tạo | API trả đúng email. Cookie không đọc được bằng JavaScript và không được gửi sang Keycloak. |
-| 5 | Tải lại bảng điều khiển rồi đăng xuất | Tải lại vẫn vào được bảng điều khiển. Đăng xuất đưa về `/login`; cookie phiên cũ bị từ chối (HTTP 401). |
+| 5 | Tải lại bảng điều khiển, rồi để dịch vụ đăng xuất trả lỗi | Trang và phiên vẫn hoạt động; có thể thử lại. |
+| 6 | Thử lại với backend thật | Về `/login`; cookie bị xóa, phiên cũ bị từ chối (HTTP 401), trang riêng tư không mở được. |
 
 ## Đăng nhập Keycloak và dùng lại hồ sơ
 
@@ -46,7 +47,7 @@ Chạy trên stack Docker Compose với tài khoản demo trong [README](../../R
 
 | Kịch bản | Các bước chính | Kết quả mong đợi |
 | --- | --- | --- |
-| [Ngôn ngữ theo tài khoản](./account-language.spec.ts) | Đăng nhập tài khoản demo ở trạng thái mặc định, đổi sang tiếng Anh, tải lại, rồi đăng nhập lại trên phiên trình duyệt mới. Sau đó đăng nhập tài khoản Keycloak khác. | Tài khoản đã đổi giữ tiếng Anh; tài khoản Keycloak khác vẫn dùng tiếng Việt. Test trả tài khoản demo về tiếng Việt sau khi chạy. |
+| [Ngôn ngữ theo tài khoản](./account-language.spec.ts) | Đăng nhập, kiểm tra lưu thất bại không đổi ngôn ngữ, thử lại sang tiếng Anh, tải lại và đăng nhập từ phiên trình duyệt mới. Sau đó đăng nhập tài khoản Keycloak khác. | Tài khoản đã đổi giữ tiếng Anh; tài khoản Keycloak khác vẫn dùng tiếng Việt. Test trả tài khoản demo về tiếng Việt sau khi chạy. |
 | [Ngôn ngữ trang đăng nhập và lỗi API](./login-language.spec.ts) | Mở trang đăng nhập, chọn English, rồi gửi thông tin đăng nhập sai với từng ngôn ngữ yêu cầu. | Giao diện chuyển sang tiếng Anh. API giữ cùng HTTP 401 và mã lỗi ở cả hai lần, nhưng nội dung thông báo theo từng ngôn ngữ. |
 
 ## Phục hồi khi phản hồi đăng nhập sai định dạng
@@ -69,3 +70,15 @@ Chạy trên stack Docker Compose với tài khoản demo trong [README](../../R
 | 3 | Rê chuột vào icon, rồi thử mở bằng Enter, di chuyển bằng phím mũi tên và đóng bằng Escape. | Dropdown có tên, email và mục Đăng xuất. Escape đóng menu và trả tiêu điểm về icon. |
 | 4 | Chọn Cài đặt rồi quay lại Tổng quan. | Mỗi mục dẫn đến đúng trang và mục hiện tại được đánh dấu. |
 | 5 | Mở trên thiết bị cảm ứng rộng 320 px và chạm vào icon tài khoản. | Tiêu đề và điều khiển cùng hàng, điều hướng ở hàng hai; menu mở và trang không cuộn ngang. |
+
+
+## Validation form và lỗi đăng nhập
+
+| Kịch bản | Các bước chính | Kết quả mong đợi |
+| --- | --- | --- |
+| [Validation form](./login-form-validation.spec.ts) | Gửi form trống; email chỉ có dấu cách, sai định dạng hoặc thiếu mật khẩu; nhập mật khẩu 130 byte rồi rút về 128 byte. | Các giá trị không hợp lệ báo lỗi ở trường, không gọi API. Đúng ngưỡng được gửi bằng Enter; bỏ khoảng trắng ngoài email nhưng giữ nguyên mật khẩu. |
+| [Lỗi dịch vụ](./login-service-errors.spec.ts) | API trả 400/403/429/503 hoặc ngắt kết nối. | Thông báo phù hợp, không rời form, có thể gửi lại. |
+| [Đang gửi](./login-pending.spec.ts) | Giữ phản hồi API, thử gửi lần nữa, sau đó trả lỗi. | Form khóa trong khi chờ, chỉ một yêu cầu được gửi, có thể thử lại sau lỗi. |
+| [Loading và lỗi kiểm tra phiên](./private-loading-outage.spec.ts) | Dùng cookie thử, tạm dừng backend rồi vào Cài đặt; khôi phục backend và tải lại. | Loading không có dữ liệu riêng tư; timeout hiển thị lỗi. Sau khi phục hồi, phiên sai chuyển về đăng nhập. |
+
+Chạy trường hợp tạm dừng backend trên stack Compose **dành riêng cho kiểm thử**: đặt `AUTH_VERIFY_COMPOSE_OUTAGE=1` trước lệnh chạy Playwright. CI đã bật sẵn. Không chạy trường hợp này trên một stack đang phục vụ người khác.

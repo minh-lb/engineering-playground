@@ -67,6 +67,8 @@ jobs:
     name: Docker Compose verification
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    env:
+      AUTH_VERIFY_COMPOSE_OUTAGE: "1"
     defaults:
       run:
         working-directory: applications

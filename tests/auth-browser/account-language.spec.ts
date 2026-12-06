@@ -25,9 +25,25 @@ test('Ngôn ngữ đã lưu theo tài khoản và không ảnh hưởng tài kho
       await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
     });
 
-    // Bước 2: Chọn English rồi tải lại trang.
+    // Bước 2: Lần đổi ngôn ngữ đầu tiên gặp lỗi dịch vụ.
+    // Mong đợi: UI báo lỗi, không đổi cờ/ngôn ngữ và vẫn có thể chọn lại.
+    await test.step('2. Không lưu được ngôn ngữ: giữ tiếng Việt và cho thử lại', async () => {
+      await page.route('**/api/auth/preferences', (route) =>
+        route.fulfill({ status: 503, json: { statusCode: 503, message: 'Unavailable' } }),
+      { times: 1 });
+      const selector = page.getByRole('combobox', { name: 'Ngôn ngữ' });
+      await selector.selectOption('en');
+      await expect(page.getByRole('banner').getByRole('alert')).toHaveText('Không thể lưu ngôn ngữ. Vui lòng thử lại.');
+      await expect(selector).toHaveValue('vi');
+      await expect(selector).toBeEnabled();
+      await expect(page.getByRole('heading', { name: 'Bảng điều khiển' })).toBeVisible();
+      const session = await page.request.get('/api/auth/session');
+      expect(await session.json()).toMatchObject({ user: { preferredLocale: 'vi' } });
+    });
+
+    // Bước 3: Chọn English rồi tải lại trang.
     // Mong đợi: Trang chuyển sang tiếng Anh; phiên trả đúng lựa chọn đã lưu.
-    await test.step('2. Đổi sang tiếng Anh và tải lại: lựa chọn vẫn còn', async () => {
+    await test.step('3. Đổi sang tiếng Anh và tải lại: lựa chọn vẫn còn', async () => {
       const saved = page.waitForResponse((response) =>
         response.url().endsWith('/api/auth/preferences') &&
         response.request().method() === 'PATCH',
@@ -45,17 +61,17 @@ test('Ngôn ngữ đã lưu theo tài khoản và không ảnh hưởng tài kho
       expect(await session.json()).toMatchObject({ user: { preferredLocale: 'en' } });
     });
 
-    // Bước 3: Đăng nhập lại cùng tài khoản trên trình duyệt không có cookie cũ.
+    // Bước 4: Đăng nhập lại cùng tài khoản trên trình duyệt không có cookie cũ.
     // Mong đợi: Bảng điều khiển vẫn là tiếng Anh, không phụ thuộc thiết bị.
-    await test.step('3. Đăng nhập lại trên trình duyệt mới: nhận tiếng Anh đã lưu', async () => {
+    await test.step('4. Đăng nhập lại trên trình duyệt mới: nhận tiếng Anh đã lưu', async () => {
       const fresh = await otherBrowser.newPage();
       await signInWithPassword(fresh);
       await expect(fresh.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     });
 
-    // Bước 4: Đăng nhập tài khoản demo Keycloak là một người dùng khác.
+    // Bước 5: Đăng nhập tài khoản demo Keycloak là một người dùng khác.
     // Mong đợi: Người dùng này vẫn có tiếng Việt mặc định.
-    await test.step('4. Đăng nhập người dùng khác bằng Keycloak: vẫn dùng tiếng Việt', async () => {
+    await test.step('5. Đăng nhập người dùng khác bằng Keycloak: vẫn dùng tiếng Việt', async () => {
       const sso = await ssoBrowser.newPage();
       await sso.goto('/login');
       await sso.getByRole('link', { name: 'Đăng nhập bằng Keycloak' }).click();

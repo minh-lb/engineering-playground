@@ -65,13 +65,26 @@ export function LoginForm({ locale }: { locale: Locale }) {
           name="email"
           label={tCommon.email}
           rules={[
-            { required: true, message: tLogin.emailRequired },
+            { required: true, whitespace: true, message: tLogin.emailRequired },
             { type: "email", message: tLogin.emailInvalid, transform: (value: string) => value?.trim() },
           ]}
         >
           <Input autoComplete="username" inputMode="email" maxLength={254} />
         </Form.Item>
-        <Form.Item name="password" label={tLogin.password} rules={[{ required: true, message: tLogin.passwordRequired }]}>
+        <Form.Item
+          name="password"
+          label={tLogin.password}
+          rules={[
+            { required: true, message: tLogin.passwordRequired },
+            {
+              validator: async (_, value: string | undefined) => {
+                if (value && new TextEncoder().encode(value).length > 128) {
+                  throw new Error(tLogin.passwordTooLong);
+                }
+              },
+            },
+          ]}
+        >
           <Input.Password autoComplete="current-password" />
         </Form.Item>
         <Button type="primary" htmlType="submit" aria-label={tLogin.login} loading={pending} block>

@@ -5,6 +5,7 @@ export const login = {
   emailRequired: "Enter your email address.",
   emailInvalid: "Enter a valid email address.",
   passwordRequired: "Enter your password.",
+  passwordTooLong: "Password must be at most 128 UTF-8 bytes.",
   loginInvalid: "The email or password is incorrect.",
   loginMalformed: "The email or password has an invalid format.",
   requestRejected: "Couldn't send the request. Reopen the sign-in page and try again.",

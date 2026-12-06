@@ -5,6 +5,7 @@ export const login = {
   emailRequired: "Nhập email của bạn.",
   emailInvalid: "Nhập địa chỉ email hợp lệ.",
   passwordRequired: "Nhập mật khẩu của bạn.",
+  passwordTooLong: "Mật khẩu không được vượt quá 128 byte UTF-8.",
   loginInvalid: "Email hoặc mật khẩu không đúng.",
   loginMalformed: "Email hoặc mật khẩu không đúng định dạng.",
   requestRejected: "Không thể gửi yêu cầu. Hãy mở lại trang đăng nhập rồi thử lại.",
