@@ -1,0 +1,46 @@
+get:
+  tags: [Catalog]
+  operationId: getProductImageContent
+  summary: Tải nội dung ảnh qua backend
+  security:
+    - authSession: []
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    - name: imageId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        image/png:
+          schema: {type: string, format: binary}
+        image/jpeg:
+          schema: {type: string, format: binary}
+        image/webp:
+          schema: {type: string, format: binary}
+    "400":
+      description: Dữ liệu không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "401":
+      description: Phiên đăng nhập không hợp lệ.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "404":
+      description: Không tìm thấy tài nguyên.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}
+    "503":
+      description: Dịch vụ tạm thời không khả dụng.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/CatalogError"}

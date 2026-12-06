@@ -153,3 +153,71 @@ body { margin: 0; min-height: 100vh; }
   transform: rotate(45deg);
   pointer-events: none;
 }
+
+.catalog-heading, .catalog-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.catalog-heading { justify-content: space-between; margin: .5rem 0 1rem; }
+.catalog-heading h1 { margin-block: .5rem; min-width: 0; overflow-wrap: anywhere; }
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.catalog-grid li { min-width: 0; overflow-wrap: anywhere; }
+
+.catalog-image-frame {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  margin-bottom: .5rem;
+  border-radius: .375rem;
+  background: #f2f5fb;
+  text-align: center;
+}
+
+.catalog-image-frame img { display: block; width: 100%; height: 9rem; object-fit: contain; }
+.catalog-detail { overflow-wrap: anywhere; }
+.catalog-image-panel { margin-top: 1rem; }
+.catalog-image-panel h2 { margin-top: 0; }
+.catalog-image-actions, .catalog-form-actions, .catalog-previews { margin-top: .75rem; }
+.catalog-upload { margin-bottom: .75rem; }
+.catalog-upload input { min-width: 0; max-width: 100%; font: inherit; }
+
+.catalog-table-scroll {
+  overflow-x: auto;
+  border-radius: .5rem;
+}
+
+.catalog-table-scroll .ant-table-wrapper {
+  min-width: 31rem;
+  overflow-wrap: anywhere;
+}
+
+.catalog-table-scroll--products .ant-table-wrapper { min-width: 52rem; }
+.catalog-image-frame--compact { min-height: 3rem; margin: 0; font-size: .75rem; }
+.catalog-image-frame--compact img { height: 3rem; }
+
+.catalog-list-controls, .catalog-pagination, .catalog-pagination-size, .catalog-pagination-controls,
+.catalog-search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.catalog-list-controls { align-items: end; margin-bottom: 1rem; }
+.catalog-search, .catalog-filter { display: grid; gap: .25rem; min-width: 8.5rem; }
+.catalog-search-controls { flex-wrap: nowrap; }
+.catalog-search-controls .ant-input { min-width: 0; }
+.catalog-pagination { margin-block: 1rem; justify-content: space-between; align-items: center; }
+.catalog-pagination-size, .catalog-pagination-controls { align-items: center; }
+.catalog-pagination-size select { min-height: 2rem; padding-inline: .375rem; font: inherit; }
+.catalog-pagination-status { white-space: nowrap; }

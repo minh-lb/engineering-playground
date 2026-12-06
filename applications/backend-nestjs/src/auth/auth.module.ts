@@ -19,6 +19,7 @@ import { AuthUserService } from './services/auth-user.service.js';
 @Module({
   imports: [DatabaseModule],
   controllers: [AuthController],
+  exports: [AuthSessionService],
   providers: [
     { provide: APP_FILTER, useClass: AuthErrorFilter },
     AuthOidcService,

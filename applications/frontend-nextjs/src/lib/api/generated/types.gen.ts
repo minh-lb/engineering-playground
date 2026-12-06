@@ -31,6 +31,94 @@ export type AuthError = {
     code?: string;
 };
 
+export type CatalogCategoryUsage = 'WITH_PRODUCTS' | 'WITHOUT_PRODUCTS';
+
+export type CatalogStatus = 'ACTIVE' | 'INACTIVE';
+
+export type CatalogCategoryInput = {
+    name: string;
+    description?: string;
+};
+
+export type CatalogCategoryPatch = {
+    name?: string;
+    description?: string;
+};
+
+export type CatalogCategory = {
+    id: string;
+    name: string;
+    description: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type CatalogProductInput = {
+    categoryId: string;
+    name: string;
+    sku: string;
+    description?: string;
+    price: string;
+    status?: CatalogStatus;
+};
+
+export type CatalogProductPatch = {
+    categoryId?: string;
+    name?: string;
+    sku?: string;
+    description?: string;
+    price?: string;
+    status?: CatalogStatus;
+};
+
+export type CatalogProduct = {
+    categoryId: string;
+    name: string;
+    sku: string;
+    description: string;
+    price: string;
+    status: CatalogStatus;
+    id: string;
+    categoryName: string;
+    createdAt: string;
+    updatedAt: string;
+    images: Array<CatalogProductImage>;
+};
+
+export type CatalogProductImage = {
+    id: string;
+    contentType: 'image/png' | 'image/jpeg' | 'image/webp';
+    sizeBytes: number;
+    isPrimary: boolean;
+    createdAt: string;
+};
+
+export type CatalogError = {
+    statusCode: number;
+    code?: string;
+    message: string;
+};
+
+export type CatalogCategoryPage = {
+    items: Array<CatalogCategory>;
+    page: number;
+    pageSize: number;
+    /**
+     * Số kết quả thỏa các bộ lọc trước khi phân trang.
+     */
+    total: number;
+};
+
+export type CatalogProductPage = {
+    items: Array<CatalogProduct>;
+    page: number;
+    pageSize: number;
+    /**
+     * Số kết quả thỏa các bộ lọc trước khi phân trang.
+     */
+    total: number;
+};
+
 export type Login = unknown;
 
 export type Logout = unknown;
@@ -42,6 +130,22 @@ export type Session = unknown;
 export type SsoCallback = unknown;
 
 export type SsoStart = unknown;
+
+export type Categories = unknown;
+
+export type Category = unknown;
+
+export type ImageContent = unknown;
+
+export type Image = unknown;
+
+export type PrimaryImage = unknown;
+
+export type Product = unknown;
+
+export type Products = unknown;
+
+export type UploadImages = unknown;
 
 export type AuthCredentialsWritable = {
     email: string;
@@ -57,6 +161,10 @@ export type LoginWritable = unknown;
  * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
  */
 export type AuthAcceptLanguage = string;
+
+export type CatalogPageNumber = number;
+
+export type CatalogPageSize = number;
 
 export type LoginData = {
     body: AuthCredentialsWritable;
@@ -237,3 +345,690 @@ export type HandleSsoCallbackData = {
     };
     url: '/api/auth/sso/callback';
 };
+
+export type ListCategoriesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        /**
+         * Tìm chuỗi con trong tên hoặc mô tả, không phân biệt thường hoa.
+         */
+        q?: string;
+        /**
+         * Lọc danh mục có hoặc chưa có sản phẩm.
+         */
+        usage?: CatalogCategoryUsage;
+    };
+    url: '/api/catalog/categories';
+};
+
+export type ListCategoriesErrors = {
+    /**
+     * Tham số phân trang, tìm kiếm hoặc lọc không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type ListCategoriesError = ListCategoriesErrors[keyof ListCategoriesErrors];
+
+export type ListCategoriesResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogCategoryPage;
+};
+
+export type ListCategoriesResponse = ListCategoriesResponses[keyof ListCategoriesResponses];
+
+export type CreateCategoryData = {
+    body: CatalogCategoryInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/catalog/categories';
+};
+
+export type CreateCategoryErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type CreateCategoryError = CreateCategoryErrors[keyof CreateCategoryErrors];
+
+export type CreateCategoryResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    201: CatalogCategory;
+};
+
+export type CreateCategoryResponse = CreateCategoryResponses[keyof CreateCategoryResponses];
+
+export type DeleteCategoryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/categories/{id}';
+};
+
+export type DeleteCategoryErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Thao tác xung đột với dữ liệu hiện tại.
+     */
+    409: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type DeleteCategoryError = DeleteCategoryErrors[keyof DeleteCategoryErrors];
+
+export type DeleteCategoryResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    204: void;
+};
+
+export type DeleteCategoryResponse = DeleteCategoryResponses[keyof DeleteCategoryResponses];
+
+export type GetCategoryData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/categories/{id}';
+};
+
+export type GetCategoryErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type GetCategoryError = GetCategoryErrors[keyof GetCategoryErrors];
+
+export type GetCategoryResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogCategory;
+};
+
+export type GetCategoryResponse = GetCategoryResponses[keyof GetCategoryResponses];
+
+export type UpdateCategoryData = {
+    body: CatalogCategoryPatch;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/categories/{id}';
+};
+
+export type UpdateCategoryErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type UpdateCategoryError = UpdateCategoryErrors[keyof UpdateCategoryErrors];
+
+export type UpdateCategoryResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogCategory;
+};
+
+export type UpdateCategoryResponse = UpdateCategoryResponses[keyof UpdateCategoryResponses];
+
+export type ListProductsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        /**
+         * Tìm chuỗi con trong tên hoặc SKU, không phân biệt thường hoa.
+         */
+        q?: string;
+        categoryId?: string;
+        status?: CatalogStatus;
+    };
+    url: '/api/catalog/products';
+};
+
+export type ListProductsErrors = {
+    /**
+     * Tham số phân trang, tìm kiếm hoặc lọc không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type ListProductsError = ListProductsErrors[keyof ListProductsErrors];
+
+export type ListProductsResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogProductPage;
+};
+
+export type ListProductsResponse = ListProductsResponses[keyof ListProductsResponses];
+
+export type CreateProductData = {
+    body: CatalogProductInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/catalog/products';
+};
+
+export type CreateProductErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Thao tác xung đột với dữ liệu hiện tại.
+     */
+    409: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type CreateProductError = CreateProductErrors[keyof CreateProductErrors];
+
+export type CreateProductResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    201: CatalogProduct;
+};
+
+export type CreateProductResponse = CreateProductResponses[keyof CreateProductResponses];
+
+export type DeleteProductData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}';
+};
+
+export type DeleteProductErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type DeleteProductError = DeleteProductErrors[keyof DeleteProductErrors];
+
+export type DeleteProductResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    204: void;
+};
+
+export type DeleteProductResponse = DeleteProductResponses[keyof DeleteProductResponses];
+
+export type GetProductData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}';
+};
+
+export type GetProductErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type GetProductError = GetProductErrors[keyof GetProductErrors];
+
+export type GetProductResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogProduct;
+};
+
+export type GetProductResponse = GetProductResponses[keyof GetProductResponses];
+
+export type UpdateProductData = {
+    body: CatalogProductPatch;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}';
+};
+
+export type UpdateProductErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Thao tác xung đột với dữ liệu hiện tại.
+     */
+    409: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type UpdateProductError = UpdateProductErrors[keyof UpdateProductErrors];
+
+export type UpdateProductResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogProduct;
+};
+
+export type UpdateProductResponse = UpdateProductResponses[keyof UpdateProductResponses];
+
+export type UploadProductImagesData = {
+    body: {
+        images: Array<Blob | File>;
+    };
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}/images';
+};
+
+export type UploadProductImagesErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Thao tác xung đột với dữ liệu hiện tại.
+     */
+    409: CatalogError;
+    /**
+     * Ảnh hoặc lô tải lên quá lớn.
+     */
+    413: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type UploadProductImagesError = UploadProductImagesErrors[keyof UploadProductImagesErrors];
+
+export type UploadProductImagesResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    201: CatalogProduct;
+};
+
+export type UploadProductImagesResponse = UploadProductImagesResponses[keyof UploadProductImagesResponses];
+
+export type DeleteProductImageData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+        imageId: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}/images/{imageId}';
+};
+
+export type DeleteProductImageErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type DeleteProductImageError = DeleteProductImageErrors[keyof DeleteProductImageErrors];
+
+export type DeleteProductImageResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogProduct;
+};
+
+export type DeleteProductImageResponse = DeleteProductImageResponses[keyof DeleteProductImageResponses];
+
+export type SetPrimaryProductImageData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+        imageId: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}/images/{imageId}/primary';
+};
+
+export type SetPrimaryProductImageErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Yêu cầu không đến từ origin ứng dụng.
+     */
+    403: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type SetPrimaryProductImageError = SetPrimaryProductImageErrors[keyof SetPrimaryProductImageErrors];
+
+export type SetPrimaryProductImageResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: CatalogProduct;
+};
+
+export type SetPrimaryProductImageResponse = SetPrimaryProductImageResponses[keyof SetPrimaryProductImageResponses];
+
+export type GetProductImageContentData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+        imageId: string;
+    };
+    query?: never;
+    url: '/api/catalog/products/{id}/images/{imageId}/content';
+};
+
+export type GetProductImageContentErrors = {
+    /**
+     * Dữ liệu không hợp lệ.
+     */
+    400: CatalogError;
+    /**
+     * Phiên đăng nhập không hợp lệ.
+     */
+    401: CatalogError;
+    /**
+     * Không tìm thấy tài nguyên.
+     */
+    404: CatalogError;
+    /**
+     * Dịch vụ tạm thời không khả dụng.
+     */
+    503: CatalogError;
+};
+
+export type GetProductImageContentError = GetProductImageContentErrors[keyof GetProductImageContentErrors];
+
+export type GetProductImageContentResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Blob | File;
+};
+
+export type GetProductImageContentResponse = GetProductImageContentResponses[keyof GetProductImageContentResponses];
