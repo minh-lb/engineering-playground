@@ -1,0 +1,55 @@
+get:
+  operationId: listChatMessages
+  tags: [Chat]
+  summary: Đọc lịch sử tin nhắn
+  description: >-
+    Tin mới nhất trước. Chỉ đọc được tin nhắn thuộc lần tham gia hiện tại.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+    - in: query
+      name: before
+      description: Cursor từ trang trước (số thập phân dương tối đa 9223372036854775807); bỏ trống để lấy tin mới nhất.
+      schema: {type: string, pattern: '^[1-9][0-9]{0,18}$'}
+    - in: query
+      name: limit
+      schema: {type: integer, minimum: 1, maximum: 50, default: 30}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatMessagePage"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}
+post:
+  operationId: sendChatMessage
+  tags: [Chat]
+  summary: Gửi tin nhắn văn bản
+  description: >-
+    Gửi lại cùng clientMessageId và cùng nội dung trả về tin nhắn đã lưu, không tạo bản sao.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema: {$ref: "../../openapi.yaml#/components/schemas/ChatMessageInput"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatMessage"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "429": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

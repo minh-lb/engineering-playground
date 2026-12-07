@@ -21,7 +21,7 @@ Frontend và backend chạy ở chế độ phát triển, chỉ công bố cổ
 
 Xem log: `docker compose logs -f frontend-nextjs backend-nestjs`. Dừng các service: `docker compose down`.
 
-ReDoc và Swagger UI liệt kê các API xác thực, danh mục, sản phẩm, ảnh và nhật ký hoạt động thực tế của ứng dụng.
+ReDoc và Swagger UI liệt kê các API xác thực, danh mục, sản phẩm, ảnh, nhật ký hoạt động và chat thực tế của ứng dụng.
 
 ### Giới hạn tài nguyên local
 
@@ -52,7 +52,7 @@ Mật khẩu mặc định chỉ dành cho local dev. Có thể đặt biến `P
 
 ### Kiểm tra pull request
 
-GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 7 service, kiểm thử đăng nhập, quản lý sản phẩm và Audit Log trong Chromium, xác minh lưu/xóa ảnh trên LocalStack S3, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
+GitHub Actions chạy 3 job song song: **Frontend verification** (lint, typecheck, build), **Backend verification** (lint, unit test, E2E, build) và **Docker Compose verification** (khởi động cả 7 service, kiểm thử đăng nhập, quản lý sản phẩm, Audit Log và chat trong Chromium, xác minh lưu/xóa ảnh trên LocalStack S3, kết nối PostgreSQL và giới hạn tài nguyên). Khi Compose thất bại, job in trạng thái và log service để dễ tìm lỗi.
 
 Để chạy Playwright tại máy, khởi động Compose trước rồi chạy từ thư mục gốc:
 
@@ -102,6 +102,23 @@ docker compose exec localstack-s3 awslocal s3 ls s3://playground-product-images/
 
 - [Nghiệp vụ](docs/features/audit-log.md) · [Thiết kế](docs/system-design/audit-log.md) · [Kịch bản Playwright](tests/audit-browser/README.md)
 - [Video demo lọc UpdateProduct và xem giá trước/sau (MP4)](docs/demo/issue-13-audit-log.mp4)
+
+### Chat cá nhân và nhóm
+
+Mở [Chat](http://localhost:3000/chat) sau khi đăng nhập. Để thử chat cá nhân, mở hai cửa sổ có phiên riêng, đăng nhập hai tài khoản demo (email/mật khẩu và Keycloak) rồi tìm người kia theo tên. Để thử các quyền trong nhóm hoặc chạy bộ Playwright chat, thêm tài khoản thứ ba vào **database local dùng để kiểm thử**. Chạy từ thư mục gốc sau khi Compose đã sẵn sàng:
+
+```sh
+docker compose -f applications/docker-compose.yml exec -T db-postgresql \
+  psql -X -v ON_ERROR_STOP=1 -U playground -d playground < tests/chat-browser/seed.sql
+```
+
+Tài khoản bổ sung: `chat-demo@playground.local` / `Playground-chat-2026!`. Chạy riêng chat với `cd tests && CHAT_EXPECT_MODE=local npm test -- chat-browser` sau khi đã cài trình duyệt theo hướng dẫn ở trên.
+
+Compose đặt `CHAT_REALTIME_MODE=local` để đồng bộ qua REST, không cần tài khoản AWS, AppSync hoặc `LOCALSTACK_AUTH_TOKEN`. Đây không phải kiểm thử AppSync. Để kiểm tra kết nối WebSocket, Lambda authorizer và IAM thật, dùng AWS sandbox được cấp phép; CI mặc định không tạo tài nguyên AWS.
+
+- [Video demo chat local (MP4)](docs/demo/issue-16-chat.mp4) · [Kịch bản Playwright](tests/chat-browser/README.md)
+- [Nghiệp vụ](docs/features/chat.md) · [Thiết kế và luồng](docs/system-design/chat.md) · [ERD và ràng buộc](docs/db-design/chat.md)
+- [Triển khai, nghiệm thu và dọn dẹp AWS sandbox](docs/system-design/chat-aws.md)
 
 ### Ngôn ngữ và mock frontend
 

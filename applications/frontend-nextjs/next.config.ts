@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async rewrites() {
     return [
-      ...["auth", "catalog", "audit-logs"].map((namespace) => ({
+      ...["auth", "catalog", "audit-logs", "chat"].map((namespace) => ({
         source: `/api/${namespace}/:path*`,
         destination: `${backendOrigin()}/api/${namespace}/:path*`,
       })),

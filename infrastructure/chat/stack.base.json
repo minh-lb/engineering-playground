@@ -1,0 +1,149 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Engineering Playground chat: AppSync Events with IAM-only publish and session-backed Lambda connect/subscribe",
+  "Parameters": {
+    "SessionCheckUrl": {
+      "Type": "String",
+      "AllowedPattern": "https://[A-Za-z0-9.-]+(?::[0-9]+)?/api/chat/realtime/internal/session",
+      "Description": "TLS endpoint reachable from Lambda, without URL credentials or parameters."
+    },
+    "SessionCheckSecretId": {
+      "Type": "String",
+      "AllowedPattern": "[A-Za-z0-9_+=.@/-]+",
+      "Description": "Existing Secrets Manager secret name containing the raw base64url callback secret (not JSON)."
+    }
+  },
+  "Resources": {
+    "AuthorizerLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": { "Fn::Sub": "/aws/lambda/${AWS::StackName}/chat-authorizer" },
+        "RetentionInDays": 7
+      }
+    },
+    "AuthorizerExecutionRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            { "Effect": "Allow", "Principal": { "Service": "lambda.amazonaws.com" }, "Action": "sts:AssumeRole" }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "SafeAuthorizerLogs",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}/chat-authorizer:log-stream:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Authorizer": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "nodejs24.x",
+        "Handler": "index.handler",
+        "Role": { "Fn::GetAtt": ["AuthorizerExecutionRole", "Arn"] },
+        "Timeout": 4,
+        "MemorySize": 128,
+        "LoggingConfig": { "LogGroup": { "Ref": "AuthorizerLogs" } },
+        "Environment": {
+          "Variables": {
+            "SESSION_CHECK_URL": { "Ref": "SessionCheckUrl" },
+            "SESSION_CHECK_SECRET": { "Fn::Sub": "{{resolve:secretsmanager:${SessionCheckSecretId}:SecretString}}" }
+          }
+        }
+      }
+    },
+    "EventApi": {
+      "Type": "AWS::AppSync::Api",
+      "Properties": {
+        "Name": "engineering-playground-chat",
+        "EventConfig": {
+          "AuthProviders": [
+            {
+              "AuthType": "AWS_LAMBDA",
+              "LambdaAuthorizerConfig": {
+                "AuthorizerUri": { "Fn::GetAtt": ["Authorizer", "Arn"] },
+                "AuthorizerResultTtlInSeconds": 0,
+                "IdentityValidationExpression": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+              }
+            },
+            { "AuthType": "AWS_IAM" }
+          ],
+          "ConnectionAuthModes": [{ "AuthType": "AWS_LAMBDA" }],
+          "DefaultPublishAuthModes": [{ "AuthType": "AWS_IAM" }],
+          "DefaultSubscribeAuthModes": [{ "AuthType": "AWS_LAMBDA" }]
+        }
+      }
+    },
+    "AuthorizerInvokePermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": { "Ref": "Authorizer" },
+        "Principal": "appsync.amazonaws.com",
+        "SourceAccount": { "Ref": "AWS::AccountId" },
+        "SourceArn": { "Fn::GetAtt": ["EventApi", "ApiArn"] }
+      }
+    },
+    "ChatNamespace": {
+      "Type": "AWS::AppSync::ChannelNamespace",
+      "DependsOn": "AuthorizerInvokePermission",
+      "Properties": {
+        "ApiId": { "Fn::GetAtt": ["EventApi", "ApiId"] },
+        "Name": "chat",
+        "PublishAuthModes": [{ "AuthType": "AWS_IAM" }],
+        "SubscribeAuthModes": [{ "AuthType": "AWS_LAMBDA" }]
+      }
+    },
+    "PublisherPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "Description": "Attach to the NestJS backend execution role only",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "appsync:EventPublish",
+              "Resource": { "Fn::GetAtt": ["ChatNamespace", "ChannelNamespaceArn"] }
+            }
+          ]
+        }
+      }
+    },
+    "PublishServiceErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmDescription": "AppSync chat publish 5XX errors; check NestJS outbox retries",
+        "Namespace": "AWS/AppSync",
+        "MetricName": "5XXError",
+        "Dimensions": [{ "Name": "EventAPIId", "Value": { "Fn::GetAtt": ["EventApi", "ApiId"] } }],
+        "Period": 60,
+        "Statistic": "Sum",
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching"
+      }
+    }
+  },
+  "Outputs": {
+    "AppSyncHttpUrl": { "Value": { "Fn::Sub": "https://${EventApi.Dns.Http}/event" } },
+    "AppSyncWebSocketUrl": { "Value": { "Fn::Sub": "wss://${EventApi.Dns.Realtime}/event/realtime" } },
+    "RealtimeAudience": { "Value": { "Fn::Sub": "${AWS::AccountId}:${AWS::Region}:${AWS::StackName}" } },
+    "PublisherPolicyArn": { "Value": { "Ref": "PublisherPolicy" } }
+  }
+}

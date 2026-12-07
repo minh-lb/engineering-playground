@@ -1,0 +1,19 @@
+post:
+  operationId: issueChatRealtimeToken
+  tags: [Chat]
+  summary: Cấp thông tin kết nối realtime
+  description: >-
+    Dựa trên phiên đăng nhập hiện tại. Không cho phép client publish trực tiếp.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatRealtimeToken"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "429": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

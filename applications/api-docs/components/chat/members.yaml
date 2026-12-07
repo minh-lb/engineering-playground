@@ -1,0 +1,46 @@
+get:
+  operationId: listChatMembers
+  tags: [Chat]
+  summary: Xem thành viên đang hoạt động
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatMembers"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}
+post:
+  operationId: addChatMembers
+  tags: [Chat]
+  summary: Thêm thành viên vào nhóm
+  description: >-
+    Chỉ OWNER. Thành viên mới hoặc được thêm lại không đọc được lịch sử trước lần tham gia hiện tại.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema: {$ref: "../../openapi.yaml#/components/schemas/ChatAddMembersInput"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatMembers"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

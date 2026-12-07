@@ -5,8 +5,9 @@ info:
   description: |
     API thực tế của Engineering Playground: đăng nhập bằng email/mật khẩu,
     kiểm tra và kết thúc phiên ứng dụng, đăng nhập SSO với Keycloak và
-    lưu ngôn ngữ theo tài khoản, quản lý danh mục, sản phẩm và ảnh. Lỗi API xác thực hỗ trợ tiếng Việt (mặc định)
-    và tiếng Anh; client nên dựa vào mã lỗi thay vì nội dung đã dịch.
+    lưu ngôn ngữ theo tài khoản, quản lý danh mục, sản phẩm và ảnh, nhật ký
+    hoạt động và chat realtime. Lỗi API hỗ trợ tiếng Việt (mặc định) và
+    tiếng Anh; client nên dựa vào mã lỗi thay vì nội dung đã dịch.
 
     NestJS công bố API tại cổng 8080. Trình duyệt dùng cùng đường dẫn qua
     Next.js tại http://localhost:3000 để cookie phiên và kiểm tra origin
@@ -21,6 +22,8 @@ tags:
     description: Quản lý sản phẩm, danh mục và ảnh
   - name: Audit Log
     description: Tra cứu nhật ký hoạt động
+  - name: Chat
+    description: Chat realtime 1-1 và nhóm
 paths:
   /api/auth/login:
     $ref: "./components/auth/login.yaml"
@@ -54,6 +57,24 @@ paths:
     $ref: "./components/audit/list.yaml"
   /api/audit-logs/{id}:
     $ref: "./components/audit/detail.yaml"
+  /api/chat/users:
+    $ref: "./components/chat/users.yaml"
+  /api/chat/conversations:
+    $ref: "./components/chat/conversations.yaml"
+  /api/chat/conversations/{id}:
+    $ref: "./components/chat/conversation.yaml"
+  /api/chat/conversations/{id}/members:
+    $ref: "./components/chat/members.yaml"
+  /api/chat/conversations/{id}/members/{userId}:
+    $ref: "./components/chat/member.yaml"
+  /api/chat/conversations/{id}/transfer-ownership:
+    $ref: "./components/chat/transfer-ownership.yaml"
+  /api/chat/conversations/{id}/messages:
+    $ref: "./components/chat/messages.yaml"
+  /api/chat/conversations/{id}/read:
+    $ref: "./components/chat/read.yaml"
+  /api/chat/realtime/token:
+    $ref: "./components/chat/realtime-token.yaml"
 components:
   securitySchemes:
     authSession:
@@ -77,12 +98,63 @@ components:
       in: query
       name: pageSize
       schema: {type: integer, minimum: 1, maximum: 50, default: 10}
+    ChatPageNumber:
+      in: query
+      name: page
+      schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+    ChatPageSize:
+      in: query
+      name: pageSize
+      schema: {type: integer, minimum: 1, maximum: 50, default: 30}
+    ChatConversationId:
+      in: path
+      name: id
+      required: true
+      schema: {type: string, format: uuid}
   headers:
     AuthContentLanguage:
       description: Ngôn ngữ của phản hồi xác thực.
       schema:
         $ref: "#/components/schemas/AuthLocale"
   schemas:
+    ChatUser:
+      $ref: "./components/chat/schemas.yaml#/User"
+    ChatUserPage:
+      $ref: "./components/chat/schemas.yaml#/UserPage"
+    ChatRole:
+      $ref: "./components/chat/schemas.yaml#/Role"
+    ChatMember:
+      $ref: "./components/chat/schemas.yaml#/Member"
+    ChatMembers:
+      $ref: "./components/chat/schemas.yaml#/Members"
+    ChatSequence:
+      $ref: "./components/chat/schemas.yaml#/Sequence"
+    ChatConversation:
+      $ref: "./components/chat/schemas.yaml#/Conversation"
+    ChatConversationPage:
+      $ref: "./components/chat/schemas.yaml#/ConversationPage"
+    ChatConversationInput:
+      $ref: "./components/chat/schemas.yaml#/ConversationInput"
+    ChatGroupName:
+      $ref: "./components/chat/schemas.yaml#/GroupName"
+    ChatRenameInput:
+      $ref: "./components/chat/schemas.yaml#/RenameInput"
+    ChatAddMembersInput:
+      $ref: "./components/chat/schemas.yaml#/AddMembersInput"
+    ChatUserIdInput:
+      $ref: "./components/chat/schemas.yaml#/UserIdInput"
+    ChatMessage:
+      $ref: "./components/chat/schemas.yaml#/Message"
+    ChatMessagePage:
+      $ref: "./components/chat/schemas.yaml#/MessagePage"
+    ChatMessageInput:
+      $ref: "./components/chat/schemas.yaml#/MessageInput"
+    ChatReadInput:
+      $ref: "./components/chat/schemas.yaml#/ReadInput"
+    ChatReadState:
+      $ref: "./components/chat/schemas.yaml#/ReadState"
+    ChatRealtimeToken:
+      $ref: "./components/chat/schemas.yaml#/RealtimeToken"
     AuditAction: {type: string, enum: [LOGIN, LOGOUT, CREATE, UPDATE, DELETE]}
     AuditModule: {type: string, enum: [AUTH, CATALOG]}
     AuditStatus: {type: string, enum: [SUCCESS, FAILURE]}

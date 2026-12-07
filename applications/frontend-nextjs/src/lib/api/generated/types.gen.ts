@@ -4,6 +4,44 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:8080' | (string & {});
 };
 
+export type ChatUser = User;
+
+export type ChatUserPage = UserPage;
+
+export type ChatRole = Role;
+
+export type ChatMember = Member2;
+
+export type ChatMembers = Members2;
+
+export type ChatSequence = Sequence;
+
+export type ChatConversation = Conversation2;
+
+export type ChatConversationPage = ConversationPage;
+
+export type ChatConversationInput = ConversationInput;
+
+export type ChatGroupName = GroupName;
+
+export type ChatRenameInput = RenameInput;
+
+export type ChatAddMembersInput = AddMembersInput;
+
+export type ChatUserIdInput = UserIdInput;
+
+export type ChatMessage = Message;
+
+export type ChatMessagePage = MessagePage;
+
+export type ChatMessageInput = MessageInput;
+
+export type ChatReadInput = ReadInput;
+
+export type ChatReadState = ReadState;
+
+export type ChatRealtimeToken = RealtimeToken2;
+
 export type AuditAction = 'LOGIN' | 'LOGOUT' | 'CREATE' | 'UPDATE' | 'DELETE';
 
 export type AuditModule = 'AUTH' | 'CATALOG';
@@ -218,6 +256,200 @@ export type Products = unknown;
 
 export type UploadImages = unknown;
 
+export type Conversation = unknown;
+
+export type Conversations = unknown;
+
+export type Member = unknown;
+
+export type Members = unknown;
+
+export type Messages = unknown;
+
+export type Read = unknown;
+
+export type RealtimeToken = unknown;
+
+export type AddMembersInput = {
+    userIds: Array<string>;
+};
+
+export type Conversation2 = {
+    id: string;
+    type: 'DIRECT' | 'GROUP';
+    /**
+     * Tên nhóm; null với chat 1-1.
+     */
+    name: string | null;
+    /**
+     * Người trò chuyện còn lại trong chat 1-1; null với nhóm.
+     */
+    peer: User | null;
+    role: Role;
+    memberCount: number;
+    /**
+     * Phiên tham gia của người dùng hiện tại; thay đổi khi được thêm lại để client bỏ cache cũ.
+     */
+    membershipVersion: number;
+    unreadCount: number;
+    /**
+     * Tin mới nhất mà thành viên hiện tại có quyền xem.
+     */
+    lastMessage: Message | null;
+    lastReadSequence: Sequence;
+    /**
+     * Mốc đọc thấp nhất của các thành viên đang hoạt động khác; null nếu không còn thành viên khác.
+     */
+    readThroughSequence: Sequence | null;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type ConversationInput = {
+    type: 'DIRECT';
+    userId: string;
+} | {
+    type: 'GROUP';
+    name: GroupName;
+    /**
+     * Danh sách ID người dùng; không chứa người tạo. Số thành viên tối đa do máy chủ cấu hình.
+     */
+    memberIds: Array<string>;
+};
+
+export type ConversationPage = {
+    items: Array<Conversation2>;
+    total: number;
+    page: number;
+    pageSize: number;
+};
+
+/**
+ * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+ *
+ * - 400: CHAT_INVALID_INPUT.
+ * - 401: UNAUTHENTICATED.
+ * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+ * - 404: CHAT_NOT_FOUND.
+ * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+ * - 429: CHAT_RATE_LIMITED.
+ * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+ *
+ */
+export type SchemasError = unknown;
+
+/**
+ * Tên không được chỉ chứa khoảng trắng.
+ */
+export type GroupName = string;
+
+export type Member2 = User & {
+    role: Role;
+    joinedAt: string;
+    lastReadSequence: Sequence;
+};
+
+export type Members2 = {
+    items: Array<Member2>;
+};
+
+export type Message = {
+    id: string;
+    conversationId: string;
+    sender: User;
+    clientMessageId: string;
+    content: string;
+    createdAt: string;
+    sequence: Sequence;
+};
+
+export type MessageInput = {
+    /**
+     * ID do client sinh và giữ nguyên khi gửi lại cùng tin nhắn.
+     */
+    clientMessageId: string;
+    /**
+     * Văn bản thuần, tối đa 2000 đơn vị UTF-16; khoảng trắng ở hai đầu sẽ bị bỏ.
+     */
+    content: string;
+};
+
+export type MessagePage = {
+    items: Array<Message>;
+    /**
+     * Truyền lại nguyên giá trị này trong before để lấy tin cũ hơn; null khi hết lịch sử.
+     */
+    nextCursor: Sequence | null;
+};
+
+export type ReadInput = {
+    messageId: string;
+};
+
+export type ReadState = {
+    lastReadSequence: Sequence;
+};
+
+export type RealtimeToken2 = {
+    mode: 'local';
+} | {
+    mode: 'appsync';
+    /**
+     * Endpoint WebSocket AppSync Events.
+     */
+    endpoint: string;
+    /**
+     * Hostname HTTP AppSync Events dùng khi xác thực.
+     */
+    host: string;
+    /**
+     * Kênh cá nhân /chat/{userId}; chỉ được subscribe kênh này.
+     */
+    channel: string;
+    /**
+     * Token ngắn hạn; không lưu lâu dài hay ghi log.
+     */
+    token: string;
+    expiresAt: string;
+};
+
+export type RenameInput = {
+    name: GroupName;
+};
+
+export type Role = 'OWNER' | 'MEMBER';
+
+/**
+ * Số nguyên không âm theo hệ thập phân, tối đa 9223372036854775807. Dùng chuỗi để giữ độ chính xác BIGINT.
+ */
+export type Sequence = string;
+
+export type User = {
+    id: string;
+    displayName: string;
+};
+
+export type UserIdInput = {
+    userId: string;
+};
+
+export type UserPage = {
+    items: Array<User>;
+    total: number;
+    page: number;
+    pageSize: number;
+};
+
+export type TransferOwnership = unknown;
+
+export type Users = unknown;
+
+export type ChatRoleWritable = Role;
+
+export type ChatSequenceWritable = Sequence;
+
+export type ChatGroupNameWritable = GroupName;
+
 export type AuthCredentialsWritable = {
     email: string;
     /**
@@ -236,6 +468,12 @@ export type AuthAcceptLanguage = string;
 export type CatalogPageNumber = number;
 
 export type CatalogPageSize = number;
+
+export type ChatPageNumber = number;
+
+export type ChatPageSize = number;
+
+export type ChatConversationId = string;
 
 export type LoginData = {
     body: AuthCredentialsWritable;
@@ -1218,3 +1456,1234 @@ export type GetAuditLogResponses = {
 };
 
 export type GetAuditLogResponse = GetAuditLogResponses[keyof GetAuditLogResponses];
+
+export type SearchChatUsersData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+        /**
+         * Tìm chuỗi con trong tên hiển thị, không phân biệt hoa thường; không trả chính người tìm hoặc địa chỉ email.
+         */
+        q?: string;
+    };
+    url: '/api/chat/users';
+};
+
+export type SearchChatUsersErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type SearchChatUsersError = SearchChatUsersErrors[keyof SearchChatUsersErrors];
+
+export type SearchChatUsersResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: UserPage;
+};
+
+export type SearchChatUsersResponse = SearchChatUsersResponses[keyof SearchChatUsersResponses];
+
+export type ListChatConversationsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: {
+        page?: number;
+        pageSize?: number;
+    };
+    url: '/api/chat/conversations';
+};
+
+export type ListChatConversationsErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type ListChatConversationsError = ListChatConversationsErrors[keyof ListChatConversationsErrors];
+
+export type ListChatConversationsResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: ConversationPage;
+};
+
+export type ListChatConversationsResponse = ListChatConversationsResponses[keyof ListChatConversationsResponses];
+
+export type CreateChatConversationData = {
+    body: ConversationInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/chat/conversations';
+};
+
+export type CreateChatConversationErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type CreateChatConversationError = CreateChatConversationErrors[keyof CreateChatConversationErrors];
+
+export type CreateChatConversationResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Conversation2;
+};
+
+export type CreateChatConversationResponse = CreateChatConversationResponses[keyof CreateChatConversationResponses];
+
+export type GetChatConversationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}';
+};
+
+export type GetChatConversationErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type GetChatConversationError = GetChatConversationErrors[keyof GetChatConversationErrors];
+
+export type GetChatConversationResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Conversation2;
+};
+
+export type GetChatConversationResponse = GetChatConversationResponses[keyof GetChatConversationResponses];
+
+export type RenameChatConversationData = {
+    body: RenameInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}';
+};
+
+export type RenameChatConversationErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type RenameChatConversationError = RenameChatConversationErrors[keyof RenameChatConversationErrors];
+
+export type RenameChatConversationResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Conversation2;
+};
+
+export type RenameChatConversationResponse = RenameChatConversationResponses[keyof RenameChatConversationResponses];
+
+export type ListChatMembersData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}/members';
+};
+
+export type ListChatMembersErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type ListChatMembersError = ListChatMembersErrors[keyof ListChatMembersErrors];
+
+export type ListChatMembersResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Members2;
+};
+
+export type ListChatMembersResponse = ListChatMembersResponses[keyof ListChatMembersResponses];
+
+export type AddChatMembersData = {
+    body: AddMembersInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}/members';
+};
+
+export type AddChatMembersErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type AddChatMembersError = AddChatMembersErrors[keyof AddChatMembersErrors];
+
+export type AddChatMembersResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Members2;
+};
+
+export type AddChatMembersResponse = AddChatMembersResponses[keyof AddChatMembersResponses];
+
+export type RemoveChatMemberData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}/members/{userId}';
+};
+
+export type RemoveChatMemberErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type RemoveChatMemberError = RemoveChatMemberErrors[keyof RemoveChatMemberErrors];
+
+export type RemoveChatMemberResponses = {
+    /**
+     * Đã rời nhóm hoặc đã xóa thành viên.
+     */
+    204: void;
+};
+
+export type RemoveChatMemberResponse = RemoveChatMemberResponses[keyof RemoveChatMemberResponses];
+
+export type TransferChatOwnershipData = {
+    body: UserIdInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}/transfer-ownership';
+};
+
+export type TransferChatOwnershipErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type TransferChatOwnershipError = TransferChatOwnershipErrors[keyof TransferChatOwnershipErrors];
+
+export type TransferChatOwnershipResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Members2;
+};
+
+export type TransferChatOwnershipResponse = TransferChatOwnershipResponses[keyof TransferChatOwnershipResponses];
+
+export type ListChatMessagesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: {
+        /**
+         * Cursor từ trang trước (số thập phân dương tối đa 9223372036854775807); bỏ trống để lấy tin mới nhất.
+         */
+        before?: string;
+        limit?: number;
+    };
+    url: '/api/chat/conversations/{id}/messages';
+};
+
+export type ListChatMessagesErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type ListChatMessagesError = ListChatMessagesErrors[keyof ListChatMessagesErrors];
+
+export type ListChatMessagesResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: MessagePage;
+};
+
+export type ListChatMessagesResponse = ListChatMessagesResponses[keyof ListChatMessagesResponses];
+
+export type SendChatMessageData = {
+    body: MessageInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}/messages';
+};
+
+export type SendChatMessageErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    409: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    429: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type SendChatMessageError = SendChatMessageErrors[keyof SendChatMessageErrors];
+
+export type SendChatMessageResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: Message;
+};
+
+export type SendChatMessageResponse = SendChatMessageResponses[keyof SendChatMessageResponses];
+
+export type MarkChatReadData = {
+    body: ReadInput;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/chat/conversations/{id}/read';
+};
+
+export type MarkChatReadErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    400: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    404: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type MarkChatReadError = MarkChatReadErrors[keyof MarkChatReadErrors];
+
+export type MarkChatReadResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: ReadState;
+};
+
+export type MarkChatReadResponse = MarkChatReadResponses[keyof MarkChatReadResponses];
+
+export type IssueChatRealtimeTokenData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ưu tiên ngôn ngữ cho thông báo lỗi; mặc định là tiếng Việt.
+         */
+        'Accept-Language'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/chat/realtime/token';
+};
+
+export type IssueChatRealtimeTokenErrors = {
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    401: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    403: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    429: AuthError;
+    /**
+     * Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+     *
+     * - 400: CHAT_INVALID_INPUT.
+     * - 401: UNAUTHENTICATED.
+     * - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+     * - 404: CHAT_NOT_FOUND.
+     * - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+     * - 429: CHAT_RATE_LIMITED.
+     * - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+     *
+     */
+    503: AuthError;
+};
+
+export type IssueChatRealtimeTokenError = IssueChatRealtimeTokenErrors[keyof IssueChatRealtimeTokenErrors];
+
+export type IssueChatRealtimeTokenResponses = {
+    /**
+     * Thao tác thành công.
+     */
+    200: RealtimeToken2;
+};
+
+export type IssueChatRealtimeTokenResponse = IssueChatRealtimeTokenResponses[keyof IssueChatRealtimeTokenResponses];

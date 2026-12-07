@@ -1,0 +1,27 @@
+post:
+  operationId: transferChatOwnership
+  tags: [Chat]
+  summary: Chuyển vai trò OWNER
+  description: >-
+    Chỉ OWNER được chuyển quyền cho một thành viên đang hoạt động.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema: {$ref: "../../openapi.yaml#/components/schemas/ChatUserIdInput"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatMembers"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

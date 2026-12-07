@@ -1,0 +1,45 @@
+get:
+  operationId: getChatConversation
+  tags: [Chat]
+  summary: Xem chi tiết cuộc trò chuyện
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatConversation"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}
+patch:
+  operationId: renameChatConversation
+  tags: [Chat]
+  summary: Đổi tên nhóm
+  description: >-
+    Chỉ OWNER của nhóm đang hoạt động.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema: {$ref: "../../openapi.yaml#/components/schemas/ChatRenameInput"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatConversation"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

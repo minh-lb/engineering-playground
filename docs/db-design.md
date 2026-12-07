@@ -14,9 +14,25 @@ PostgreSQL của ứng dụng. Database nội bộ của Keycloak không nằm t
 | [`product_images`](db-design/catalog.md#data-dictionary) | Metadata ảnh, object key S3 và ảnh đại diện. |
 | [`catalog_object_cleanup`](db-design/catalog.md#data-dictionary) | Hàng đợi bền vững để dọn object ảnh. |
 
+| [`chat_conversations`](db-design/chat.md) | Cuộc trò chuyện cá nhân hoặc nhóm. |
+| [`chat_direct_pairs`](db-design/chat.md) | Cặp người dùng duy nhất cho chat cá nhân. |
+| [`chat_members`](db-design/chat.md) | Vai trò, trạng thái tham gia, mốc lịch sử và mốc đọc. |
+| [`chat_messages`](db-design/chat.md) | Tin nhắn và thứ tự trong mỗi cuộc trò chuyện. |
+| [`chat_outbox`](db-design/chat.md) | Hàng đợi metadata để phát sự kiện tới từng người nhận. |
+
 ```mermaid
 erDiagram
     USERS ||--o{ AUTH_SESSIONS : "có phiên"
+    USERS ||--o{ CHAT_CONVERSATIONS : "tạo"
+    USERS ||--o{ CHAT_DIRECT_PAIRS : "đầu thấp"
+    USERS ||--o{ CHAT_DIRECT_PAIRS : "đầu cao"
+    USERS ||--o{ CHAT_MEMBERS : "tham gia"
+    USERS ||--o{ CHAT_MESSAGES : "gửi"
+    USERS ||--o{ CHAT_OUTBOX : "nhận"
+    CHAT_CONVERSATIONS ||--o| CHAT_DIRECT_PAIRS : "cặp DIRECT"
+    CHAT_CONVERSATIONS ||--o{ CHAT_MEMBERS : "có thành viên"
+    CHAT_CONVERSATIONS ||--o{ CHAT_MESSAGES : "chứa tin nhắn"
+    CHAT_MEMBERS ||--o{ CHAT_OUTBOX : "đích theo lần tham gia"
     CATEGORIES ||--o{ PRODUCTS : "phân loại"
     PRODUCTS ||--o{ PRODUCT_IMAGES : "có ảnh"
     USERS {
@@ -102,3 +118,5 @@ erDiagram
 `users` có ràng buộc duy nhất cho cặp `oidc_issuer` và `oidc_subject`. Mỗi người dùng có mật khẩu nội bộ hoặc định danh SSO, không có cả hai. `auth_oidc_attempts` không liên kết người dùng vì giao dịch được tạo trước khi xác minh danh tính. `migrations` do TypeORM quản lý.
 
 Catalog dùng quan hệ danh mục → sản phẩm → metadata ảnh. Hàng đợi `catalog_object_cleanup` không có khóa ngoại để vẫn dọn được object sau khi metadata bị xóa. Xem [thiết kế dữ liệu catalog](db-design/catalog.md) để biết ràng buộc, index và quy tắc xóa.
+
+Chat dùng sequence tăng theo từng cuộc trò chuyện, không dùng thời gian máy khách làm mốc lịch sử. Xem [ERD Chat theo từng trường](db-design/chat.md) để biết các khóa ghép, trạng thái thành viên và chỉ mục outbox.

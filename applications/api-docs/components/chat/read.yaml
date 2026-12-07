@@ -1,0 +1,26 @@
+post:
+  operationId: markChatRead
+  tags: [Chat]
+  summary: Đánh dấu đã đọc đến một tin nhắn
+  description: >-
+    Mốc đã đọc chỉ tiến, tin nhắn phải nằm trong phạm vi lịch sử hiện tại.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema: {$ref: "../../openapi.yaml#/components/schemas/ChatReadInput"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatReadState"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

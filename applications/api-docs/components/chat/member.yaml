@@ -1,0 +1,23 @@
+delete:
+  operationId: removeChatMember
+  tags: [Chat]
+  summary: Xóa thành viên hoặc tự rời nhóm
+  description: >-
+    MEMBER chỉ được tự rời. OWNER phải chuyển quyền trước khi rời nếu còn thành viên khác.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatConversationId"
+    - in: path
+      name: userId
+      required: true
+      schema: {type: string, format: uuid}
+  responses:
+    "204":
+      description: Đã rời nhóm hoặc đã xóa thành viên.
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

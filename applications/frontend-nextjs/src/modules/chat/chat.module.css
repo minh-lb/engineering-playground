@@ -1,0 +1,95 @@
+.scope {
+  width: 100%;
+  min-width: 0;
+}
+
+.scope :global(.chat-heading) { margin-bottom: 1rem; }
+.scope :global(.chat-heading h2),
+.scope :global(.chat-thread-header h3) { margin: 0; }
+.scope :global(.chat-heading h2) { margin-inline-end: auto; }
+
+.scope :global(.chat-columns) {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.25fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: .75rem;
+}
+
+.scope :global(.chat-inbox),
+.scope :global(.chat-thread) {
+  min-width: 0;
+  padding: .85rem;
+  border: 1px solid #dce5ef;
+  border-radius: .75rem;
+  background-color: #fff;
+}
+
+.scope :global(.chat-inbox h3) { margin-top: 0; }
+.scope :global(.chat-inbox-rows),
+.scope :global(.chat-messages) { margin: 0; padding: 0; list-style: none; }
+
+.scope :global(.chat-inbox-row) {
+  cursor: pointer;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  padding: .65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: .55rem;
+}
+
+.scope :global(.chat-inbox-row:hover),
+.scope :global(.chat-inbox-row[aria-pressed="true"]) {
+  background: #edf5ff;
+  border-color: #b8d6fb;
+}
+
+.scope :global(.chat-inbox-line) { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.scope :global(.chat-inbox-line strong) { overflow-wrap: anywhere; }
+.scope :global(.chat-inbox-page) { margin-top: .65rem; align-items: center; }
+.scope :global(.chat-preview) {
+  display: block;
+  color: #45596e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scope :global(.chat-thread-header) { padding-bottom: .75rem; }
+.scope :global(.chat-thread-header h3) { overflow-wrap: anywhere; }
+.scope :global(.chat-history) {
+  height: clamp(18rem, 48vh, 35rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  border-block: 1px solid #e9edf1;
+}
+
+.scope :global(.chat-messages) { display: grid; gap: .6rem; padding: .65rem .25rem; }
+.scope :global(.chat-message) {
+  justify-self: start;
+  max-width: min(90%, 40rem);
+  border-radius: .65rem;
+  padding: .45rem .65rem;
+  background: #f2f5f8;
+}
+.scope :global(.chat-message-own) { justify-self: end; background: #e5f2ff; }
+.scope :global(.chat-message-meta time) { color: #45596e; font-size: .78rem; }
+.scope :global(.chat-message-body) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scope :global(.chat-tail) { display: block; height: 1px; }
+.scope :global(.chat-composer) { display: flex; align-items: end; gap: .55rem; margin-top: .6rem; }
+.scope :global(.chat-state) { padding: 1rem; text-align: center; }
+
+:global(.chat-member-list) { list-style: none; padding: 0; margin: 0; }
+:global(.chat-member-list li) { padding: .4rem 0; border-bottom: 1px solid #e9edf1; }
+:global(.chat-member-list strong), :global(.chat-selected-users) { overflow-wrap: anywhere; }
+:global(.chat-user-results) { max-height: 15rem; overflow: auto; padding: .2rem; }
+
+@media (max-width: 680px) {
+  .scope :global(.chat-columns) { grid-template-columns: minmax(0, 1fr); }
+  .scope :global(.chat-inbox-rows) { max-height: 13rem; overflow: auto; }
+}

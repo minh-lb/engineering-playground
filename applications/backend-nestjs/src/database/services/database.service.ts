@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import type { OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { auditLogs } from '../../audit/audit-record.js';
+import { Chat1796480000005 } from '../migrations/1796480000005-chat.js';
 import { AuditEventName1796480000004 } from '../migrations/1796480000004-audit-event-name.js';
 import { AuditLogs1796480000003 } from '../migrations/1796480000003-audit-logs.js';
 import { DataSource } from 'typeorm';
@@ -67,6 +68,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
         Catalog1796480000002,
         AuditLogs1796480000003,
         AuditEventName1796480000004,
+        Chat1796480000005,
       ],
       synchronize: false,
     });
