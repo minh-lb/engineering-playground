@@ -45,6 +45,20 @@ jobs:
     name: Backend verification
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:18-bookworm
+        env:
+          POSTGRES_DB: playground_test
+          POSTGRES_USER: playground
+          POSTGRES_PASSWORD: playground_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U playground -d playground_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     defaults:
       run:
         working-directory: applications/backend-nestjs
@@ -60,7 +74,20 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      - run: npm run test:e2e
+      - name: Verify backend HTTP and chat PostgreSQL transactions
+        run: npm run test:e2e
+        env:
+          CHAT_DATABASE_E2E: "1"
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGDATABASE: playground_test
+          PGUSER: playground
+          PGPASSWORD: playground_test
+      - name: Verify AppSync authorizer and render the sandbox stack
+        working-directory: .
+        run: |
+          node --test infrastructure/chat/authorizer.test.cjs
+          node infrastructure/chat/render-stack.mjs > "${RUNNER_TEMP}/chat-stack.json"
       - run: npm run build
 
   compose:
@@ -95,13 +122,17 @@ jobs:
           count=$(docker compose exec -T db-postgresql psql -XAt -v ON_ERROR_STOP=1 \
             -U playground -d playground -c "SELECT count(*) FROM users WHERE email = 'sso@playground.local'")
           test "$count" = 0
-      - name: Verify auth, catalog and audit in Chrome
+      - name: Seed a third chat account in the disposable database
+        run: |
+          docker compose exec -T db-postgresql psql -X -v ON_ERROR_STOP=1 -U playground -d playground < ../tests/chat-browser/seed.sql
+      - name: Verify auth, catalog, audit and chat in Chrome
         id: browser_tests
         working-directory: tests
         env:
           PLAYWRIGHT_CHROME_CHANNEL: chrome
           CATALOG_ASSERT_COMPOSE: "1"
           AUDIT_ASSERT_COMPOSE: "1"
+          CHAT_EXPECT_MODE: local
         run: npm test -- --reporter=line
       - name: Upload browser failure diagnostics
         if: failure() && steps.browser_tests.outcome == 'failure'

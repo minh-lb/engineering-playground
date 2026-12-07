@@ -7,6 +7,19 @@ type Decision =
   | { kind: 'record'; event: Classified };
 
 const readOnly = new Set(['GET', 'HEAD', 'OPTIONS']);
+// Private chat operations are explicitly exempt: no chat payload, routing
+// identifier or realtime credential belongs in the general audit trail.
+const privateChat = new Set([
+  'POST /api/chat/conversations',
+  'PATCH /api/chat/conversations/:id',
+  'POST /api/chat/conversations/:id/members',
+  'DELETE /api/chat/conversations/:id/members/:userId',
+  'POST /api/chat/conversations/:id/transfer-ownership',
+  'POST /api/chat/conversations/:id/messages',
+  'POST /api/chat/conversations/:id/read',
+  'POST /api/chat/realtime/token',
+  'POST /api/chat/realtime/internal/session',
+]);
 const auth = new Map<string, Classified>([
   [
     'POST /api/auth/login',
@@ -71,6 +84,7 @@ export function auditPolicy(method: string, path?: string): Decision {
   const endpoint = method === 'HEAD' ? 'GET' : method;
   const authEvent = auth.get(`${endpoint} ${path ?? ''}`);
   if (authEvent) return { kind: 'record', event: authEvent };
+  if (privateChat.has(`${method} ${path ?? ''}`)) return { kind: 'skip' };
   if (readOnly.has(method)) return { kind: 'skip' };
 
   const collection = /^\/api\/catalog\/(categories|products)(\/:[\w]+)?$/.exec(

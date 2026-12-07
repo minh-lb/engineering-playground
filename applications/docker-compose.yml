@@ -67,6 +67,8 @@ services:
       S3_ENDPOINT: http://localstack-s3:4566
       S3_ACCESS_KEY_ID: test
       S3_SECRET_ACCESS_KEY: test
+      CHAT_REALTIME_MODE: local
+      CHAT_MAX_MEMBERS: ${CHAT_MAX_MEMBERS:-20}
       APP_ORIGIN: http://localhost:3000
       KEYCLOAK_ISSUER: http://keycloak.localhost:8083/realms/engineering-playground
       KEYCLOAK_INTERNAL_ORIGIN: http://keycloak:8080

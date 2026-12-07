@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateProductData, CreateProductErrors, CreateProductResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteProductData, DeleteProductErrors, DeleteProductImageData, DeleteProductImageErrors, DeleteProductImageResponses, DeleteProductResponses, GetAuditLogData, GetAuditLogErrors, GetAuditLogResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetProductData, GetProductErrors, GetProductImageContentData, GetProductImageContentErrors, GetProductImageContentResponses, GetProductResponses, GetSessionData, GetSessionErrors, GetSessionResponses, HandleSsoCallbackData, ListAuditLogsData, ListAuditLogsErrors, ListAuditLogsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListProductsData, ListProductsErrors, ListProductsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, SetPrimaryProductImageData, SetPrimaryProductImageErrors, SetPrimaryProductImageResponses, StartSsoData, UpdateAuthPreferencesData, UpdateAuthPreferencesErrors, UpdateAuthPreferencesResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UploadProductImagesData, UploadProductImagesErrors, UploadProductImagesResponses } from './types.gen';
+import type { AddChatMembersData, AddChatMembersErrors, AddChatMembersResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateChatConversationData, CreateChatConversationErrors, CreateChatConversationResponses, CreateProductData, CreateProductErrors, CreateProductResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteProductData, DeleteProductErrors, DeleteProductImageData, DeleteProductImageErrors, DeleteProductImageResponses, DeleteProductResponses, GetAuditLogData, GetAuditLogErrors, GetAuditLogResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetChatConversationData, GetChatConversationErrors, GetChatConversationResponses, GetProductData, GetProductErrors, GetProductImageContentData, GetProductImageContentErrors, GetProductImageContentResponses, GetProductResponses, GetSessionData, GetSessionErrors, GetSessionResponses, HandleSsoCallbackData, IssueChatRealtimeTokenData, IssueChatRealtimeTokenErrors, IssueChatRealtimeTokenResponses, ListAuditLogsData, ListAuditLogsErrors, ListAuditLogsResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListChatConversationsData, ListChatConversationsErrors, ListChatConversationsResponses, ListChatMembersData, ListChatMembersErrors, ListChatMembersResponses, ListChatMessagesData, ListChatMessagesErrors, ListChatMessagesResponses, ListProductsData, ListProductsErrors, ListProductsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkChatReadData, MarkChatReadErrors, MarkChatReadResponses, RemoveChatMemberData, RemoveChatMemberErrors, RemoveChatMemberResponses, RenameChatConversationData, RenameChatConversationErrors, RenameChatConversationResponses, SearchChatUsersData, SearchChatUsersErrors, SearchChatUsersResponses, SendChatMessageData, SendChatMessageErrors, SendChatMessageResponses, SetPrimaryProductImageData, SetPrimaryProductImageErrors, SetPrimaryProductImageResponses, StartSsoData, TransferChatOwnershipData, TransferChatOwnershipErrors, TransferChatOwnershipResponses, UpdateAuthPreferencesData, UpdateAuthPreferencesErrors, UpdateAuthPreferencesResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateProductData, UpdateProductErrors, UpdateProductResponses, UploadProductImagesData, UploadProductImagesErrors, UploadProductImagesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -319,5 +319,218 @@ export const getAuditLog = <ThrowOnError extends boolean = false>(options: Optio
             type: 'apiKey'
         }],
     url: '/api/audit-logs/{id}',
+    ...options
+});
+
+/**
+ * Tìm người dùng để bắt đầu chat
+ */
+export const searchChatUsers = <ThrowOnError extends boolean = false>(options?: Options<SearchChatUsersData, ThrowOnError>): RequestResult<SearchChatUsersResponses, SearchChatUsersErrors, ThrowOnError> => (options?.client ?? client).get<SearchChatUsersResponses, SearchChatUsersErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/users',
+    ...options
+});
+
+/**
+ * Liệt kê cuộc trò chuyện đang tham gia
+ *
+ * Tin nhắn mới nhất mà thành viên hiện tại có quyền xem quyết định thứ tự; dùng lúc tạo nếu chưa có tin nhìn thấy.
+ */
+export const listChatConversations = <ThrowOnError extends boolean = false>(options?: Options<ListChatConversationsData, ThrowOnError>): RequestResult<ListChatConversationsResponses, ListChatConversationsErrors, ThrowOnError> => (options?.client ?? client).get<ListChatConversationsResponses, ListChatConversationsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations',
+    ...options
+});
+
+/**
+ * Mở chat 1-1 hoặc tạo nhóm
+ *
+ * Chat 1-1 dùng lại cùng một cuộc trò chuyện cho một cặp tài khoản. Người tạo nhóm có vai trò OWNER.
+ */
+export const createChatConversation = <ThrowOnError extends boolean = false>(options: Options<CreateChatConversationData, ThrowOnError>): RequestResult<CreateChatConversationResponses, CreateChatConversationErrors, ThrowOnError> => (options.client ?? client).post<CreateChatConversationResponses, CreateChatConversationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Xem chi tiết cuộc trò chuyện
+ */
+export const getChatConversation = <ThrowOnError extends boolean = false>(options: Options<GetChatConversationData, ThrowOnError>): RequestResult<GetChatConversationResponses, GetChatConversationErrors, ThrowOnError> => (options.client ?? client).get<GetChatConversationResponses, GetChatConversationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}',
+    ...options
+});
+
+/**
+ * Đổi tên nhóm
+ *
+ * Chỉ OWNER của nhóm đang hoạt động.
+ */
+export const renameChatConversation = <ThrowOnError extends boolean = false>(options: Options<RenameChatConversationData, ThrowOnError>): RequestResult<RenameChatConversationResponses, RenameChatConversationErrors, ThrowOnError> => (options.client ?? client).patch<RenameChatConversationResponses, RenameChatConversationErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Xem thành viên đang hoạt động
+ */
+export const listChatMembers = <ThrowOnError extends boolean = false>(options: Options<ListChatMembersData, ThrowOnError>): RequestResult<ListChatMembersResponses, ListChatMembersErrors, ThrowOnError> => (options.client ?? client).get<ListChatMembersResponses, ListChatMembersErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/members',
+    ...options
+});
+
+/**
+ * Thêm thành viên vào nhóm
+ *
+ * Chỉ OWNER. Thành viên mới hoặc được thêm lại không đọc được lịch sử trước lần tham gia hiện tại.
+ */
+export const addChatMembers = <ThrowOnError extends boolean = false>(options: Options<AddChatMembersData, ThrowOnError>): RequestResult<AddChatMembersResponses, AddChatMembersErrors, ThrowOnError> => (options.client ?? client).post<AddChatMembersResponses, AddChatMembersErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/members',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Xóa thành viên hoặc tự rời nhóm
+ *
+ * MEMBER chỉ được tự rời. OWNER phải chuyển quyền trước khi rời nếu còn thành viên khác.
+ */
+export const removeChatMember = <ThrowOnError extends boolean = false>(options: Options<RemoveChatMemberData, ThrowOnError>): RequestResult<RemoveChatMemberResponses, RemoveChatMemberErrors, ThrowOnError> => (options.client ?? client).delete<RemoveChatMemberResponses, RemoveChatMemberErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/members/{userId}',
+    ...options
+});
+
+/**
+ * Chuyển vai trò OWNER
+ *
+ * Chỉ OWNER được chuyển quyền cho một thành viên đang hoạt động.
+ */
+export const transferChatOwnership = <ThrowOnError extends boolean = false>(options: Options<TransferChatOwnershipData, ThrowOnError>): RequestResult<TransferChatOwnershipResponses, TransferChatOwnershipErrors, ThrowOnError> => (options.client ?? client).post<TransferChatOwnershipResponses, TransferChatOwnershipErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/transfer-ownership',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Đọc lịch sử tin nhắn
+ *
+ * Tin mới nhất trước. Chỉ đọc được tin nhắn thuộc lần tham gia hiện tại.
+ */
+export const listChatMessages = <ThrowOnError extends boolean = false>(options: Options<ListChatMessagesData, ThrowOnError>): RequestResult<ListChatMessagesResponses, ListChatMessagesErrors, ThrowOnError> => (options.client ?? client).get<ListChatMessagesResponses, ListChatMessagesErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/messages',
+    ...options
+});
+
+/**
+ * Gửi tin nhắn văn bản
+ *
+ * Gửi lại cùng clientMessageId và cùng nội dung trả về tin nhắn đã lưu, không tạo bản sao.
+ */
+export const sendChatMessage = <ThrowOnError extends boolean = false>(options: Options<SendChatMessageData, ThrowOnError>): RequestResult<SendChatMessageResponses, SendChatMessageErrors, ThrowOnError> => (options.client ?? client).post<SendChatMessageResponses, SendChatMessageErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/messages',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Đánh dấu đã đọc đến một tin nhắn
+ *
+ * Mốc đã đọc chỉ tiến, tin nhắn phải nằm trong phạm vi lịch sử hiện tại.
+ */
+export const markChatRead = <ThrowOnError extends boolean = false>(options: Options<MarkChatReadData, ThrowOnError>): RequestResult<MarkChatReadResponses, MarkChatReadErrors, ThrowOnError> => (options.client ?? client).post<MarkChatReadResponses, MarkChatReadErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/conversations/{id}/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cấp thông tin kết nối realtime
+ *
+ * Dựa trên phiên đăng nhập hiện tại. Không cho phép client publish trực tiếp.
+ */
+export const issueChatRealtimeToken = <ThrowOnError extends boolean = false>(options?: Options<IssueChatRealtimeTokenData, ThrowOnError>): RequestResult<IssueChatRealtimeTokenResponses, IssueChatRealtimeTokenErrors, ThrowOnError> => (options?.client ?? client).post<IssueChatRealtimeTokenResponses, IssueChatRealtimeTokenErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'ep_session',
+            type: 'apiKey'
+        }],
+    url: '/api/chat/realtime/token',
     ...options
 });

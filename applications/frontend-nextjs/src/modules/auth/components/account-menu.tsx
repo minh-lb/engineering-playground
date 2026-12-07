@@ -10,6 +10,7 @@ import { messages } from "@/lib/i18n/messages";
 import { useHydrated } from "../hooks/use-hydrated";
 import { signOut } from "../services/sign-out";
 import { authRoutes } from "../utils/auth-routes";
+import { announceLogout } from "../utils/session-lifecycle";
 
 type AccountMenuProps = {
   locale: Locale;
@@ -30,6 +31,7 @@ export function AccountMenu({ locale, name, email }: AccountMenuProps) {
     retry: false,
     mutationFn: () => signOut(locale),
     onSuccess: () => {
+      announceLogout();
       queryClient.clear();
       window.location.replace(authRoutes.login);
     },

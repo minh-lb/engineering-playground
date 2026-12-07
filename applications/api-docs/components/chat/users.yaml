@@ -1,0 +1,22 @@
+get:
+  operationId: searchChatUsers
+  tags: [Chat]
+  summary: Tìm người dùng để bắt đầu chat
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatPageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatPageSize"
+    - in: query
+      name: q
+      description: Tìm chuỗi con trong tên hiển thị, không phân biệt hoa thường; không trả chính người tìm hoặc địa chỉ email.
+      schema: {type: string, maxLength: 100}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatUserPage"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}

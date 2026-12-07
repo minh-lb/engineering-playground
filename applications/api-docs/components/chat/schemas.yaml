@@ -1,0 +1,205 @@
+User:
+  type: object
+  required: [id, displayName]
+  properties:
+    id: {type: string, format: uuid}
+    displayName: {type: string}
+UserPage:
+  type: object
+  required: [items, total, page, pageSize]
+  properties:
+    items:
+      type: array
+      items: {$ref: "../../openapi.yaml#/components/schemas/ChatUser"}
+    total: {type: integer, minimum: 0}
+    page: {type: integer, minimum: 1}
+    pageSize: {type: integer, minimum: 1, maximum: 50}
+Role:
+  type: string
+  enum: [OWNER, MEMBER]
+Member:
+  allOf:
+    - $ref: "../../openapi.yaml#/components/schemas/ChatUser"
+    - type: object
+      required: [role, joinedAt, lastReadSequence]
+      properties:
+        role: {$ref: "../../openapi.yaml#/components/schemas/ChatRole"}
+        joinedAt: {type: string, format: date-time}
+        lastReadSequence: {$ref: "../../openapi.yaml#/components/schemas/ChatSequence"}
+Members:
+  type: object
+  required: [items]
+  properties:
+    items:
+      type: array
+      items: {$ref: "../../openapi.yaml#/components/schemas/ChatMember"}
+Sequence:
+  type: string
+  pattern: '^(0|[1-9][0-9]{0,18})$'
+  description: Số nguyên không âm theo hệ thập phân, tối đa 9223372036854775807. Dùng chuỗi để giữ độ chính xác BIGINT.
+Conversation:
+  type: object
+  required:
+    [id, type, name, peer, role, memberCount, membershipVersion, unreadCount, lastMessage, lastReadSequence, readThroughSequence, createdAt, updatedAt]
+  properties:
+    id: {type: string, format: uuid}
+    type: {type: string, enum: [DIRECT, GROUP]}
+    name: {type: [string, "null"], description: Tên nhóm; null với chat 1-1.}
+    peer:
+      description: Người trò chuyện còn lại trong chat 1-1; null với nhóm.
+      oneOf:
+        - $ref: "../../openapi.yaml#/components/schemas/ChatUser"
+        - type: "null"
+    role: {$ref: "../../openapi.yaml#/components/schemas/ChatRole"}
+    memberCount: {type: integer, minimum: 1}
+    membershipVersion:
+      type: integer
+      minimum: 1
+      description: Phiên tham gia của người dùng hiện tại; thay đổi khi được thêm lại để client bỏ cache cũ.
+    unreadCount: {type: integer, minimum: 0}
+    lastMessage:
+      description: Tin mới nhất mà thành viên hiện tại có quyền xem.
+      oneOf:
+        - $ref: "../../openapi.yaml#/components/schemas/ChatMessage"
+        - type: "null"
+    lastReadSequence: {$ref: "../../openapi.yaml#/components/schemas/ChatSequence"}
+    readThroughSequence:
+      description: Mốc đọc thấp nhất của các thành viên đang hoạt động khác; null nếu không còn thành viên khác.
+      oneOf:
+        - $ref: "../../openapi.yaml#/components/schemas/ChatSequence"
+        - type: "null"
+    createdAt: {type: string, format: date-time}
+    updatedAt: {type: string, format: date-time}
+ConversationPage:
+  type: object
+  required: [items, total, page, pageSize]
+  properties:
+    items:
+      type: array
+      items: {$ref: "../../openapi.yaml#/components/schemas/ChatConversation"}
+    total: {type: integer, minimum: 0}
+    page: {type: integer, minimum: 1}
+    pageSize: {type: integer, minimum: 1, maximum: 50}
+ConversationInput:
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required: [type, userId]
+      properties:
+        type: {type: string, const: DIRECT}
+        userId: {type: string, format: uuid}
+    - type: object
+      additionalProperties: false
+      required: [type, name, memberIds]
+      properties:
+        type: {type: string, const: GROUP}
+        name: {$ref: "../../openapi.yaml#/components/schemas/ChatGroupName"}
+        memberIds:
+          type: array
+          uniqueItems: true
+          minItems: 1
+          description: Danh sách ID người dùng; không chứa người tạo. Số thành viên tối đa do máy chủ cấu hình.
+          items: {type: string, format: uuid}
+GroupName:
+  type: string
+  minLength: 1
+  description: Tên không được chỉ chứa khoảng trắng.
+RenameInput:
+  type: object
+  additionalProperties: false
+  required: [name]
+  properties:
+    name: {$ref: "../../openapi.yaml#/components/schemas/ChatGroupName"}
+AddMembersInput:
+  type: object
+  additionalProperties: false
+  required: [userIds]
+  properties:
+    userIds:
+      type: array
+      uniqueItems: true
+      minItems: 1
+      items: {type: string, format: uuid}
+UserIdInput:
+  type: object
+  additionalProperties: false
+  required: [userId]
+  properties:
+    userId: {type: string, format: uuid}
+Message:
+  type: object
+  required: [id, conversationId, sender, clientMessageId, content, createdAt, sequence]
+  properties:
+    id: {type: string, format: uuid}
+    conversationId: {type: string, format: uuid}
+    sender: {$ref: "../../openapi.yaml#/components/schemas/ChatUser"}
+    clientMessageId: {type: string, format: uuid}
+    content: {type: string}
+    createdAt: {type: string, format: date-time}
+    sequence: {$ref: "../../openapi.yaml#/components/schemas/ChatSequence"}
+MessagePage:
+  type: object
+  required: [items, nextCursor]
+  properties:
+    items:
+      type: array
+      items: {$ref: "../../openapi.yaml#/components/schemas/ChatMessage"}
+    nextCursor:
+      description: Truyền lại nguyên giá trị này trong before để lấy tin cũ hơn; null khi hết lịch sử.
+      oneOf:
+        - $ref: "../../openapi.yaml#/components/schemas/ChatSequence"
+        - type: "null"
+MessageInput:
+  type: object
+  additionalProperties: false
+  required: [clientMessageId, content]
+  properties:
+    clientMessageId:
+      type: string
+      format: uuid
+      description: ID do client sinh và giữ nguyên khi gửi lại cùng tin nhắn.
+    content:
+      type: string
+      minLength: 1
+      maxLength: 2000
+      description: Văn bản thuần, tối đa 2000 đơn vị UTF-16; khoảng trắng ở hai đầu sẽ bị bỏ.
+ReadInput:
+  type: object
+  additionalProperties: false
+  required: [messageId]
+  properties:
+    messageId: {type: string, format: uuid}
+ReadState:
+  type: object
+  required: [lastReadSequence]
+  properties:
+    lastReadSequence: {$ref: "../../openapi.yaml#/components/schemas/ChatSequence"}
+RealtimeToken:
+  oneOf:
+    - type: object
+      required: [mode]
+      properties:
+        mode: {type: string, const: local}
+    - type: object
+      required: [mode, endpoint, host, channel, token, expiresAt]
+      properties:
+        mode: {type: string, const: appsync}
+        endpoint: {type: string, format: uri, description: Endpoint WebSocket AppSync Events.}
+        host: {type: string, description: Hostname HTTP AppSync Events dùng khi xác thực.}
+        channel: {type: string, description: "Kênh cá nhân /chat/{userId}; chỉ được subscribe kênh này."}
+        token: {type: string, description: Token ngắn hạn; không lưu lâu dài hay ghi log.}
+        expiresAt: {type: string, format: date-time}
+Error:
+  description: |
+    Client nên xử lý theo code, không phụ thuộc nội dung đã dịch.
+
+    - 400: CHAT_INVALID_INPUT.
+    - 401: UNAUTHENTICATED.
+    - 403: INVALID_ORIGIN hoặc CHAT_OWNER_REQUIRED.
+    - 404: CHAT_NOT_FOUND.
+    - 409: CHAT_GROUP_ONLY, CHAT_TRANSFER_REQUIRED, CHAT_GROUP_LIMIT hoặc CHAT_IDEMPOTENCY_CONFLICT.
+    - 429: CHAT_RATE_LIMITED.
+    - 503: CHAT_UNAVAILABLE hoặc AUTH_UNAVAILABLE.
+  content:
+    application/json:
+      schema: {$ref: "../../openapi.yaml#/components/schemas/AuthError"}

@@ -1,0 +1,46 @@
+get:
+  operationId: listChatConversations
+  tags: [Chat]
+  summary: Liệt kê cuộc trò chuyện đang tham gia
+  description: >-
+    Tin nhắn mới nhất mà thành viên hiện tại có quyền xem quyết định thứ tự; dùng lúc tạo nếu chưa có tin nhìn thấy.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatPageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/ChatPageSize"
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatConversationPage"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}
+post:
+  operationId: createChatConversation
+  tags: [Chat]
+  summary: Mở chat 1-1 hoặc tạo nhóm
+  description: >-
+    Chat 1-1 dùng lại cùng một cuộc trò chuyện cho một cặp tài khoản. Người tạo nhóm có vai trò OWNER.
+  security: [{authSession: []}]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/AuthAcceptLanguage"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema: {$ref: "../../openapi.yaml#/components/schemas/ChatConversationInput"}
+  responses:
+    "200":
+      description: Thao tác thành công.
+      content:
+        application/json:
+          schema: {$ref: "../../openapi.yaml#/components/schemas/ChatConversation"}
+    "400": {$ref: "./schemas.yaml#/Error"}
+    "401": {$ref: "./schemas.yaml#/Error"}
+    "403": {$ref: "./schemas.yaml#/Error"}
+    "404": {$ref: "./schemas.yaml#/Error"}
+    "409": {$ref: "./schemas.yaml#/Error"}
+    "503": {$ref: "./schemas.yaml#/Error"}
