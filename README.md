@@ -116,6 +116,7 @@ Tài khoản bổ sung: `chat-demo@playground.local` / `Playground-chat-2026!`. 
 
 Compose đặt `CHAT_REALTIME_MODE=local` để đồng bộ qua REST, không cần tài khoản AWS, AppSync hoặc `LOCALSTACK_AUTH_TOKEN`. Đây không phải kiểm thử AppSync. Để kiểm tra kết nối WebSocket, Lambda authorizer và IAM thật, dùng AWS sandbox được cấp phép; CI mặc định không tạo tài nguyên AWS.
 
+- [Video demo chat local (MP4)](docs/demo/issue-16-chat.mp4) · [Kịch bản Playwright](tests/chat-browser/README.md)
 - [Nghiệp vụ](docs/features/chat.md) · [Thiết kế và luồng](docs/system-design/chat.md) · [ERD và ràng buộc](docs/db-design/chat.md)
 - [Triển khai, nghiệm thu và dọn dẹp AWS sandbox](docs/system-design/chat-aws.md)
 

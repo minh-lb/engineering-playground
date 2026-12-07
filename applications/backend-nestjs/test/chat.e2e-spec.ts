@@ -228,6 +228,30 @@ describe.skipIf(process.env.CHAT_DATABASE_E2E !== '1')(
       await action(member, 'get', timeline).expect(404);
     });
 
+    it('rolls back the message and sequence if outbox enqueue cannot commit', async () => {
+      const { id } = await group(member);
+      // This is a disposable verification DB. Installation of this temporary
+      // check fails any new message notification without changing existing rows.
+      await db.data.query(`
+        ALTER TABLE chat_outbox ADD CONSTRAINT chat_test_reject_message_event
+          CHECK (event_type <> 'message.created') NOT VALID
+      `);
+      try {
+        await send(owner, id, 'Not committed').expect(503);
+        await action(member, 'get', messages(id)).expect(200, {
+          items: [],
+          nextCursor: null,
+        });
+      } finally {
+        await db.data.query(
+          'ALTER TABLE chat_outbox DROP CONSTRAINT chat_test_reject_message_event',
+        );
+      }
+      await send(owner, id, 'First committed message')
+        .expect(200)
+        .expect(({ body }) => expect(body).toMatchObject({ sequence: '1' }));
+    });
+
     it('keeps commits across transient publish failure but never retries stale message events after rejoin', async () => {
       const { id } = await group(member);
       while (await outbox.processOne()) {
